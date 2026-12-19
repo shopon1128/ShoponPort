@@ -1,0 +1,544 @@
+/* ============================================================
+   base.css — 全ページ共通(変数・ガラスの部品・ヘッダー・ボタン・見出し・フッター)
+   ------------------------------------------------------------
+   デザイン方針
+     ・色は旧ポートフォリオ(Kana-Port)を引き継ぐ。背景 #0e0f0e / 文字 #fff / アクセント水色 #5ecbe8
+     ・「透明感」は Apple の Liquid Glass を参考に、すりガラス(backdrop-filter)と縁の光沢で出す
+     ・暗い単色の背景では、ガラスを透かしても何も見えない。そこで背景に水色と青の光を
+       画面に固定して置き、スクロールすると光がガラス越しに流れて見えるようにする
+     ・ガラスはヘッダー・ゲームの窓・プロフィール・作品カードだけに使う。
+       すべてをガラスの箱にすると、どこを見ればよいかが分からなくなるため。
+       おしらせは罫線の一覧、連絡先はボタンと同じ枠にしている
+     ・書体は Web フォントを読み込まず OS 標準に任せる(旧サイトと同じ)
+   ============================================================ */
+
+/* ---------- リセット ---------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin:     0;
+  padding:    0;
+}
+
+/* ---------- 変数 ---------- */
+:root {
+  color-scheme: dark;   /* スクロールバー・フォーム部品もダークに揃える */
+
+  /* ---- 色 ----
+     コントラストは計算で確認済み(最も明るくなるガラスの上でも、補足の文字が 4.5:1 以上) */
+  --color-bg:           #0e0f0e;
+  --color-text:         #ffffff;
+  --color-text-muted:   #a9b1b3;  /* 補足・日付・キャプション */
+  --color-accent:       #5ecbe8;
+  --color-accent-hover: #8fdcf0;
+  --color-on-accent:    #0e0f0e;  /* アクセントで塗った面に載せる文字 */
+  --color-line:         rgb(255 255 255 / 0.10);  /* 装飾の区切り線 */
+  --color-line-ui:      rgb(255 255 255 / 0.40);  /* ボタンの枠。UI部品の識別に必要な 3:1 を満たす */
+
+  /* 背景の光。ガラスに透けて見える光源 */
+  --glow-cyan:  rgb(94 203 232 / 0.20);
+  --glow-blue:  rgb(37 99 160 / 0.28);
+  --glow-faint: rgb(94 203 232 / 0.08);
+
+  /* ---- ガラス ---- */
+  --glass-tint:          rgb(14 15 14 / 0.55);       /* 暗く沈めて、透けた光の上でも文字を読めるようにする */
+  --glass-tint-dense:    rgb(14 15 14 / 0.85);       /* 文字の上に重なる板(スマホの開いたメニュー)用 */
+  --glass-sheen-top:     rgb(255 255 255 / 0.08);    /* 上から光が当たっているように、上ほど明るくする */
+  --glass-sheen-bottom:  rgb(255 255 255 / 0.02);
+  --glass-edge-light:    rgb(255 255 255 / 0.45);    /* 縁の光沢(左上) */
+  --glass-edge-dim:      rgb(255 255 255 / 0.08);    /* 縁の光沢の届かない辺 */
+  --glass-edge-accent:   rgb(94 203 232 / 0.40);     /* 縁の光沢(右下)。背景の光の色を拾ったように見せる */
+  --glass-blur:          20px;
+  --glass-saturate:      170%;
+  --glass-shadow:        0 16px 48px rgb(0 0 0 / 0.40);
+  --glass-thick-blur:    32px;
+  --glass-thick-sheen:   rgb(255 255 255 / 0.12);
+
+  /* ---- 形 ----
+     角の丸みは小さく抑える。大きく丸めると全体が柔らかくぼやけた印象になり、面の輪郭で情報を区切れなくなるため */
+  --radius-s: 4px;    /* ボタン・タグなどの小さな部品 */
+  --radius-m: 8px;    /* カード・一覧の枠 */
+  --radius-l: 12px;   /* ヒーローのゲームの窓 */
+
+  /* ---- 文字 ---- */
+  --font-sans: "Helvetica Neue", Helvetica, Arial,
+               "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+               "Yu Gothic", YuGothic, Meiryo, sans-serif;
+  --fs-xs:   0.75rem;   /* 12px */
+  --fs-s:    0.875rem;  /* 14px */
+  --fs-m:    1rem;      /* 16px */
+  --fs-l:    1.25rem;   /* 20px */
+  --fs-xl:   clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  /* セクションの見出し。本文(16px)の2倍前後にしてセクションの始まりを一目で分かるようにしつつ、
+     ヒーローの見出しよりは一段小さくして、ページの主役を奪わない */
+  --fs-section: clamp(1.625rem, 1.2rem + 1.1vw, 2.25rem);
+  --lh-tight: 1.35;
+  --lh-body:  1.8;
+
+  /* ---- 余白(8px グリッド) ---- */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  24px;
+  --space-6:  32px;
+  --space-7:  48px;
+  --space-8:  64px;
+
+  /* ---- 配置 ---- */
+  --container:      1200px;
+  --container-read: 42em;   /* 本文の1行が長くなりすぎない幅 */
+  --page-gutter:    32px;
+  --header-height:  64px;
+  --header-gap:     12px;   /* 画面の上端とヘッダーの間 */
+  /* メニューから飛んだとき、見出しが付いてくるヘッダーの裏に隠れないための余白 */
+  --header-offset:  calc(var(--header-height) + var(--header-gap) * 2);
+  --icon-size:      40px;   /* ヘッダーのアイコン */
+  --tap-size:       44px;   /* 指で押しやすい最小の大きさ */
+  /* セクションどうしの間。見出しの縦線で区切りを示すので、余白だけで区切るほど空けなくてよい */
+  --section-gap:    80px;
+  --title-bar:      4px;    /* 見出しの左の縦線の太さ */
+
+  /* ---- 重なり順 ---- */
+  --z-backdrop: -1;
+  --z-raised:    1;
+  --z-header:  100;
+
+  /* ---- 動き ---- */
+  --duration-fast: 0.15s;
+  --duration-base: 0.25s;
+}
+
+/* backdrop-filter が使えない環境では透けた光で文字が読みにくくなるため、ガラスをほぼ不透明にする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-tint: rgb(22 24 25 / 0.94); }
+}
+
+/* 画面幅の区切りは 768px。メディアクエリには変数を使えないため、各ファイルで同じ値を書いている */
+@media (max-width: 767px) {
+  :root {
+    --page-gutter:   16px;
+    --header-height: 56px;
+    --header-gap:    8px;
+    --icon-size:     36px;
+    --section-gap:   56px;
+  }
+}
+
+/* ---------- ベース ---------- */
+html {
+  scroll-behavior:    smooth;
+  scroll-padding-top: var(--header-offset);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust:   100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration:        0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration:       0.01ms !important;
+  }
+}
+
+body {
+  min-height:    100vh;
+  background:    var(--color-bg);
+  color:         var(--color-text);
+  font-family:   var(--font-sans);
+  font-size:     var(--fs-m);
+  line-height:   var(--lh-body);
+  overflow-wrap: break-word;
+  line-break:    strict;
+}
+
+/* 背景の光。画面に固定して、上を流れるガラス越しに見えるようにする。
+   background-attachment: fixed は iOS Safari で効かないため、固定配置の疑似要素で描く */
+body::before {
+  content:        "";
+  position:       fixed;
+  inset:          0;
+  z-index:        var(--z-backdrop);
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 45vmax at 88% 8%,  var(--glow-cyan),  transparent 70%),
+    radial-gradient(55vmax 50vmax at 0% 62%,  var(--glow-blue),  transparent 70%),
+    radial-gradient(50vmax 40vmax at 75% 100%, var(--glow-faint), transparent 70%);
+}
+
+img,
+svg,
+video {
+  display:   block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color:                 var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* キーボード操作の現在地。ガラスの上でも見失わないようアクセントで太く描く */
+:where(a, button):focus-visible {
+  outline:        2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color:      var(--color-on-accent);
+}
+
+/* 画面には出さず、読み上げにだけ残す */
+.visually-hidden {
+  position:    absolute;
+  width:       1px;
+  height:      1px;
+  overflow:    hidden;
+  clip-path:   inset(50%);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   ガラス
+   ------------------------------------------------------------
+   面(すりガラス)を ::before、縁の光沢を ::after に描き、要素そのものには
+   backdrop-filter を当てない。backdrop-filter を持つ要素の子孫に別のガラスを置くと、
+   子は親の中身しか透かせなくなる(ヘッダーの中のスマホ用メニューがこれに当たる)ため。
+   isolation: isolate で、z-index: -1 の面を要素の内側に閉じ込めている
+   ============================================================ */
+.glass {
+  position:      relative;
+  isolation:     isolate;
+  border-radius: var(--radius-m);
+  box-shadow:    var(--glass-shadow);
+}
+
+.glass::before {
+  content:        "";
+  position:       absolute;
+  inset:          0;
+  z-index:        var(--z-backdrop);
+  border-radius:  inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--glass-sheen-top), var(--glass-sheen-bottom)),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter:         blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+/* 縁の光沢。左上は光を受けて白く、右下は背景の水色を拾う。
+   1px の枠だけを残すため、内側をマスクで抜いている */
+.glass::after {
+  content:        "";
+  position:       absolute;
+  inset:          0;
+  border-radius:  inherit;
+  padding:        1px;
+  pointer-events: none;
+  background: linear-gradient(135deg,
+    var(--glass-edge-light) 0%,
+    var(--glass-edge-dim)   35%,
+    var(--glass-edge-dim)   65%,
+    var(--glass-edge-accent) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* 厚いガラス。ページで一番目立たせる1か所(ヒーローのゲームの窓)にだけ使う */
+.glass--thick {
+  --glass-blur:      var(--glass-thick-blur);
+  --glass-sheen-top: var(--glass-thick-sheen);
+}
+
+/* ============================================================
+   ヘッダー
+   ============================================================ */
+.site-header {
+  position: sticky;
+  top:      0;
+  z-index:  var(--z-header);
+  padding:  var(--header-gap) var(--page-gutter) 0;
+}
+
+.site-header__bar {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             var(--space-4);
+  max-width:       var(--container);
+  height:          var(--header-height);
+  margin-inline:   auto;
+  /* アイコンの上下と左の余白を揃える */
+  padding-inline:  calc((var(--header-height) - var(--icon-size)) / 2);
+  border-radius:   var(--radius-m);
+}
+
+.brand {
+  display:         inline-flex;
+  align-items:     center;
+  gap:             var(--space-3);
+  min-width:       0;
+  padding-right:   var(--space-2);
+  border-radius:   var(--radius-s);
+  color:           var(--color-text);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-text);
+}
+
+.brand__icon {
+  flex-shrink:     0;
+  width:           var(--icon-size);
+  height:          var(--icon-size);
+  border-radius:   var(--radius-s);
+  object-fit:      cover;
+  object-position: 50% 10%;   /* 縦長の絵から顔の位置を切り抜く */
+  background:      rgb(255 255 255 / 0.08);
+  box-shadow:      0 0 0 1px var(--color-line);
+}
+
+.brand__text {
+  display:        flex;
+  flex-direction: column;
+  min-width:      0;
+  line-height:    1.25;
+}
+
+.brand__name {
+  font-size:      var(--fs-m);
+  font-weight:    700;
+  letter-spacing: 0.01em;
+  white-space:    nowrap;
+}
+
+.brand__role {
+  font-size:   var(--fs-xs);
+  color:       var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- メニュー(PC幅: 横並び) ---------- */
+.site-nav__list {
+  display:    flex;
+  gap:        var(--space-1);
+  list-style: none;
+}
+
+.site-nav__link {
+  display:         block;
+  padding:         var(--space-2) var(--space-4);
+  border-radius:   var(--radius-s);
+  color:           var(--color-text);
+  font-size:       var(--fs-s);
+  line-height:     1.5;
+  text-decoration: none;
+  white-space:     nowrap;
+  transition:      background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.site-nav__link:hover {
+  background: rgb(255 255 255 / 0.08);
+  color:      var(--color-text);
+}
+
+.site-nav__link[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+/* PC幅ではメニューはヘッダーのガラスの中にあるので、メニュー自身のガラスは描かない
+   (スマホ幅で開いたときだけガラスの板になる) */
+@media (min-width: 768px) {
+  .site-nav.glass {
+    box-shadow: none;
+  }
+
+  .site-nav.glass::before,
+  .site-nav.glass::after {
+    content: none;
+  }
+}
+
+/* ---------- 開閉ボタン(スマホ幅のみ) ---------- */
+.menu-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .menu-toggle {
+    display:       inline-grid;
+    place-items:   center;
+    flex-shrink:   0;
+    width:         var(--tap-size);
+    height:        var(--tap-size);
+    border:        0;
+    border-radius: var(--radius-s);
+    background:    transparent;
+    color:         var(--color-text);
+    cursor:        pointer;
+  }
+
+  /* display を指定した要素は hidden 属性だけでは消えない(詳細度が同じで作者スタイルが勝つ)ため、明示する */
+  .menu-toggle[hidden] {
+    display: none;
+  }
+
+  /* 2本線。開くと重なって × になる */
+  .menu-toggle__line {
+    grid-area:     1 / 1;
+    width:         20px;
+    height:        2px;
+    border-radius: 1px;
+    background:    currentColor;
+    transition:    transform var(--duration-base);
+  }
+
+  .menu-toggle__line--top    { transform: translateY(-4px); }
+  .menu-toggle__line--bottom { transform: translateY(4px); }
+
+  .menu-toggle[aria-expanded="true"] .menu-toggle__line--top    { transform: rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .menu-toggle__line--bottom { transform: rotate(-45deg); }
+
+  /* 開いたメニューはヘッダーの下に浮かぶガラスの板。
+     真下にヒーローの大きな見出しが来るので、ぼかしても文字が透けて読みにくくならないよう、ガラスを濃くする */
+  .site-header__bar {
+    position: relative;
+  }
+
+  .site-nav {
+    --glass-tint:  var(--glass-tint-dense);
+
+    position:      absolute;
+    top:           calc(100% + var(--space-2));
+    right:         0;
+    left:          0;
+    padding:       var(--space-2);
+    border-radius: var(--radius-m);
+  }
+
+  /* 閉じている状態は header.js が付ける。JS が動かない環境ではメニューが常に開いたままになる */
+  .site-header[data-menu="closed"] .site-nav {
+    display: none;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    gap:            0;
+  }
+
+  .site-nav__link {
+    padding:       var(--space-3) var(--space-4);
+    border-radius: var(--radius-s);
+    font-size:     var(--fs-m);
+  }
+}
+
+/* ============================================================
+   ボタン
+   ============================================================ */
+.button {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--space-2);
+  min-height:      var(--tap-size);
+  padding:         var(--space-2) var(--space-5);
+  border:          1px solid var(--color-line-ui);
+  border-radius:   var(--radius-s);
+  background:      rgb(255 255 255 / 0.06);
+  color:           var(--color-text);
+  font:            inherit;
+  font-size:       var(--fs-s);
+  font-weight:     700;
+  line-height:     1.5;
+  text-decoration: none;
+  cursor:          pointer;
+  transition:      border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.button:hover {
+  border-color: var(--color-accent);
+  color:        var(--color-accent);
+}
+
+.button--primary {
+  border-color: var(--color-accent);
+  background:   var(--color-accent);
+  color:        var(--color-on-accent);
+}
+
+.button--primary:hover {
+  border-color: var(--color-accent-hover);
+  background:   var(--color-accent-hover);
+  color:        var(--color-on-accent);
+}
+
+/* ============================================================
+   セクションと見出し
+   ============================================================ */
+.section {
+  max-width:     var(--container);
+  margin-inline: auto;
+  padding:       var(--section-gap) var(--page-gutter) 0;
+}
+
+/* 左の水色の縦線で、ここからセクションが始まることを示す */
+.section__title {
+  padding-left:   var(--space-4);
+  border-left:    var(--title-bar) solid var(--color-accent);
+  font-size:      var(--fs-section);
+  font-weight:    700;
+  line-height:    1.2;
+  letter-spacing: 0.04em;
+}
+
+/* 見出しの縦線の内側に揃えて、見出しとひとまとまりに見せる */
+.section__lead {
+  margin-top:   var(--space-3);
+  padding-left: calc(var(--title-bar) + var(--space-4));
+  color:        var(--color-text-muted);
+  font-size:    var(--fs-s);
+}
+
+/* 見出し(リードがあればリード)の直後に置く本体との間。
+   リードは見出しに寄せたいので、見出しの直後でもリードだけは除く */
+.section__title + :not(.section__lead),
+.section__lead + * {
+  margin-top: var(--space-5);
+}
+
+/* 「もっとみる」など、セクションの最後に置く次の行き先 */
+.section__more {
+  margin-top: var(--space-5);
+}
+
+/* ============================================================
+   フッター
+   ============================================================ */
+.site-footer {
+  max-width:     var(--container);
+  margin-inline: auto;
+  padding:       var(--section-gap) var(--page-gutter) var(--space-7);
+  color:         var(--color-text-muted);
+  font-size:     var(--fs-xs);
+}
+
+.site-footer small {
+  font-size: inherit;
+}

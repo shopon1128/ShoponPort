@@ -1,0 +1,704 @@
+/* ============================================================
+   top.css — TOPページ(index.html)だけで使うスタイル
+   構成: ヒーロー → プロフィール → 作品 → スキル → おしらせ → 連絡先
+   ------------------------------------------------------------
+   画面幅の区切りは2つ。
+     767px 以下 : スマホ幅(base.css と同じ)
+     1023px 以下: ヒーローと作品カードを横並びにしない幅。
+                 ヒーローの見出しを2行に収めるには、左の列に 400px 以上要るため
+   ============================================================ */
+
+:root {
+  /* ヒーローの見出し。「ゲームにより深みを。」(10文字)が左の列で1行に収まる大きさから逆算している。
+     最小値は、幅 320px の画面(本文の幅 288px)でも1行に収まる大きさ */
+  --fs-hero-title:   clamp(1.75rem, 0.8rem + 2.6vw, 3rem);
+  --hero-glow:       rgb(94 203 232 / 0.18);
+  --color-screen:    #000000;   /* 映像の読み込み前に見える画面の色 */
+
+  --avatar-width:    160px;
+  --skill-icon-size: 40px;
+  --cert-icon-size:  18px;
+  --contact-icon-size: 28px;
+  --work-thumb-min-height: 180px;
+  --news-category-width:   6em;   /* 4文字(イベント)まで1行に収まる幅 */
+  --surface-faint:   rgb(255 255 255 / 0.03);   /* ガラスにしない、静かな面 */
+  --icon-stroke:     1.6;
+
+  /* 熟練度の目盛り */
+  --level-max:    4;
+  --meter-height: 6px;
+  --meter-gap:    3px;
+  --meter-track:  rgb(255 255 255 / 0.14);
+  --meter-max-width: 8rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --avatar-width: 120px;
+  }
+}
+
+/* ============================================================
+   ヒーロー
+   ============================================================ */
+/* 高さは中身に任せ、画面の高さまで引き伸ばさない。
+   引き伸ばして中身を縦中央に置くと、画面が縦に長いほど下に空白ができ、次のセクションが遠くなるため */
+.hero {
+  display:               grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items:           center;
+  gap:                   var(--space-8);
+  max-width:             var(--container);
+  margin-inline:         auto;
+  padding:               var(--space-7) var(--page-gutter) 0;
+}
+
+.hero__title {
+  font-size:      var(--fs-hero-title);
+  font-weight:    700;
+  line-height:    1.3;
+  letter-spacing: 0.02em;
+}
+
+/* 「賢いAIで、」「ゲームにより深みを。」の句の途中で折り返さない */
+.hero__title-line {
+  display: inline-block;
+}
+
+.hero__lead {
+  max-width:   30em;
+  margin-top:  var(--space-5);
+  color:       var(--color-text-muted);
+  line-height: 1.9;
+}
+
+.hero__actions {
+  display:    flex;
+  flex-wrap:  wrap;
+  gap:        var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.hero__stage {
+  min-width: 0;
+}
+
+/* ゲームの窓。このページで最も目立たせる1か所なので、厚いガラスに背景の光を映し込む。
+   光は box-shadow で描く(疑似要素をはみ出させると、スマホ幅で横スクロールが出るため) */
+.game-window {
+  padding:       var(--space-2);
+  border-radius: var(--radius-l);
+  box-shadow:    var(--glass-shadow), 0 0 120px var(--hero-glow);
+}
+
+.game-window__bar {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             var(--space-3);
+  min-height:      var(--tap-size);
+  padding:         0 var(--space-1) var(--space-2) var(--space-3);
+}
+
+.game-window__title {
+  font-size:   var(--fs-s);
+  font-weight: 700;
+}
+
+.game-window__subtitle {
+  margin-left: var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+.game-window__toggle {
+  flex-shrink:   0;
+  min-height:    32px;
+  padding:       0 var(--space-4);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+  background:    transparent;
+  color:         var(--color-text);
+  font:          inherit;
+  font-size:     var(--fs-xs);
+  cursor:        pointer;
+  transition:    border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.game-window__toggle:hover {
+  border-color: var(--color-accent);
+  color:        var(--color-accent);
+}
+
+.game-window__screen {
+  overflow:      hidden;
+  aspect-ratio:  16 / 10;   /* 映像(1280×800)と同じ比率 */
+  border-radius: calc(var(--radius-l) - var(--space-2));   /* 窓の角と同心円にする */
+  background:    var(--color-screen);
+}
+
+.game-window__video {
+  width:      100%;
+  height:     100%;
+  object-fit: cover;
+}
+
+.hero__caption {
+  margin-top:     var(--space-4);
+  padding-inline: var(--space-2);
+  color:          var(--color-text-muted);
+  font-size:      var(--fs-xs);
+  line-height:    1.8;
+}
+
+.hero__caption a {
+  display: inline-block;
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   var(--space-7);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    gap:         var(--space-6);
+    padding-top: var(--space-6);
+  }
+}
+
+/* ============================================================
+   プロフィール
+   ============================================================ */
+.profile {
+  display:               grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items:           start;
+  gap:                   var(--space-6);
+  padding:               var(--space-6);
+}
+
+.profile__avatar {
+  width:         var(--avatar-width);
+  border-radius: var(--radius-m);
+  background:    var(--surface-faint);
+}
+
+.profile__name {
+  display:     flex;
+  flex-wrap:   wrap;
+  align-items: baseline;
+  gap:         var(--space-1) var(--space-4);
+  font-size:   var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.profile__name-en {
+  color:          var(--color-text-muted);
+  font-size:      var(--fs-s);
+  font-weight:    400;
+  letter-spacing: 0.04em;
+}
+
+/* ラベルと内容を横に並べる。div は dt/dd の組をまとめるだけなので、グリッドからは見えなくする */
+.profile__facts {
+  display:               grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap:                   var(--space-3) var(--space-6);
+  margin-top:            var(--space-5);
+  padding-top:           var(--space-5);
+  border-top:            1px solid var(--color-line);
+  font-size:             var(--fs-s);
+}
+
+.profile__fact {
+  display: contents;
+}
+
+.profile__facts dt {
+  color: var(--color-text-muted);
+}
+
+/* 希望職種は、このページで最も伝えたい一行 */
+.profile__wish {
+  color:       var(--color-accent);
+  font-weight: 700;
+}
+
+.profile__intro {
+  max-width:  var(--container-read);
+  margin-top: var(--space-5);
+}
+
+.profile__more {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 767px) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   var(--space-5);
+    padding:               var(--space-5);
+  }
+
+  /* ラベルを内容の上に置く。所属は長く、横に並べると1行が短くなりすぎるため */
+  .profile__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   0;
+  }
+
+  /* dt と dd は組ごとに別の div に入っているので、組どうしの間を空ける */
+  .profile__fact + .profile__fact dt {
+    margin-top: var(--space-3);
+  }
+}
+
+/* ============================================================
+   作品
+   ============================================================ */
+.work-list {
+  display:               grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap:                   var(--space-5);
+  list-style:            none;
+}
+
+/* カードの高さを行の中で揃える */
+.work-list > li {
+  display:   grid;
+  min-width: 0;
+}
+
+.work-card {
+  position:       relative; /* カード全体を押せる範囲(.work-card__link::after)の基準。ガラスにしないカードでも外にはみ出さないよう自分で持つ */
+  display:        flex;
+  flex-direction: column;
+  overflow:       hidden;   /* サムネイルの角をカードの角丸に合わせて切る */
+}
+
+.work-card__thumb {
+  aspect-ratio: 16 / 9;
+  background:   var(--surface-faint);
+}
+
+.work-card__thumb img {
+  width:      100%;
+  height:     100%;
+  object-fit: cover;
+}
+
+/* 画像がまだ無い作品。斜線で「空いている枠」だと分かるようにする */
+.work-card__thumb--empty {
+  display:     grid;
+  place-items: center;
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  background:  repeating-linear-gradient(135deg,
+                 var(--surface-faint) 0 10px,
+                 transparent 10px 20px);
+}
+
+.work-card__body {
+  display:        flex;
+  flex:           1;
+  flex-direction: column;
+  gap:            var(--space-2);
+  padding:        var(--space-5);
+}
+
+.work-card__meta {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+.work-card__status {
+  padding:       0 var(--space-2);
+  border:        1px solid var(--color-accent);
+  border-radius: var(--radius-s);
+  color:         var(--color-accent);
+  line-height:   1.7;
+}
+
+.work-card__title {
+  font-size:   var(--fs-l);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.work-card__link {
+  color:           var(--color-text);
+  text-decoration: none;
+  transition:      color var(--duration-fast);
+}
+
+/* リンクはタイトルにだけ置き(読み上げがタイトルだけになる)、押せる範囲をカード全体に広げる */
+.work-card__link::after {
+  content:  "";
+  position: absolute;
+  inset:    0;
+  z-index:  var(--z-raised);
+}
+
+/* フォーカスの枠はタイトルではなくカード全体に描く */
+.work-card__link:focus-visible {
+  outline: none;
+}
+
+.work-card:has(.work-card__link:focus-visible) {
+  outline:        2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* 押せるカード(タイトルにリンクがあるカード)だけ、触れたときに縁とタイトルが水色に光る。
+   リンクの有無だけで決めるので、詳細ページができた作品はリンクを足すだけで光るようになる */
+.work-card:has(.work-card__link):hover {
+  --glass-edge-dim: var(--glass-edge-accent);
+}
+
+.work-card:has(.work-card__link):hover .work-card__link {
+  color: var(--color-accent);
+}
+
+.work-card__lead {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  line-height: 1.8;
+}
+
+.tag-list {
+  display:     flex;
+  flex-wrap:   wrap;
+  gap:         var(--space-2);
+  margin-top:  auto;   /* 説明文の長さが違っても、タグをカードの下端に揃える */
+  padding-top: var(--space-3);
+  list-style:  none;
+}
+
+.tag {
+  padding:       0 var(--space-3);
+  border:        1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  color:         var(--color-text-muted);
+  font-size:     var(--fs-xs);
+  line-height:   1.9;
+}
+
+/* 横並びにしない幅では、写真を左・文を右に置いたカードを縦に積む */
+@media (max-width: 1023px) {
+  .work-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-card {
+    flex-direction: row;
+  }
+
+  .work-card__thumb {
+    flex:         0 0 40%;
+    aspect-ratio: auto;
+    min-height:   var(--work-thumb-min-height);
+  }
+}
+
+/* スマホ幅では写真を上に戻す(横に並べると文の幅が足りない) */
+@media (max-width: 767px) {
+  .work-card {
+    flex-direction: column;
+  }
+
+  .work-card__thumb {
+    flex:         none;
+    aspect-ratio: 16 / 9;
+    min-height:   0;
+  }
+}
+
+/* ============================================================
+   スキル
+   ============================================================ */
+
+/* 熟練度の目盛り。4つの区切りのうち、data-level の数だけ水色で塗る。
+   --level の既定を 0 にしておくのは、data-level を書き忘れたときに
+   calc() が無効になって全部塗られて見える(=得意に見える)事故を防ぐため */
+.meter {
+  --level: 0;
+
+  display:    block;
+  width:      100%;
+  height:     var(--meter-height);
+  /* 塗りの終わりは区切りの隙間の真ん中に置く。区切りの境目ちょうどにすると、
+     端数の丸めで次の区切りの頭に塗りが1pxはみ出す */
+  background: linear-gradient(to right,
+                var(--color-accent) calc(var(--level) / var(--level-max) * 100% - var(--meter-gap) / 2),
+                var(--meter-track) 0);
+  /* 区切りの隙間をマスクで抜いて、目盛りに見せる */
+  -webkit-mask: repeating-linear-gradient(to right,
+                  #000 0 calc(100% / var(--level-max) - var(--meter-gap)),
+                  transparent 0 calc(100% / var(--level-max)));
+  mask:         repeating-linear-gradient(to right,
+                  #000 0 calc(100% / var(--level-max) - var(--meter-gap)),
+                  transparent 0 calc(100% / var(--level-max)));
+}
+
+.meter[data-level="1"] { --level: 1; }
+.meter[data-level="2"] { --level: 2; }
+.meter[data-level="3"] { --level: 3; }
+.meter[data-level="4"] { --level: 4; }
+
+/* 目盛りの読み方 */
+.skill-scale {
+  display:               grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap:                   var(--space-5);
+  padding:               var(--space-5);
+  border:                1px solid var(--color-line);
+  border-radius:         var(--radius-m);
+  list-style:            none;
+}
+
+.skill-scale__step {
+  display:        flex;
+  flex-direction: column;
+  gap:            var(--space-2);
+}
+
+.skill-scale__name {
+  margin-top:  var(--space-1);
+  font-size:   var(--fs-s);
+  font-weight: 700;
+}
+
+.skill-scale__desc {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  line-height: 1.7;
+}
+
+.skill-group {
+  margin-top: var(--space-6);
+}
+
+.skill-group__title {
+  margin-bottom: var(--space-4);
+  font-size:     var(--fs-l);
+  font-weight:   700;
+}
+
+/* アイコンの下に名前。言語やツールを知らない人でも、ロゴと名前で見分けられるようにする */
+.skill-grid {
+  display:               grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap:                   var(--space-4);
+  list-style:            none;
+}
+
+.skill {
+  display:        flex;
+  flex-direction: column;
+  align-items:    center;
+  gap:            var(--space-2);
+  padding:        var(--space-5) var(--space-4);
+  border:         1px solid var(--color-line);
+  border-radius:  var(--radius-m);
+  background:     var(--surface-faint);
+  text-align:     center;
+}
+
+.skill__icon {
+  width:         var(--skill-icon-size);
+  height:        var(--skill-icon-size);
+  margin-bottom: var(--space-2);
+  fill:          currentColor;
+}
+
+/* 線で描いたアイコン(製品ロゴの無いもの) */
+.skill__icon--line {
+  fill:            none;
+  stroke:          currentColor;
+  stroke-width:    var(--icon-stroke);
+  stroke-linecap:  round;
+  stroke-linejoin: round;
+}
+
+.skill__name {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.skill .meter {
+  max-width:  var(--meter-max-width);
+  margin-top: var(--space-2);
+}
+
+.skill__level {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.cert-list {
+  display:    flex;
+  flex-wrap:  wrap;
+  gap:        var(--space-3);
+  list-style: none;
+}
+
+.cert {
+  display:       inline-flex;
+  align-items:   center;
+  gap:           var(--space-2);
+  padding:       var(--space-2) var(--space-4);
+  border:        1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background:    var(--surface-faint);
+  font-size:     var(--fs-s);
+}
+
+.cert__icon {
+  flex-shrink:     0;
+  width:           var(--cert-icon-size);
+  height:          var(--cert-icon-size);
+  fill:            none;
+  stroke:          var(--color-accent);
+  stroke-width:    var(--icon-stroke);
+  stroke-linejoin: round;
+}
+
+@media (max-width: 1023px) {
+  .skill-scale {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .skill-scale {
+    gap:     var(--space-5) var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap:                   var(--space-3);
+  }
+}
+
+/* ============================================================
+   おしらせ
+   ============================================================ */
+/* ガラスの箱には入れず、罫線で区切った一覧にする。
+   読むだけの一覧まで箱に入れると、作品カードのような触れる物と見分けがつかなくなるため */
+.news-list {
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.news-item {
+  display:               grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  align-items:           baseline;
+  gap:                   var(--space-2) var(--space-5);
+  padding:               var(--space-5) var(--space-2);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.news-item__date {
+  color:                var(--color-text-muted);
+  font-size:            var(--fs-s);
+  font-variant-numeric: tabular-nums;   /* 日付の桁を揃えて、縦に並べたとき読みやすくする */
+  letter-spacing:       0.02em;
+}
+
+/* 分類の文字数(作品/サイト/イベント)が違っても題名の書き出しが揃うよう、幅を固定する */
+.news-item__category {
+  width:         var(--news-category-width);
+  padding:       0 var(--space-2);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+  font-size:     var(--fs-xs);
+  line-height:   1.9;
+  text-align:    center;
+}
+
+/* スマホ幅では、日付と分類を1行目、題名を2行目にする */
+@media (max-width: 767px) {
+  .news-item {
+    grid-template-columns: max-content minmax(0, 1fr);
+    justify-items:         start;
+    gap:                   var(--space-2) var(--space-3);
+    padding-block:         var(--space-4);
+  }
+
+  .news-item__title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ============================================================
+   連絡先
+   ============================================================ */
+.contact-list {
+  display:               grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap:                   var(--space-4);
+  list-style:            none;
+}
+
+.contact-list > li {
+  display:   grid;
+  min-width: 0;
+}
+
+/* ガラスにはせず、ボタンと同じ枠で「押せる」ことを示す */
+.contact-link {
+  display:         flex;
+  flex-direction:  column;
+  gap:             var(--space-1);
+  padding:         var(--space-5);
+  border:          1px solid var(--color-line-ui);
+  border-radius:   var(--radius-m);
+  color:           var(--color-text);
+  text-decoration: none;
+  transition:      border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.contact-link:hover {
+  border-color: var(--color-accent);
+  color:        var(--color-accent);
+}
+
+.contact-link__icon {
+  width:         var(--contact-icon-size);
+  height:        var(--contact-icon-size);
+  margin-bottom: var(--space-3);
+  fill:          currentColor;
+}
+
+.contact-link__icon--line {
+  fill:            none;
+  stroke:          currentColor;
+  stroke-width:    var(--icon-stroke);
+  stroke-linecap:  round;
+  stroke-linejoin: round;
+}
+
+.contact-link__label {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.contact-link__value {
+  font-size:     var(--fs-s);
+  overflow-wrap: anywhere;   /* 長いメールアドレスでもはみ出さない */
+}
+
+@media (max-width: 1023px) {
+  .contact-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

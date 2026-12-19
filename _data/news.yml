@@ -1,0 +1,19 @@
+# おしらせ。どの順に書いても、表示は日付の新しい順に並べ替える。
+# TOP に載せる件数は index.html の news_count で決める
+#   category: サイト / 作品 / イベント
+
+- date:     2026-12-19
+  category: サイト
+  title:    ポートフォリオをリニューアルしました
+
+- date:     2026-12-15
+  category: 作品
+  title:    ゲーム「魔法迷宮」を追加しました
+
+- date:     2026-10-27
+  category: 作品
+  title:    ゲーム「ローグTD」「PandoraJack」を追加しました
+
+- date:     2026-10-08
+  category: 作品
+  title:    BattleAI の作品ページにプレイ映像を追加しました

@@ -1,0 +1,22 @@
+# ヘッダーのメニュー(全ページ共通)。上から順に並ぶ
+#   url:          リンク先。サイト内のパスで書く(baseurl の /ShoponPort は付けない)
+#   current_path: このパスのページ(page.url と完全に一致)を開いているとき、その項目を現在地として示す。
+#                 作品の詳細ページ(/works/xxx/)を作るときは、前方一致にするかを決め直す
+
+- title:        TOP
+  url:          /#top
+  current_path: /
+
+- title:        おしらせ
+  url:          /#news
+
+- title:        プロフィール
+  url:          /#profile
+
+# 全作品ページは未作成(works/index.html を作るまでリンク切れ)
+- title:        全作品
+  url:          /works/
+  current_path: /works/
+
+- title:        連絡先
+  url:          /#contact

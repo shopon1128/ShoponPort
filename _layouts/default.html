@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <meta name="theme-color" content="#0e0f0e">
+  {%- comment -%} TOP は「サイト名 | 肩書き」、それ以外のページは「ページ名 | サイト名」 {%- endcomment %}
+  <title>{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }} | {{ site.tagline }}{% endif %}</title>
+  <link rel="icon" href="{{ '/Images/icon.png' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/css/base.css' | relative_url }}">
+  {%- comment -%} そのページだけで使う CSS は、ページの front matter の styles に並べる {%- endcomment %}
+  {%- for style in page.styles %}
+  <link rel="stylesheet" href="{{ style | relative_url }}">
+  {%- endfor %}
+</head>
+<body>
+  {% include header.html %}
+
+  <main>
+{{ content }}
+  </main>
+
+  {% include footer.html %}
+
+  <script defer src="{{ '/js/header.js' | relative_url }}"></script>
+  {%- comment -%} そのページだけで使う JS は、ページの front matter の scripts に並べる {%- endcomment %}
+  {%- for script in page.scripts %}
+  <script defer src="{{ script | relative_url }}"></script>
+  {%- endfor %}
+</body>
+</html>

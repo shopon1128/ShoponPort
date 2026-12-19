@@ -1,0 +1,204 @@
+---
+layout: default
+# このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
+styles:
+  - /css/top.css
+scripts:
+  - /js/hero-video.js
+news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ一覧ページ(未作成)に載せる
+---
+    <!-- ============================================================
+         ヒーロー(開いたときに最初に見える部分)
+         PC幅は左にキャッチコピー・右にゲームの窓、スマホ幅は上下に積む。
+         窓には将来、ブラウザで遊べるゲームAI(Python / MicroPython)を置く。
+         それまでは BattleAI のループ映像を流す。自動再生と一時停止は hero-video.js
+         ============================================================ -->
+    {%- comment -%} 作品ページの URL は _data/works.yml から引く(作品ページを移したとき、ここだけ古い URL が残らないように) {%- endcomment %}
+    {%- assign hero_work = site.data.works | where: "title", "BattleAI" | first %}
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__title-line">賢いAIで、</span><span class="hero__title-line">ゲームにより深みを。</span>
+        </h1>
+        <!-- 和文の途中でソースを改行すると、その改行が空白として表示されるため1行で書く -->
+        <p class="hero__lead">理不尽な強さではなく、立ち回りの賢さで戦う敵AI。性格どおりに動くNPC。ゲームAIエンジニアを目指す、山口奏輝のポートフォリオです。</p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="#works">作品を見る</a>
+          <a class="button" href="#profile">プロフィール</a>
+        </div>
+      </div>
+
+      <figure class="hero__stage">
+        <div class="game-window glass glass--thick">
+          <div class="game-window__bar">
+            <p class="game-window__title">BattleAI <span class="game-window__subtitle">プレイ映像</span></p>
+            <button class="game-window__toggle" type="button" hidden>一時停止</button>
+          </div>
+          <div class="game-window__screen">
+            <!-- 映像は ShoponGames_1 リポジトリで公開しているもの(音なし・約1.1MB) -->
+            <video class="game-window__video" muted loop playsinline preload="metadata"
+                   poster="https://shopon1128.github.io/ShoponGames_1/BattleAI/hero.jpg"
+                   width="1280" height="800" aria-label="BattleAI で、プレイヤーと敵AIが対戦しているプレイ映像">
+              <source src="https://shopon1128.github.io/ShoponGames_1/BattleAI/hero.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <figcaption class="hero__caption">
+          最適化と機械学習で育てた敵AIと戦う、1vs1の見下ろしシューティング。
+          <a href="{{ hero_work.url | relative_url }}">{{ hero_work.title }} の作品ページ</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+         プロフィール
+         ============================================================ -->
+    <section class="section" id="profile" aria-labelledby="profile-title">
+      <h2 class="section__title" id="profile-title">プロフィール</h2>
+
+      <div class="profile glass">
+        <img class="profile__avatar" src="{{ '/Images/profile.png' | relative_url }}" alt="山口奏輝のオリジナルキャラクター(ドット絵)" width="196" height="241">
+
+        <div class="profile__body">
+          <p class="profile__name">山口 奏輝 <span class="profile__name-en" lang="en">Kanade Yamaguchi</span></p>
+
+          <dl class="profile__facts">
+            <div class="profile__fact">
+              <dt>希望職種</dt>
+              <dd class="profile__wish">ゲームAIエンジニア</dd>
+            </div>
+            <div class="profile__fact">
+              <dt>所属</dt>
+              <dd>東京デザインテクノロジーセンター専門学校<br>スーパーIT科 スーパーAIクリエイター専攻 2年</dd>
+            </div>
+            <div class="profile__fact">
+              <dt>卒業予定</dt>
+              <dd>2029年3月</dd>
+            </div>
+          </dl>
+
+          <p class="profile__intro">ゲーム制作とAI開発を並行して学んでいます。作りたいのは、機械ならではの理不尽な強さではなく、立ち回りの賢さで戦う敵AIや、シナリオで語られる強さや性格どおりに動くNPCです。</p>
+
+          <!-- プロフィールの詳細ページ(趣味・インプットしてきた作品など)は未作成 -->
+          <a class="button profile__more" href="{{ '/profile/' | relative_url }}">もっとみる<span class="visually-hidden">(プロフィール)</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         作品(ピックアップ)。中身は _data/works.yml の pickup: true の作品、
+         カード1枚の形は _includes/work-card.html
+         ============================================================ -->
+    {%- assign pickups = site.data.works | where: "pickup", true %}
+    <section class="section" id="works" aria-labelledby="works-title">
+      <h2 class="section__title" id="works-title">作品</h2>
+      <p class="section__lead">ピックアップした{{ pickups.size }}作品です。</p>
+
+      <ul class="work-list">
+        {%- for work in pickups %}
+        <li>
+          {% include work-card.html work=work %}
+        </li>
+        {%- endfor %}
+      </ul>
+
+      <!-- 全作品ページ(全て / ゲーム / アプリ / その他 で絞り込み)は未作成 -->
+      <a class="button section__more" href="{{ '/works/' | relative_url }}">全作品を見る</a>
+    </section>
+
+    <!-- ============================================================
+         スキル。中身は _data/skills.yml
+         熟練度は4段階の目盛り。各スキルは段階の番号だけを持ち、
+         目盛りの塗りは CSS が data-level から、段階の名前は skills.yml の levels から決まる
+         ============================================================ -->
+    {%- assign levels = site.data.skills.levels %}
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <h2 class="section__title" id="skills-title">スキル</h2>
+      <p class="section__lead">目盛りは、いまできることの自己評価です。</p>
+
+      <!-- 目盛りの読み方。スキル一覧より先に読めるよう、一覧の上に置く -->
+      <ol class="skill-scale" aria-label="目盛りの読み方">
+        {%- for step in levels %}
+        <li class="skill-scale__step">
+          <span class="meter" data-level="{{ step.level }}" aria-hidden="true"></span>
+          <span class="skill-scale__name">{{ step.name }}</span>
+          <span class="skill-scale__desc">{{ step.desc }}</span>
+        </li>
+        {%- endfor %}
+      </ol>
+
+      {%- for group in site.data.skills.groups %}
+
+      <div class="skill-group">
+        <h3 class="skill-group__title">{{ group.title }}</h3>
+        <ul class="skill-grid">
+          {%- for skill in group.items %}
+          {%- assign level = levels | where: "level", skill.level | first %}
+          <li class="skill">
+            {% include icons/{{ skill.icon }}.svg class="skill__icon" -%}
+            <p class="skill__name">{{ skill.name }}</p>
+            <span class="meter" data-level="{{ skill.level }}" aria-hidden="true"></span>
+            <p class="skill__level"><span class="visually-hidden">熟練度:</span>{{ level.name }}</p>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- endfor %}
+
+      <div class="skill-group">
+        <h3 class="skill-group__title">資格</h3>
+        <ul class="cert-list">
+          {%- for cert in site.data.skills.certs %}
+          <li class="cert">
+            <svg class="cert__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+            {{ cert }}
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         おしらせ。中身は _data/news.yml の新しいものから news_count 件、
+         一覧の形は _includes/news-list.html
+         ============================================================ -->
+    <section class="section" id="news" aria-labelledby="news-title">
+      <h2 class="section__title" id="news-title">おしらせ</h2>
+
+      {% include news-list.html limit=page.news_count %}
+
+      <!-- おしらせ一覧ページは未作成 -->
+      <a class="button section__more" href="{{ '/news/' | relative_url }}">もっとみる<span class="visually-hidden">(おしらせ)</span></a>
+    </section>
+
+    <!-- ============================================================
+         連絡先
+         ============================================================ -->
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <h2 class="section__title" id="contact-title">連絡先</h2>
+      <p class="section__lead">ご連絡はメールでお願いします。</p>
+
+      <ul class="contact-list">
+        <li>
+          <a class="contact-link" href="mailto:Kananana.contact236@gmail.com">
+            <svg class="contact-link__icon contact-link__icon--line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+            <span class="contact-link__label">メール(個人)</span>
+            <span class="contact-link__value">Kananana.contact236@gmail.com</span>
+          </a>
+        </li>
+        <li>
+          <a class="contact-link" href="mailto:TTC2550SA0010@edu.tech.ac.jp">
+            <svg class="contact-link__icon contact-link__icon--line" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 11.5v4.5c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg>
+            <span class="contact-link__label">メール(学校)</span>
+            <span class="contact-link__value">TTC2550SA0010@edu.tech.ac.jp</span>
+          </a>
+        </li>
+        <li>
+          <a class="contact-link" href="https://github.com/shopon1128">
+            <svg class="contact-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.610C4.422 18.070 3.633 17.700 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.070 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.930 0-1.310.465-2.380 1.235-3.220-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.96-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.230 3.285-1.230.645 1.653.24 2.873.12 3.176.765.840 1.230 1.910 1.230 3.220 0 4.610-2.805 5.625-5.475 5.920.42.36.81 1.096.81 2.220 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            <span class="contact-link__label">GitHub</span>
+            <span class="contact-link__value">github.com/shopon1128</span>
+          </a>
+        </li>
+      </ul>
+    </section>

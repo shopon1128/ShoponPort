@@ -1,0 +1,26 @@
+# サイト全体の設定。GitHub Pages(https://shopon1128.github.io/ShoponPort/)で公開する
+# 手元での確認: PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle exec jekyll serve
+#   → http://127.0.0.1:4000/ShoponPort/
+
+title:       Kanade Yamaguchi             # サイト名。ヘッダーのロゴ・タブの題名・著作権表示に使う
+tagline:     Game AI Engineer Portfolio
+description: ゲームAIエンジニアを目指す山口奏輝のポートフォリオ。立ち回りの賢さで戦う敵AIや、Unity・Pythonで作ったゲームとアプリを公開しています。
+
+url:     "https://shopon1128.github.io"
+baseurl: "/ShoponPort"   # リポジトリ名。サイト内のパスは必ず relative_url を通して、これを前に付ける
+
+# GitHub Pages は何も書かないとテーマ(jekyll-theme-primer)を当て、使わない assets/css/style.css まで公開する。
+# 見た目はすべて css/ で作っているので、テーマは外す
+theme: null
+
+# 公開しないもの。
+# Jekyll 3 では exclude を書くと既定の除外(Gemfile や vendor など)が上書きされて消えるため、それらも並べ直している。
+# 作業用のメモ(*.md)は、GitHub Pages の jekyll-optional-front-matter がページとして公開してしまうので必ず除く
+exclude:
+  - CLAUDE.md
+  - LESSONS.md
+  - web-dev.md
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

@@ -1,0 +1,15 @@
+{%- comment -%}
+  おしらせの一覧。TOP とおしらせ一覧ページで使う
+  使い方: include の引数 limit に件数を渡す。省くと全件
+  _data/news.yml は書く順を問わないので、並べ替え(日付の新しい順)はここで必ず行う
+{%- endcomment -%}
+{%- assign news_items = site.data.news | sort: "date" | reverse -%}
+<ul class="news-list">
+        {%- for item in news_items limit: include.limit %}
+        <li class="news-item">
+          <time class="news-item__date" datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%Y.%m.%d' }}</time>
+          <span class="news-item__category">{{ item.category }}</span>
+          <p class="news-item__title">{{ item.title }}</p>
+        </li>
+        {%- endfor %}
+      </ul>

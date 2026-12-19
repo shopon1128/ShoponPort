@@ -1,0 +1,40 @@
+# スキルと資格
+
+# 熟練度の段階。低い順に並べる。
+# 各スキルは level の番号だけを持ち、段階の名前はこの表から引く(名前を2か所に書いて食い違わないように)。
+# 段階を増減したら、css/top.css の次の3か所も合わせること
+#   --level-max / .meter[data-level] の行 / .skill-scale の grid-template-columns(段階を横に並べる列数)
+levels:
+  - level: 1
+    name:  基礎習得
+    desc:  授業や入門書の範囲で使える
+  - level: 2
+    name:  実用
+    desc:  調べながら、自力で作品を完成させられる
+  - level: 3
+    name:  応用
+    desc:  設計から考え、中規模の作品やチーム開発で使える
+  - level: 4
+    name:  得意
+    desc:  強みとして任せられ、人に教えられる
+
+# icon: _includes/icons/ の中のファイル名(.svg を除く)
+groups:
+  - title: 言語
+    items:
+      - { name: C++,    level: 3, icon: cpp }
+      - { name: Python, level: 3, icon: python }
+      - { name: "C#",   level: 2, icon: csharp }
+      - { name: SQL,    level: 2, icon: database }
+
+  - title: ツール
+    items:
+      - { name: Unity,        level: 2, icon: unity }
+      - { name: VS Code,      level: 4, icon: vscode }
+      - { name: Claude Code,  level: 3, icon: claude }
+      - { name: Git / GitHub, level: 2, icon: git }
+
+certs:
+  - 基本情報技術者
+  - 情報技術検定 1級
+  - MOS Excel 365

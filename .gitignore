@@ -1,0 +1,11 @@
+# Jekyll が組み立てたサイトとキャッシュ(公開時は GitHub Pages が組み立て直す)
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# 手元の確認用に Bundler で入れた gem
+.bundle/
+vendor/
+
+.DS_Store

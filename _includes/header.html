@@ -1,0 +1,31 @@
+{%- comment -%}
+  ヘッダー(全ページ共通)
+  スクロールしても上部に付いてくる。スマホ幅ではメニューを2本線のボタンで開閉する。
+  開閉ボタンは JS が動いたときだけ表示する(header.js)。JS が無い環境ではメニューが常に見える。
+  メニューの項目は _data/nav.yml
+{%- endcomment -%}
+<header class="site-header">
+    <div class="site-header__bar glass">
+      <a class="brand" href="{{ '/#top' | relative_url }}">
+        <!-- 名刺と揃えるアイコンは制作中。仮に旧サイトのドット絵キャラを置いている -->
+        <img class="brand__icon" src="{{ '/Images/icon.png' | relative_url }}" alt="" width="196" height="241">
+        <span class="brand__text" lang="en">
+          <span class="brand__name">{{ site.title }}</span>
+          <span class="brand__role">{{ site.tagline }}</span>
+        </span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="site-nav" hidden>
+        <span class="menu-toggle__line menu-toggle__line--top"></span>
+        <span class="menu-toggle__line menu-toggle__line--bottom"></span>
+      </button>
+
+      <nav class="site-nav glass" id="site-nav" aria-label="メインメニュー">
+        <ul class="site-nav__list">
+          {%- for item in site.data.nav %}
+          <li><a class="site-nav__link" href="{{ item.url | relative_url }}"{% if item.current_path == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+    </div>
+  </header>

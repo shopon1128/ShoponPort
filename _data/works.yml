@@ -1,0 +1,30 @@
+# 作品の一覧。TOP のピックアップと、全作品ページ(未作成)の両方をここから作る
+#   category: ゲーム / アプリ / その他(全作品ページの絞り込みに使う予定)
+#   status:   制作中など、完成していない作品だけに書く
+#   url:      詳細ページ。無い作品は書かない(タイトルがリンクにならない)。
+#             新サイトの作品ページができるまでは旧サイト(Kana-Port)の詳細ページを指す
+#   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)
+#   pickup:   true なら TOP に載せる。TOP には上から順に並ぶ
+
+- title:    BattleAI
+  category: ゲーム
+  lead:     立ち回りの賢さだけで人間を追い詰める敵AIを、最適化と機械学習で育てた1vs1シューティング。
+  url:      https://shopon1128.github.io/Kana-Port/Games/BattleAI/
+  image:    { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
+  tags:     [Unity, "C#", Python]
+  pickup:   true
+
+- title:    Territory
+  category: ゲーム
+  status:   制作中
+  lead:     4人で対戦する3Dバトルロイヤル。約10人のチームで開発しています。
+  tags:     [Unity, "C#", チーム開発]
+  pickup:   true
+
+- title:    BookLib
+  category: アプリ
+  lead:     フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
+  url:      https://shopon1128.github.io/Kana-Port/Apps/BookLib/
+  image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
+  tags:     [Python, macOS]
+  pickup:   true
