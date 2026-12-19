@@ -1,11 +1,14 @@
 {%- comment -%}
   作品カード1枚。TOP のピックアップと全作品ページで使う
   使い方: include の引数 work に _data/works.yml の1件を渡す
+          引数 heading に、タイトルの見出しの段(数字)を渡す。置く場所の見出しの1段下にする
+          (TOP は 作品 h2 > ピックアップ h3 の下なので 4)。省略すると 3。見た目はクラスで決まるので段では変わらない
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
   カード全体を押せるようにするため、リンクはタイトルにだけ置き、
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
 {%- endcomment -%}
 {%- assign work = include.work -%}
+{%- assign heading = include.heading | default: 3 -%}
 <article class="work-card panel">
             <div class="work-card__thumb{% unless work.image %} work-card__thumb--empty{% endunless %}">
               {%- if work.image %}
@@ -22,13 +25,13 @@
             </div>
             <div class="work-card__body">
               <p class="work-card__meta">{{ work.category }}{% if work.status %} <span class="work-card__status">{{ work.status }}</span>{% endif %}</p>
-              <h3 class="work-card__title">
+              <h{{ heading }} class="work-card__title">
                 {%- if work.url %}
                 <a class="work-card__link" href="{{ work.url | relative_url }}">{{ work.title }}</a>
                 {%- else %}
                 {{ work.title }}
                 {%- endif %}
-              </h3>
+              </h{{ heading }}>
               <p class="work-card__lead">{{ work.lead }}</p>
               <ul class="tag-list" aria-label="使用技術">
                 {%- for tag in work.tags %}

@@ -93,18 +93,19 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
     {%- assign pickups = site.data.works | where: "pickup", true %}
     <section class="section" id="works" aria-labelledby="works-title">
       <h2 class="section__title" id="works-title">作品</h2>
-      <p class="section__lead">ピックアップした{{ pickups.size }}作品です。</p>
 
+      <h3 class="section__subtitle">ピックアップ</h3>
       <ul class="work-list">
         {%- for work in pickups %}
         <li>
-          {% include work-card.html work=work %}
+          {% include work-card.html work=work heading=4 %}
         </li>
         {%- endfor %}
       </ul>
 
-      <!-- 全作品ページ(全て / ゲーム / アプリ / その他 で絞り込み)は未作成 -->
-      <a class="button section__more" href="{{ '/works/' | relative_url }}">全作品を見る</a>
+      <!-- 全作品ページ(全て / ゲーム / アプリ / その他 で絞り込み)は未作成。
+           このサイトの主な行き先なので、「もっとみる」より一段強いボタンにする -->
+      <a class="button button--accent section__more" href="{{ '/works/' | relative_url }}">全作品を見る</a>
     </section>
 
     <!-- ============================================================
@@ -133,7 +134,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       {%- for group in site.data.skills.groups %}
 
       <div class="skill-group">
-        <h3 class="skill-group__title">{{ group.title }}</h3>
+        <h3 class="section__subtitle">{{ group.title }}</h3>
         <ul class="skill-grid">
           {%- for skill in group.items %}
           {%- assign level = levels | where: "level", skill.level | first %}
@@ -172,7 +173,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       {%- endfor %}
 
       <div class="skill-group">
-        <h3 class="skill-group__title">資格</h3>
+        <h3 class="section__subtitle">資格</h3>
         <ul class="cert-list">
           {%- for cert in site.data.skills.certs %}
           <li class="cert">

@@ -30,6 +30,7 @@
   --color-accent:       #5ecbe8;
   --color-accent-hover: #8fdcf0;
   --color-on-accent:    #0e0f0e;  /* アクセントで塗った面に載せる文字 */
+  --color-accent-tint:  rgb(94 203 232 / 0.12);   /* 水色の枠のボタンに触れたときの、薄い水色の面 */
   --color-line:         rgb(255 255 255 / 0.10);  /* 装飾の区切り線 */
   --color-line-ui:      rgb(255 255 255 / 0.40);  /* ボタンの枠。UI部品の識別に必要な 3:1 を満たす */
   --color-surface:      rgb(255 255 255 / 0.03);  /* 背景から一段だけ浮かせた、静かな面(カード・タイル) */
@@ -473,6 +474,18 @@ a:hover {
   color:        var(--color-on-accent);
 }
 
+/* 主ボタンの次に重要な行き先(例: 作品の一覧へ)。ボタンの重要度は3段にしている。
+   塗り(--primary)> 水色の枠と文字(これ)> 白い枠(「もっとみる」などの普通のボタン)。
+   普通のボタンは触れると枠と文字が水色になるので、これは触れたときに薄い水色で塗って区別する */
+.button--accent {
+  border-color: var(--color-accent);
+  color:        var(--color-accent);
+}
+
+.button--accent:hover {
+  background: var(--color-accent-tint);
+}
+
 /* ============================================================
    セクションと見出し
    ============================================================ */
@@ -498,6 +511,13 @@ a:hover {
   padding-left: calc(var(--title-bar) + var(--space-4));
   color:        var(--color-text-muted);
   font-size:    var(--fs-s);
+}
+
+/* セクションの中の小見出し(h3)。作品の「ピックアップ」、スキルの「言語」「ツール」「資格」など */
+.section__subtitle {
+  margin-bottom: var(--space-4);
+  font-size:     var(--fs-l);
+  font-weight:   700;
 }
 
 /* 見出し(リードがあればリード)の直後に置く本体との間。

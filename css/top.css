@@ -525,12 +525,6 @@
   margin-top: var(--space-6);
 }
 
-.skill-group__title {
-  margin-bottom: var(--space-4);
-  font-size:     var(--fs-l);
-  font-weight:   700;
-}
-
 /* アイコンの下に名前。言語やツールを知らない人でも、ロゴと名前で見分けられるようにする */
 .skill-grid {
   display:               grid;
