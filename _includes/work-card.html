@@ -6,9 +6,18 @@
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
   カード全体を押せるようにするため、リンクはタイトルにだけ置き、
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
+  制作期間・人数などの欄は _data/work_facts.yml の順に並べ、値の無い欄は出さない。
+  1つも値が無ければ欄の表ごと出さない(空の枠を残さないため)。
+  値は strip で文字列にそろえてから空かを比べる。Liquid では空文字も真になり、"" と書くと空の欄が出るため。
+  (blank との比較は Rails の blank? を前提にしていて、Jekyll では効かない)
 {%- endcomment -%}
 {%- assign work = include.work -%}
 {%- assign heading = include.heading | default: 3 -%}
+{%- assign has_facts = false -%}
+{%- for fact in site.data.work_facts -%}
+  {%- assign fact_value = work[fact.key] | strip -%}
+  {%- if fact_value != "" -%}{%- assign has_facts = true -%}{%- endif -%}
+{%- endfor -%}
 <article class="work-card panel">
             <div class="work-card__thumb{% unless work.image %} work-card__thumb--empty{% endunless %}">
               {%- if work.image %}
@@ -33,6 +42,17 @@
                 {%- endif %}
               </h{{ heading }}>
               <p class="work-card__lead">{{ work.lead }}</p>
+              {%- if has_facts %}
+              <dl class="work-card__facts">
+                {%- for fact in site.data.work_facts %}
+                {%- assign fact_value = work[fact.key] | strip %}
+                {%- if fact_value != "" %}
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact_value }}</dd>
+                {%- endif %}
+                {%- endfor %}
+              </dl>
+              {%- endif %}
               <ul class="tag-list" aria-label="使用技術">
                 {%- for tag in work.tags %}
                 <li class="tag">{{ tag }}</li>

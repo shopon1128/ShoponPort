@@ -35,6 +35,7 @@ groups:
         notes:
           - Optunaによる最適化
           - 模倣学習・CMA-ESによる学習
+          - numpyやpandasを用いたデータ分析
       - name:  "C#"
         level: 2
         icon:  csharp
@@ -55,7 +56,7 @@ groups:
         notes:
           - ゲーム制作のメイン環境
       - name:  VS Code
-        level: 4
+        level: 3
         icon:  vscode
         notes:
           - コードを書くときのメイン環境
@@ -66,7 +67,7 @@ groups:
           - 実装に活用
           - CLAUDE.md・Skill・LESSONS.md で規約と学びを管理
       - name:  Git / GitHub
-        level: 2
+        level: 3
         icon:  git
         notes:
           - チーム開発でのブランチ運用

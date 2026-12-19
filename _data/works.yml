@@ -5,6 +5,8 @@
 #             新サイトの作品ページができるまでは旧サイト(Kana-Port)の詳細ページを指す
 #   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)
 #   pickup:   true なら TOP に載せる。TOP には上から順に並ぶ
+#   period / team / role: 制作期間・人数・担当範囲。欄の名前と並びは _data/work_facts.yml で決める。
+#             値を空にした欄はカードに出ない
 
 - title:    BattleAI
   category: ゲーム
@@ -13,13 +15,19 @@
   image:    { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
   tags:     [Unity, "C#", Python]
   pickup:   true
+  period:   1ヶ月
+  team:     1人(個人制作)
+  role:     設計・分析・判断・検証のすべて(実装は Claude Code と共同)
 
-- title:    Territory
+- title:    テリトリー
   category: ゲーム
   status:   制作中
-  lead:     4人で対戦する3Dバトルロイヤル。約10人のチームで開発しています。
+  lead:     4人で対戦する3Dバトルロイヤル。10人以上のチームで開発しています。
   tags:     [Unity, "C#", チーム開発]
   pickup:   true
+  period:   5ヶ月
+  team:     10人以上
+  role:     プレイヤーの設計・実装、複数モニターでのマルチプレイの実装など
 
 - title:    BookLib
   category: アプリ
@@ -28,3 +36,6 @@
   image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
   tags:     [Python, macOS]
   pickup:   true
+  period:   1週間
+  team:     1人(個人制作)
+  role:     DB設計や要件定義など(実装は Claude Code と共同)

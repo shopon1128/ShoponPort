@@ -20,6 +20,7 @@
   --contact-icon-size: 28px;
   --work-thumb-min-height: 180px;
   --news-category-width:   6em;   /* 4文字(イベント)まで1行に収まる幅 */
+  --work-fact-label-width: 4em;   /* 作品カードの欄の名前。最も長い名前(制作期間・担当範囲の4文字)に合わせる */
   --icon-stroke:     1.6;
   /* 作品の画像に「もっとみる」を重ねるときの幕。
      真っ白な画像の上でも白い文字が 4.5:1 以上で読める濃さ(計算で確認) */
@@ -410,6 +411,24 @@
   color:       var(--color-text-muted);
   font-size:   var(--fs-s);
   line-height: 1.8;
+}
+
+/* 制作期間・人数・担当範囲の表。欄の名前を左の列にそろえ、値が長いときは右の列の中で折り返す。
+   名前の列は固定幅にして、欄の数が違うカードどうしでも値の始まる位置をそろえる(横に比べやすくするため)。
+   上下の罫線で、紹介文(読むもの)と区切って、比べるための事実だと分かるようにする */
+.work-card__facts {
+  display:               grid;
+  grid-template-columns: var(--work-fact-label-width) minmax(0, 1fr);
+  gap:                   var(--space-1) var(--space-4);
+  margin-top:            var(--space-2);
+  padding-block:         var(--space-3);
+  border-block:          1px solid var(--color-line);
+  font-size:             var(--fs-xs);
+  line-height:           1.6;
+}
+
+.work-card__facts dt {
+  color: var(--color-text-muted);
 }
 
 .tag-list {
