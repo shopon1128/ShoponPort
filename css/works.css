@@ -82,13 +82,9 @@
   list-style:            none;
 }
 
-/* カードの高さを行の中で揃える */
-.work-grid > li {
-  display:   grid;
-  min-width: 0;
-}
+/* 各 li(.work-card-slot)の中の段ぞろえは work-card.css */
 
-/* 絞り込みで外した作品。display を指定しているので、hidden 属性だけでは消えない */
+/* 絞り込みで外した作品。li は display を指定しているので、hidden 属性だけでは消えない */
 .work-grid > li[hidden] {
   display: none;
 }

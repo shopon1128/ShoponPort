@@ -4,6 +4,9 @@
           引数 heading に、タイトルの見出しの段(数字)を渡す。置く場所の見出しの1段下にする
           (TOP は 作品 h2 > ピックアップ h3 の下なので 4)。省略すると 3。見た目はクラスで決まるので段では変わらない
           置くページの front matter の styles に /css/work-card.css を足す(カードの見た目はそこにある)
+          格子に並べて、同じ行のカードどうしで段をそろえたいときは、カードを包む li に class="work-card-slot" を付ける
+  本文の要素(分類と年月・題名・紹介文・表・ジャンル・技術のタグ)の並びを変えたり段を足したりしたら、
+  css/work-card.css の段ぞろえの段の名前と段の数も直す
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
   カード全体を押せるようにするため、リンクはタイトルにだけ置き、
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
@@ -59,6 +62,9 @@
                 {%- endif %}
                 {%- endfor %}
               </dl>
+              {%- endif %}
+              {%- if work.genres.size > 0 %}
+              <p class="work-card__genres"><span class="visually-hidden">ジャンル:</span>{{ work.genres | join: "・" }}</p>
               {%- endif %}
               <ul class="tag-list" aria-label="使用技術">
                 {%- for tag in work.tags %}

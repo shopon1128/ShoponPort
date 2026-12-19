@@ -52,9 +52,10 @@ scripts:
         </div>
       </div>
 
+      {%- comment -%} work-card-slot: 同じ行のカードどうしで、カードの段(題名・紹介文・表など)の位置をそろえる(work-card.css) {%- endcomment %}
       <ul class="work-grid">
         {%- for work in works %}
-        <li data-category="{{ work.category }}"{% if work.date %} data-date="{{ work.date }}"{% endif %}>
+        <li class="work-card-slot" data-category="{{ work.category }}"{% if work.date %} data-date="{{ work.date }}"{% endif %}>
           {% include work-card.html work=work heading=2 %}
         </li>
         {%- endfor %}

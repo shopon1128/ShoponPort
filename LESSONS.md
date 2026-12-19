@@ -31,11 +31,12 @@
 
 <!-- ここから下に新しいエントリを追記 -->
 
-## WKWebView の撮影では、ガラスのぼかし・ホバー・CSS の遷移を確かめられない (2026-12-19)
+## WKWebView の撮影では、ガラスのぼかし・ホバー・CSS の遷移を確かめられず、前回の CSS を読むこともある (2026-12-19)
 - 症状: swift + WKWebView(画面外のウィンドウ)の `takeSnapshot` で撮ると、ヘッダーのガラス越しに後ろの文字がくっきり透けた。`getComputedStyle(el, '::before').webkitBackdropFilter` も `""` だった。後日、作品カードのホバーを確かめようとすると、マウス移動を送っても `:hover` が起きず、`:hover` を目印のクラスに置き換えても `opacity` が 0 のまま変わらなかった
 - 原因: **`takeSnapshot` は backdrop-filter のぼかしを描画しない**。**描画中の疑似要素については backdrop-filter の計算値を空文字で返す**。**画面外のウィンドウにはマウス移動が届かない**(`isKeyWindow` を true にしても、キーになった通知を送っても同じ)。**CSS の transition が進まず、始点の値で止まる**。どれも CSS の誤りではない
 - 解決: ぼかしは実ブラウザで確認してもらう手順を添えて「未検証」とした。ホバーは、CSSOM で `:hover` を `.__hover` に書き換え(規則の位置と詳細度はそのまま)、対象と祖先にクラスを付けて再現した。そのとき `transition: none !important` を足すと値が進む
 - 教訓: ガラス・ホバー・遷移をスナップショットで検証しない。値が変わらないときは、まず撮影手段の制限かを切り分ける。また `html { scroll-behavior: smooth }` のページでは `scrollTo` が撮影までに終わらないので、撮影スクリプトでは `behavior: 'instant'` を指定する
+- 追記(2026-12-20): CSS を直して組み直した直後の撮影で、幅によって直す前の CSS の結果が出た(段の位置の計算値が、新しい CSS では名前なのに番号のまま)。WKWebView の既定の保存領域が、前回の実行で読んだ CSS をキャッシュから使っていた。`config.websiteDataStore = WKWebsiteDataStore.nonPersistent()` で毎回まっさらな保存領域で開くと直った。CSS を直した後の検証は、キャッシュを使わない撮影で行い、計算値が新しい CSS のものかを1つ確かめてから結果を読む
 
 ## Homebrew の ruby では本番と同じ github-pages が入らない (2026-12-19)
 - 症状: `brew install ruby` の Ruby 4.0 で `bundle install` すると、エラーにならず github-pages 223 / Jekyll 3.9.0 という古い版で解決された

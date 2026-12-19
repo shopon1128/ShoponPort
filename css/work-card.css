@@ -1,7 +1,8 @@
 /* ============================================================
    work-card.css — 作品カード(_includes/work-card.html)の見た目
    TOP のピックアップと全作品ページの両方で読む。
-   カードを並べる形(列の数・横長にするか)は、置く側のページの CSS が決める
+   カードを並べる形(列の数・横長にするか)は、置く側のページの CSS が決める。
+   ただし、格子の行にカードの段を乗せる部品(.work-card-slot、末尾)は、カードの中の段を知っている必要があるのでここに置く
    ============================================================ */
 
 :root {
@@ -173,6 +174,20 @@
   color: var(--color-text-muted);
 }
 
+/* ジャンル・遊び方・2D / 3D。作品を選ぶ手がかりで、技術(枠付きのタグ)とは読み分けたいので、枠を付けず文字だけで控えめに並べる */
+.work-card__genres {
+  margin-top:  auto;   /* 技術のタグと一緒にカードの下端へ寄せる */
+  padding-top: var(--space-3);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+/* ジャンルがあるときは、ジャンルの側で下端に寄せて区切るので、タグはその直後に続ける */
+.work-card__genres + .tag-list {
+  margin-top:  0;
+  padding-top: 0;
+}
+
 .tag-list {
   display:     flex;
   flex-wrap:   wrap;
@@ -189,4 +204,72 @@
   color:         var(--color-text-muted);
   font-size:     var(--fs-xs);
   line-height:   1.9;
+}
+
+/* ============================================================
+   格子に並べたときの段ぞろえ
+   紹介文や表の長さは作品ごとに違うので、そのままでは同じ行のカードどうしで、題名・表の罫線・タグの位置がずれる。
+   カードの段を、並べた格子の行に subgrid で乗せて、同じ行のカードの同じ段を同じ高さにする
+   (短い紹介文のカードは、紹介文の段の下が空く)。
+   使い方: 格子(display: grid)の子の li に .work-card-slot を付け、その中にカードを1枚置く。
+   クラスを付けると全ての幅で効く。縦長のカード専用で、TOP のタブレット幅の横長のカードには使わない
+   ============================================================ */
+
+/* subgrid の無い環境でも、行の中でカードの高さだけはそろえる */
+.work-card-slot {
+  display:   grid;
+  min-width: 0;
+}
+
+@supports (grid-template-rows: subgrid) {
+  /* li・カード・本文の3段を subgrid でつなぎ、本文の中の段まで格子の行に乗せる。
+     段どうしの間は本文の gap だけにするため、li とカードでは行の間を空けない(並べた格子の gap が入らないように)。
+     段の数 = 画像の1段 + 本文の段の名前の数(下の .work-card__body)。本文の段を足したら、ここも1つ増やす */
+  .work-card-slot {
+    --work-card-rows: 7;
+
+    grid-row:           span var(--work-card-rows);
+    grid-template-rows: subgrid;
+    row-gap:            0;
+  }
+
+  .work-card-slot > .work-card {
+    display:            grid;
+    grid-row:           1 / -1;
+    grid-template-rows: subgrid;
+    row-gap:            0;
+  }
+
+  /* 本文の段の順番は、ここの名前の並びの1か所で決める(work-card.html の要素の並びと同じ順)。
+     各要素は名前で段に置くので、表やジャンルの無いカードでも、後ろの段が繰り上がって隣のカードとずれない */
+  .work-card-slot .work-card__body {
+    display:            grid;
+    grid-row:           2 / -1;
+    grid-template-rows: subgrid [meta] [title] [lead] [facts] [genres] [tags];
+  }
+
+  .work-card-slot .work-card__meta   { grid-row: meta; }
+  .work-card-slot .work-card__title  { grid-row: title; }
+  .work-card-slot .work-card__lead   { grid-row: lead; }
+  .work-card-slot .work-card__facts  { grid-row: facts; }
+  .work-card-slot .work-card__genres { grid-row: genres; }
+  .work-card-slot .tag-list          { grid-row: tags; }
+
+  /* 表の枠は、隣のカードの行数の多い表に合わせて伸ばし、上下の罫線をそろえる。
+     中の行まで間延びしないよう、行は上に詰める */
+  .work-card-slot .work-card__facts {
+    align-content: start;
+  }
+
+  /* 段の中では上端にそろえ、段どうしの間は本文の gap とジャンルの上の余白だけで決める。
+     下端に寄せる指定(margin-top: auto)と、ジャンルの有無で変わるタグの上の余白は、
+     段の無い並べ方(TOP)のためのもので、ここで効くと、ジャンルの有無でタグの高さがずれる */
+  .work-card-slot .work-card__genres,
+  .work-card-slot .tag-list {
+    margin-top: 0;
+  }
+
+  .work-card-slot .tag-list {
+    padding-top: 0;
+  }
 }
