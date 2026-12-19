@@ -1,0 +1,106 @@
+/* ============================================================
+   works.css — 全作品ページ(works/index.html)
+   カードの見た目は work-card.css。ここでは操作部(絞り込み・並び替え)と、カードの並べ方を決める
+   ============================================================ */
+
+:root {
+  /* 操作部の名前の列。最も長い名前(並び順の3文字)が収まる固定幅にして、
+     スマホ幅で上下に積んだときも、2つの操作のボタンの始まりをそろえる */
+  --works-control-label-width: 3em;
+}
+
+/* ---------- 操作部 ---------- */
+
+/* JS が動いたときだけ表示する。display を指定した要素は hidden 属性だけでは消えないため、明示する */
+.works-controls {
+  display:         flex;
+  flex-wrap:       wrap;
+  justify-content: space-between;
+  gap:             var(--space-4) var(--space-6);
+}
+
+.works-controls[hidden] {
+  display: none;
+}
+
+/* 名前(分類・並び順)を左の列に置き、ボタンは右の列の中で折り返す。
+   スマホ幅でボタンが2行になっても、名前の下に回り込まずにボタンの列でそろうように */
+.works-controls__group {
+  display:               grid;
+  grid-template-columns: var(--works-control-label-width) minmax(0, 1fr);
+  align-items:           start;
+  gap:                   var(--space-4);
+}
+
+/* ボタン1段目の高さの中央に置く */
+.works-controls__label {
+  display:     flex;
+  align-items: center;
+  min-height:  var(--tap-size);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+.works-controls__options {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       var(--space-2);
+}
+
+/* 普通のボタンより左右を詰める。スマホ幅でも、分類のボタンがなるべく1行に収まるように */
+.works-controls__option {
+  padding-inline: var(--space-4);
+}
+
+/* 選んでいるボタンは水色の枠と文字に、薄い水色の面を敷く。
+   普通のボタンは触れると水色になるが、ここでは水色を「選んでいる」の意味だけに使いたいので、
+   選んでいないボタンに触れたときは白く明るくするだけにする */
+.works-controls__option[aria-pressed="false"]:hover {
+  border-color: var(--color-text);
+  color:        var(--color-text);
+}
+
+.works-controls__option[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background:   var(--color-accent-tint);
+  color:        var(--color-accent);
+}
+
+/* 分類ごとの作品の数。名前より一段控えめにする */
+.works-controls__count {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+/* ---------- 一覧 ---------- */
+.work-grid {
+  display:               grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap:                   var(--space-5);
+  margin-top:            var(--space-5);
+  list-style:            none;
+}
+
+/* カードの高さを行の中で揃える */
+.work-grid > li {
+  display:   grid;
+  min-width: 0;
+}
+
+/* 絞り込みで外した作品。display を指定しているので、hidden 属性だけでは消えない */
+.work-grid > li[hidden] {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

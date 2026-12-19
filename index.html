@@ -2,6 +2,7 @@
 layout: default
 # このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
 styles:
+  - /css/work-card.css   # 作品カード。top.css が TOP での並べ方を上書きするので、先に読む
   - /css/top.css
 scripts:
   - /js/hero-video.js
@@ -103,7 +104,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
         {%- endfor %}
       </ul>
 
-      <!-- 全作品ページ(全て / ゲーム / アプリ / その他 で絞り込み)は未作成。
+      <!-- 全作品ページ(works/index.html)へ。
            このサイトの主な行き先なので、「もっとみる」より一段強いボタンにする -->
       <a class="button button--accent section__more" href="{{ '/works/' | relative_url }}">全作品を見る</a>
     </section>

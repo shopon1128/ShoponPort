@@ -1,16 +1,22 @@
-# 作品の一覧。TOP のピックアップと、全作品ページ(未作成)の両方をここから作る
-#   category: ゲーム / アプリ / その他(全作品ページの絞り込みに使う予定)
+# 作品の一覧。TOP のピックアップと、全作品ページ(works/index.html)の両方をここから作る
+# 書いた順がそのまま「推し順」になる(全作品ページの最初の並び順)。見てほしい作品ほど上に書く
+#   category: _data/work_categories.yml にある分類のどれか(全作品ページの絞り込みに使う)
+#   date:     公開した年月。"2026-07" のように引用符で囲む。「新しい順」の並び替えとカードの表示に使う。
+#             公開前の制作中の作品は書かない(新しい順では先頭に並ぶ)
 #   status:   制作中など、完成していない作品だけに書く
-#   url:      詳細ページ。無い作品は書かない(タイトルがリンクにならない)。
+#   url:      行き先。無い作品は書かない(タイトルがリンクにならない)。
 #             新サイトの作品ページができるまでは旧サイト(Kana-Port)の詳細ページを指す
-#   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)
+#   link:     行き先の種類。detail(詳細ページ)/ play(ブラウザで遊べるページ)。書かなければ detail。
+#             カードに触れたときに画像へ重ねる文言は _data/work_links.yml で決める
+#   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)。幅 1280px 以下に縮めて置く
 #   pickup:   true なら TOP に載せる。TOP には上から順に並ぶ
 #   period / team / role: 制作期間・人数・担当範囲。欄の名前と並びは _data/work_facts.yml で決める。
 #             値を空にした欄はカードに出ない
 
 - title:    BattleAI
   category: ゲーム
-  lead:     立ち回りの賢さだけで人間を追い詰める敵AIを、最適化と機械学習で育てた1vs1シューティング。
+  date:     "2026-07"
+  lead:    立ち回りの賢さだけで人間を追い詰める敵AIを、Optunaによる最適化とCMA-ESを用いた機械学習で育てた1vs1シューティング。
   url:      https://shopon1128.github.io/Kana-Port/Games/BattleAI/
   image:    { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
   tags:     [Unity, "C#", Python]
@@ -31,7 +37,8 @@
 
 - title:    BookLib
   category: アプリ
-  lead:     フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
+  date:     "2026-07"
+  lead:    フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
   url:      https://shopon1128.github.io/Kana-Port/Apps/BookLib/
   image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
   tags:     [Python, macOS]
@@ -39,3 +46,281 @@
   period:   1週間
   team:     1人(個人制作)
   role:     DB設計や要件定義など(実装は Claude Code と共同)
+
+# ---- ここから下は旧サイト(Kana-Port)の作品一覧から移した作品。並びは旧サイトの推し順のまま ----
+
+- title:    Fight of Intelligence
+  category: ゲーム
+  date:     "2025-07"
+  lead:     10×10のマス目の上で、6種類の駒を動かして相手を全滅させたら勝ちのターン制ボードゲームです。視覚的なわかりやすさを意識して作りました。
+  url:      https://shopon1128.github.io/Kana-Port/Games/FightInt/
+  link:     detail
+  image:    { src: /Images/works/fightint.jpg, width: 1280, height: 804 }
+  tags:     [C++]
+  period:   3週間
+  team:     1人(個人制作)
+  role:
+
+- title:    BACKFIRE
+  category: ゲーム
+  date:     "2026-09"
+  lead:     2人のプレイヤーが落ちてくるウイルスを砲台から出るアワで倒し、相手の陣地へ送る対戦シューティングです。10人のチーム制作で、プログラマーとしてイベントやプレイヤーの操作などの実装を担当しました。
+  url:      https://shopon1128.github.io/Kana-Port/Games/BACKFIRE/
+  link:     detail
+  image:    { src: /Images/works/backfire.jpg, width: 1280, height: 720 }
+  tags:     [Unity, "C#"]
+  period:   半年
+  team:     10人(チーム制作)
+  role:     プログラマーとしてイベントやプレイヤーの操作などの実装
+
+- title:    魔法迷宮
+  category: ゲーム
+  date:     "2026-12"
+  lead:     様々な魔法を使いながら最奥を目指すローグライクゲーム。全20種類の魔法を4つまでセットして戦うことができ、ビルド構築の楽しさを追求しました。敵もプレイヤーと同じ魔法を使うので、バランスの調整に苦戦しました。
+  url:      https://shopon1128.github.io/ShoponGames_2/MagicDungeon
+  link:     play
+  image:    { src: /Images/works/magicdungeon.jpg, width: 1280, height: 797 }
+  tags:     [Unity, "C#"]
+  period:   5日
+  team:     1人(個人制作)
+  role:
+
+- title:    ローグ TD
+  category: ゲーム
+  date:     "2026-10"
+  lead:     タワーディフェンス × ローグライクの2Dゲーム。12種類のキャラそれぞれに強みがあり、手持ちのキャラによっていろんな戦術が取れます。ダメージ計算にアルテリオス計算式を用いており、打点と手数のバランスを調整しました。
+  url:      https://shopon1128.github.io/ShoponGames_2/RogueTD
+  link:     play
+  image:    { src: /Images/works/roguetd.jpg, width: 1280, height: 832 }
+  tags:     [Unity, "C#"]
+  period:   3日
+  team:     1人(個人制作)
+  role:
+
+- title:    ステルスバナナ
+  category: ゲーム
+  date:     "2026-11"
+  lead:     三猿をモチーフとしたAIたちからバナナを盗み出すステルスアクションゲーム。プレイヤーが居そうかどうかを確率分布で持ち、AIたちが情報交換しながらプレイヤーを探すステートベースAIを実装しました。情報の種類を視界と音で分け、見ざるは視界が狭く、聞かざるは音で情報が得れず、言わざるは音で情報が伝えれないという風にして、3体のAIに個性を持たせました。
+  url:      https://shopon1128.github.io/ShoponGames_2/StealthBanana
+  link:     play
+  image:    { src: /Images/works/stealthbanana.jpg, width: 1280, height: 718 }
+  tags:     [Python]
+  period:   3日
+  team:     1人(個人制作)
+  role:
+
+- title:    誤発射注意報！
+  category: ゲーム
+  date:     "2026-12"
+  lead:     申請と条件を見比べて、ロケットが発射できるかを判断する仕事をするシミュレーションゲームです。ロケットの中にミサイルが紛れてたり、天気が悪かったりなどが視覚的に伝わりやすいように工夫しました。
+  url:      https://shopon1128.github.io/ShoponGames_2/Gohassha
+  link:     play
+  image:    { src: /Images/works/gohassha.jpg, width: 1280, height: 832 }
+  tags:     [Unity, "C#"]
+  period:   3週間
+  team:     1人(個人制作)
+  role:
+
+- title:    PandoraJack
+  category: ゲーム
+  date:     "2026-10"
+  lead:     パンドラの箱を開ける権利を賭けて4人で戦うブラックジャック。UIのわかりやすさにこだわりました。
+  url:      https://shopon1128.github.io/ShoponGames_2/PandoraJack/
+  link:     play
+  image:    { src: /Images/works/pandorajack.jpg, width: 1280, height: 832 }
+  tags:     [Unity, "C#"]
+  period:   3週間
+  team:     1人(個人制作)
+  role:
+
+- title:    Splash IGO
+  category: ゲーム
+  date:     "2026-07"
+  lead:     囲碁盤を舞台にした3Dのアクションゲームです。盤上に碁石を放ち、碁石で結んだ範囲を自分の色に染め上げることができます。毎ターン終了時に染められてる広さがスコアに反映されます。カメラの演出にこだわりました。
+  url:      https://shopon1128.github.io/ShoponGames_1/SplashIGO/
+  link:     play
+  image:    { src: /Images/works/splashigo.jpg, width: 1280, height: 800 }
+  tags:     [Unity, "C#"]
+  period:   1週間
+  team:     1人(個人制作)
+  role:
+
+- title:    The Meiro
+  category: ゲーム
+  date:     "2026-06"
+  lead:     広大な迷路から鍵を10個集めて脱出する、見下ろし型の探索ゲームです。ミニマップで全体像を掴みつつ、通った道に目印を残し、行き止まりはダイナマイトで壊して進みます。
+  url:      https://shopon1128.github.io/ShoponGames_1/TheMeiro/
+  link:     play
+  image:    { src: /Images/works/themeiro.jpg, width: 1280, height: 801 }
+  tags:     [Unity, "C#"]
+  period:   1週間
+  team:     1人(個人制作)
+  role:
+
+- title:    星紡ぎの振り子
+  category: ゲーム
+  date:     "2026-12"
+  lead:     中央の判定ゾーンに対して歳差運動を行うノーツをタイミングよく叩くことで、星図の完成を目指すリズムゲームです。
+  url:      https://shopon1128.github.io/ShoponGames_2/StarPendulum
+  link:     play
+  image:    { src: /Images/works/starpendulum.jpg, width: 1280, height: 957 }
+  tags:     [Python]
+  period:   3日
+  team:     1人(個人制作)
+  role:
+
+- title:    逃争
+  category: ゲーム
+  date:     "2026-05"
+  lead:     二人で協力して、たくさん生き残るのを目指す弾幕ゲームです。WASDと矢印キーでそれぞれのキャラを動かし、Spaceキーで位置交換ができます。
+  url:      https://shopon1128.github.io/ShoponGames_1/TouSou/
+  link:     play
+  image:    { src: /Images/works/tousou.jpg, width: 1280, height: 720 }
+  tags:     [Unity, "C#"]
+  period:   1週間
+  team:     1人(個人制作)
+  role:
+
+- title:    Catch Ball 2D
+  category: ゲーム
+  date:     "2026-06"
+  lead:     テンポよくボールを受け取ってコンボを繋ぐ2Dミニゲームです。コンボを繋いだり、速い球で成功するほどスコアが伸びます。
+  url:      https://shopon1128.github.io/ShoponGames_1/CatchBall2D/
+  link:     play
+  image:    { src: /Images/works/catchball2d.jpg, width: 1280, height: 724 }
+  tags:     [Unity, "C#"]
+  period:   4日
+  team:     1人(個人制作)
+  role:
+
+- title:    Mahou Battle
+  category: ゲーム
+  date:     "2026-08"
+  lead:     魔法で戦うゲームです。左クリックで通常攻撃、右クリックで杖を構えて、魔法を使うことができます。複数のパーティクルを組み合わせて魔法の表現にこだわりました。
+  url:      https://shopon1128.github.io/ShoponGames_1/MahouBattle/
+  link:     play
+  image:    { src: /Images/works/mahoubattle.jpg, width: 1280, height: 760 }
+  tags:     [Unity, "C#", ゲームAI]
+  period:   3日
+  team:     1人(個人制作)
+  role:
+
+- title:    My FPS
+  category: ゲーム
+  date:     "2026-08"
+  lead:     遮蔽物の並ぶフィールドで敵と撃ち合う3DのFPSです。ミニマップで敵の位置を掴みつつ、残弾とHPを管理しながら撃破数を伸ばします。
+  url:      https://shopon1128.github.io/ShoponGames_1/MyFPS/
+  link:     play
+  image:    { src: /Images/works/myfps.jpg, width: 1280, height: 742 }
+  tags:     [Unity, "C#", ゲームAI]
+  period:   5日
+  team:     1人(個人制作)
+  role:
+
+- title:    PickYourPoison
+  category: ゲーム
+  date:     "2026-09"
+  lead:     メリットとデメリットのある毒を飲みながら、3分間生存するのを目標とする2Dゲームです。マウスカーソルで自動攻撃の方向を指定できます。ステータス関係の仕組みや毒周りの演出、タイトルやリザルトの演出などを担当しました。
+  url:      https://shopon1128.github.io/ShoponGames_1/PickYourPoison/
+  link:     play
+  image:    { src: /Images/works/pickyourpoison.jpg, width: 1280, height: 718 }
+  tags:     [Unity, "C#"]
+  period:   3週間
+  team:     チーム制作
+  role:     ステータス関係の仕組みや毒周りの演出、タイトルやリザルトの演出など
+
+- title:    Animal Zoo
+  category: ゲーム
+  date:     "2026-06"
+  lead:     動物園の動物にエサをあげる2Dゲームです。3つの餌の順番を覚えて、その餌を好む動物に与えよう！ZXCキーでそれぞれの動物が指定できます。ゲーム全体のロジック部分と、タイトルシーンの演出を担当しました。
+  url:      https://shopon1128.github.io/ShoponGames_1/AnimalZoo/
+  link:     play
+  image:    { src: /Images/works/animalzoo.jpg, width: 1280, height: 832 }
+  tags:     [Unity, "C#"]
+  period:   1ヶ月
+  team:     チーム制作
+  role:     ゲーム全体のロジック部分と、タイトルシーンの演出
+
+- title:    リフレクト コア
+  category: ゲーム
+  date:     "2026-10"
+  lead:     迫り来るノーツを弾いてスコアを稼いでいくリズムゲームです。弾いた時の音やエフェクトで、気持ちよくなれるようにこだわりました。
+  url:      https://shopon1128.github.io/ShoponGames_2/ReflectCore/
+  link:     play
+  image:    { src: /Images/works/reflectcore.jpg, width: 1280, height: 788 }
+  tags:     [Unity, "C#"]
+  period:   3時間
+  team:     1人(個人制作)
+  role:
+
+- title:    3パズル
+  category: ゲーム
+  date:     "2026-11"
+  lead:     立体の3マッチパズルです。画面左側で、その軸に切り分けた層をみることができます。
+  url:      https://shopon1128.github.io/ShoponGames_2/3D3Puzzle
+  link:     play
+  image:    { src: /Images/works/3d3puzzle.jpg, width: 1280, height: 832 }
+  tags:     [Unity, "C#"]
+  period:   2日
+  team:     1人(個人制作)
+  role:
+
+- title:    忍者プラットフォーマー
+  category: ゲーム
+  date:     "2026-10"
+  lead:     ランダムに生成される６つのステージを踏破することを目指すアクションゲームです。ジャンプの手触りにこだわりました。
+  url:      https://shopon1128.github.io/ShoponGames_2/NinjaPlatformer/
+  link:     play
+  image:    { src: /Images/works/ninjaplatformer.jpg, width: 1280, height: 801 }
+  tags:     [Unity, "C#"]
+  period:   1日
+  team:     1人(個人制作)
+  role:
+
+- title:    ClockWorker
+  category: ゲーム
+  date:     "2026-09"
+  lead:     夏の暑さで狂ってしまったカラクリ大工たちに、タイミングよく指示を飛ばし、櫓を築いていくゲームです。時計でうまくタイミングを計って、大きな櫓を築こう！
+  url:      https://shopon1128.github.io/ShoponGames_1/ClockWorker/
+  link:     play
+  image:    { src: /Images/works/clockworker.jpg, width: 1280, height: 694 }
+  tags:     [Unity, "C#"]
+  period:   3時間
+  team:     1人(個人制作)
+  role:
+
+- title:    3D玉転がし
+  category: ゲーム
+  date:     "2026-08"
+  lead:     ステージを傾けて玉を転がし、ゴールを目指す3Dゲームです。玉の素材を切り替えて、ギミックに対応しよう！
+  url:      https://shopon1128.github.io/ShoponGames_1/TamaKorokoro/
+  link:     play
+  image:    { src: /Images/works/tamakorokoro.jpg, width: 1280, height: 798 }
+  tags:     [Unity, "C#"]
+  period:   4日
+  team:     1人(個人制作)
+  role:
+
+- title:    汎用CLAUDE.mdの作成と運用
+  category: その他
+  date:     "2025-07"
+  lead:     私が実際に使用している汎用CLAUDE.mdです。新しいプロジェクト始める際にこれをコピペし、そのプロジェクトに合わせて足したり削ったりして運用しています。また、LESSONS.mdを併用することで、セッションを跨いだ学びの蓄積ができるようにしています。設計・デバッグなど場面ごとの手順は、スキルに分けて運用しています。
+  url:      https://shopon1128.github.io/Kana-Port/Others/ClaudeMd/
+  link:     detail
+  image:    { src: /Images/works/claude_md.jpg, width: 1280, height: 778 }
+  tags:     [Claude]
+  period:   継続更新中
+  team:     1人(個人制作)
+  role:
+
+- title:    Claude Codeを用いた3Dモデルの生成
+  category: その他
+  date:     "2026-09"
+  lead:     ClaudeにPython経由でBlenderを操作させて、3Dモデルの生成を行いました。改善点はまだ多いですが、細かな微調整が難しい上にトークンの消費量もかなりのものだったため、難航しています。
+  url:      https://shopon1128.github.io/Kana-Port/Others/Model_pl/
+  link:     detail
+  image:    { src: /Images/works/model_pl.jpg, width: 686, height: 744 }
+  tags:     [Python, Blender, Claude]
+  period:   2日
+  team:     1人(個人制作)
+  role:

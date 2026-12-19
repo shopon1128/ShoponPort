@@ -1,0 +1,62 @@
+---
+layout: default
+title: 全作品
+description: 山口奏輝がこれまでに作ったゲーム・アプリなどの一覧。分類での絞り込みと、推し順・新しい順の並び替えができます。
+# このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
+styles:
+  - /css/work-card.css
+  - /css/works.css
+scripts:
+  - /js/works-list.js
+---
+    <!-- ============================================================
+         全作品。中身は _data/works.yml の全件を、書いた順(推し順)に並べる。
+         カード1枚の形は _includes/work-card.html
+         絞り込みと並び替えは js/works-list.js。操作部は HTML では隠しておき、JS が動いたときだけ出す
+         (JS が無い環境では、全作品が推し順で並んだ一覧になる)
+         ============================================================ -->
+    {%- assign works = site.data.works %}
+    <section class="section" aria-labelledby="works-title">
+      <h1 class="section__title" id="works-title">全作品</h1>
+      <p class="section__lead">今までに作ったゲーム・アプリなど、全{{ works.size }}作品です。</p>
+
+      <div class="works-controls" hidden>
+        {%- comment -%}
+          分類の名前と並びは _data/work_categories.yml。作品が1つも無い分類は、押しても空になるだけなので出さない。
+          data-category="" は「全て」。押したボタンの data-category と、作品の data-category が同じものだけを残す
+        {%- endcomment %}
+        <div class="works-controls__group" role="group" aria-labelledby="works-filter-label">
+          <span class="works-controls__label" id="works-filter-label">分類</span>
+          <div class="works-controls__options">
+            <button class="button works-controls__option" type="button" aria-pressed="true" data-category="">
+              全て<span class="works-controls__count">{{ works.size }}<span class="visually-hidden">作品</span></span>
+            </button>
+            {%- for category in site.data.work_categories %}
+            {%- assign category_size = works | where: "category", category | size %}
+            {%- if category_size > 0 %}
+            <button class="button works-controls__option" type="button" aria-pressed="false" data-category="{{ category }}">
+              {{ category }}<span class="works-controls__count">{{ category_size }}<span class="visually-hidden">作品</span></span>
+            </button>
+            {%- endif %}
+            {%- endfor %}
+          </div>
+        </div>
+
+        {%- comment -%} data-sort の値(pick / date)は works-list.js の並べ方の名前と一致させる {%- endcomment %}
+        <div class="works-controls__group" role="group" aria-labelledby="works-sort-label">
+          <span class="works-controls__label" id="works-sort-label">並び順</span>
+          <div class="works-controls__options">
+            <button class="button works-controls__option" type="button" aria-pressed="true" data-sort="pick">推し順</button>
+            <button class="button works-controls__option" type="button" aria-pressed="false" data-sort="date">新しい順</button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="work-grid">
+        {%- for work in works %}
+        <li data-category="{{ work.category }}"{% if work.date %} data-date="{{ work.date }}"{% endif %}>
+          {% include work-card.html work=work heading=2 %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>

@@ -1,0 +1,192 @@
+/* ============================================================
+   work-card.css — 作品カード(_includes/work-card.html)の見た目
+   TOP のピックアップと全作品ページの両方で読む。
+   カードを並べる形(列の数・横長にするか)は、置く側のページの CSS が決める
+   ============================================================ */
+
+:root {
+  /* 作品の画像に「もっとみる」を重ねるときの幕。
+     真っ白な画像の上でも白い文字が 4.5:1 以上で読める濃さ(計算で確認) */
+  --scrim:                 rgb(14 15 14 / 0.72);
+  --work-fact-label-width: 4em;   /* 欄の名前の列。最も長い名前(制作期間・担当範囲の4文字)に合わせる */
+}
+
+.work-card {
+  position:       relative; /* カード全体を押せる範囲(.work-card__link::after)の基準 */
+  display:        flex;
+  flex-direction: column;
+  overflow:       hidden;   /* サムネイルの角をカードの角丸に合わせて切る */
+  transition:     border-color var(--duration-fast);
+}
+
+/* 枠の高さは縦横比(横長カードのときはカードの高さ)だけで決め、画像はその枠いっぱいに敷く。
+   Safari では、幅 1023px 以下(横長カード)から広げると、横長のときの画像の高さや最小の高さが
+   min-height: auto を通じて残り、カードごとに枠の高さがずれた。
+   画像を流れの外に出し、min-height も 0 にして、中身から高さを決める経路を断っている */
+.work-card__thumb {
+  position:     relative;
+  min-height:   0;
+  aspect-ratio: 16 / 9;
+  background:   var(--color-surface);
+}
+
+.work-card__thumb img {
+  position:   absolute;
+  inset:      0;
+  width:      100%;
+  height:     100%;
+  object-fit: cover;
+}
+
+/* 画像がまだ無い作品。斜線で「空いている枠」だと分かるようにする */
+.work-card__thumb--empty {
+  display:     grid;
+  place-items: center;
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  background:  repeating-linear-gradient(135deg,
+                 var(--color-surface) 0 10px,
+                 transparent 10px 20px);
+}
+
+/* 押せるカードに触れたとき、画像の上に行き先の文言(もっとみる / あそぶ)を重ねて、押すと何が起きるかを示す。
+   押すのはカード全体に広げたタイトルのリンク(.work-card__link::after)なので、この幕はクリックを受けない */
+.work-card__more {
+  position:       absolute;
+  inset:          0;
+  display:        grid;
+  place-items:    center;
+  background:     var(--scrim);
+  color:          var(--color-text);
+  font-size:      var(--fs-s);
+  font-weight:    700;
+  letter-spacing: 0.08em;
+  opacity:        0;
+  pointer-events: none;
+  transition:     opacity var(--duration-fast);
+}
+
+/* カーソルを重ねられる環境だけ。タッチ操作では、触れた後に幕が残ってしまうため */
+@media (hover: hover) {
+  .work-card:hover .work-card__more {
+    opacity: 1;
+  }
+}
+
+.work-card:has(.work-card__link:focus-visible) .work-card__more {
+  opacity: 1;
+}
+
+.work-card__body {
+  display:        flex;
+  flex:           1;
+  flex-direction: column;
+  gap:            var(--space-2);
+  padding:        var(--space-5);
+}
+
+.work-card__meta {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+.work-card__status {
+  padding:       0 var(--space-2);
+  border:        1px solid var(--color-accent);
+  border-radius: var(--radius-s);
+  color:         var(--color-accent);
+  line-height:   1.7;
+}
+
+/* 公開した年月は行の右端に寄せ、分類と読み分けられるようにする */
+.work-card__date {
+  margin-left: auto;
+}
+
+.work-card__title {
+  font-size:   var(--fs-l);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.work-card__link {
+  color:           var(--color-text);
+  text-decoration: none;
+  transition:      color var(--duration-fast);
+}
+
+/* リンクはタイトルにだけ置き(読み上げがタイトルだけになる)、押せる範囲をカード全体に広げる */
+.work-card__link::after {
+  content:  "";
+  position: absolute;
+  inset:    0;
+  z-index:  var(--z-raised);
+}
+
+/* フォーカスの枠はタイトルではなくカード全体に描く */
+.work-card__link:focus-visible {
+  outline: none;
+}
+
+.work-card:has(.work-card__link:focus-visible) {
+  outline:        2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* 押せるカード(タイトルにリンクがあるカード)だけ、触れたときに枠とタイトルが水色になる。
+   リンクの有無だけで決めるので、詳細ページができた作品はリンクを足すだけでこうなる。
+   タッチ操作では触れた後も色が残ってしまうので、カーソルを重ねられる環境に限る */
+@media (hover: hover) {
+  .work-card:has(.work-card__link):hover {
+    border-color: var(--color-accent);
+  }
+
+  .work-card:has(.work-card__link):hover .work-card__link {
+    color: var(--color-accent);
+  }
+}
+
+.work-card__lead {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  line-height: 1.8;
+}
+
+/* 制作期間・人数・担当範囲の表。欄の名前を左の列にそろえ、値が長いときは右の列の中で折り返す。
+   名前の列は固定幅にして、欄の数が違うカードどうしでも値の始まる位置をそろえる(横に比べやすくするため)。
+   上下の罫線で、紹介文(読むもの)と区切って、比べるための事実だと分かるようにする */
+.work-card__facts {
+  display:               grid;
+  grid-template-columns: var(--work-fact-label-width) minmax(0, 1fr);
+  gap:                   var(--space-1) var(--space-4);
+  margin-top:            var(--space-2);
+  padding-block:         var(--space-3);
+  border-block:          1px solid var(--color-line);
+  font-size:             var(--fs-xs);
+  line-height:           1.6;
+}
+
+.work-card__facts dt {
+  color: var(--color-text-muted);
+}
+
+.tag-list {
+  display:     flex;
+  flex-wrap:   wrap;
+  gap:         var(--space-2);
+  margin-top:  auto;   /* 説明文の長さが違っても、タグをカードの下端に揃える */
+  padding-top: var(--space-3);
+  list-style:  none;
+}
+
+.tag {
+  padding:       0 var(--space-3);
+  border:        1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  color:         var(--color-text-muted);
+  font-size:     var(--fs-xs);
+  line-height:   1.9;
+}

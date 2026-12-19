@@ -3,6 +3,7 @@
   使い方: include の引数 work に _data/works.yml の1件を渡す
           引数 heading に、タイトルの見出しの段(数字)を渡す。置く場所の見出しの1段下にする
           (TOP は 作品 h2 > ピックアップ h3 の下なので 4)。省略すると 3。見た目はクラスで決まるので段では変わらない
+          置くページの front matter の styles に /css/work-card.css を足す(カードの見た目はそこにある)
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
   カード全体を押せるようにするため、リンクはタイトルにだけ置き、
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
@@ -10,9 +11,12 @@
   1つも値が無ければ欄の表ごと出さない(空の枠を残さないため)。
   値は strip で文字列にそろえてから空かを比べる。Liquid では空文字も真になり、"" と書くと空の欄が出るため。
   (blank との比較は Rails の blank? を前提にしていて、Jekyll では効かない)
+  行き先の文言(もっとみる / あそぶ)は、works.yml の link を _data/work_links.yml で引いて決める
 {%- endcomment -%}
 {%- assign work = include.work -%}
 {%- assign heading = include.heading | default: 3 -%}
+{%- assign link_type = work.link | default: "detail" -%}
+{%- assign more_label = site.data.work_links[link_type] -%}
 {%- assign has_facts = false -%}
 {%- for fact in site.data.work_facts -%}
   {%- assign fact_value = work[fact.key] | strip -%}
@@ -26,17 +30,20 @@
               <span>画像準備中</span>
               {%- endif %}
               {%- comment -%}
-                押した先があるカードだけに出す。読み上げではタイトルのリンクが同じ役目を果たすので隠す
+                押した先があるカードだけに出す。読み上げでは、同じ文言をタイトルのリンクの中に隠して入れてあるので、ここは隠す
               {%- endcomment %}
               {%- if work.url %}
-              <span class="work-card__more" aria-hidden="true">もっとみる</span>
+              <span class="work-card__more" aria-hidden="true">{{ more_label }}</span>
               {%- endif %}
             </div>
             <div class="work-card__body">
-              <p class="work-card__meta">{{ work.category }}{% if work.status %} <span class="work-card__status">{{ work.status }}</span>{% endif %}</p>
+              <p class="work-card__meta">
+                {{- work.category }}{% if work.status %} <span class="work-card__status">{{ work.status }}</span>{% endif %}
+                {%- if work.date %} <time class="work-card__date" datetime="{{ work.date }}">{{ work.date | replace: "-", "." }}</time>{% endif -%}
+              </p>
               <h{{ heading }} class="work-card__title">
                 {%- if work.url %}
-                <a class="work-card__link" href="{{ work.url | relative_url }}">{{ work.title }}</a>
+                <a class="work-card__link" href="{{ work.url | relative_url }}">{{ work.title }}<span class="visually-hidden">({{ more_label }})</span></a>
                 {%- else %}
                 {{ work.title }}
                 {%- endif %}

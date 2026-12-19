@@ -3,7 +3,7 @@
 #   label: カードに出す欄の名前
 # 欄の名前と順番をここ1か所で決め、どのカードも同じ欄が同じ順に並ぶようにする(横に比べやすくするため)。
 # 欄を足すときは、ここに1行足し、works.yml の作品に同じ key で値を書く。値の無い欄はカードに出ない
-# 名前を5文字以上にするときは、css/top.css の --work-fact-label-width(名前の列の幅。今は4文字分)も広げる
+# 名前を5文字以上にするときは、css/work-card.css の --work-fact-label-width(名前の列の幅。今は4文字分)も広げる
 
 - { key: period, label: 制作期間 }
 - { key: team,   label: 人数 }

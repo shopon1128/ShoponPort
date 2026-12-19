@@ -13,7 +13,6 @@
 - title:        プロフィール
   url:          /#profile
 
-# 全作品ページは未作成(works/index.html を作るまでリンク切れ)
 - title:        全作品
   url:          /works/
   current_path: /works/
