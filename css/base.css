@@ -168,7 +168,7 @@ a:hover {
 }
 
 /* キーボード操作の現在地。ガラスの上でも見失わないようアクセントで太く描く */
-:where(a, button):focus-visible {
+:where(a, button, select):focus-visible {
   outline:        2px solid var(--color-accent);
   outline-offset: 3px;
 }

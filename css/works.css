@@ -4,26 +4,28 @@
    ============================================================ */
 
 :root {
-  /* 操作部の名前の列。最も長い名前(並び順の3文字)が収まる固定幅にして、
-     スマホ幅で上下に積んだときも、2つの操作のボタンの始まりをそろえる */
-  --works-control-label-width: 3em;
+  /* 操作部の名前の列。最も長い名前(ジャンルの4文字)が収まる固定幅にして、
+     上下に並んだ操作の、ボタンやプルダウンの始まりをそろえる。
+     プルダウンの名前は _data/work_filters.yml の label。5文字以上の名前を足すなら、ここも広げる */
+  --works-control-label-width: calc(var(--fs-xs) * 4);
+  /* プルダウンの右端の、下向きの印の大きさ */
+  --works-select-arrow-size: 7px;
 }
 
 /* ---------- 操作部 ---------- */
 
-/* JS が動いたときだけ表示する。display を指定した要素は hidden 属性だけでは消えないため、明示する */
+/* 上から 分類 → プルダウン → 結果と並び順 の3段。
+   JS が動いたときだけ表示する。display を指定した要素は hidden 属性だけでは消えないため、明示する */
 .works-controls {
-  display:         flex;
-  flex-wrap:       wrap;
-  justify-content: space-between;
-  gap:             var(--space-4) var(--space-6);
+  display: grid;
+  gap:     var(--space-4);
 }
 
 .works-controls[hidden] {
   display: none;
 }
 
-/* 名前(分類・並び順)を左の列に置き、ボタンは右の列の中で折り返す。
+/* 名前(分類・ジャンル・並び順など)を左の列に置き、操作は右の列の中で折り返す。
    スマホ幅でボタンが2行になっても、名前の下に回り込まずにボタンの列でそろうように */
 .works-controls__group {
   display:               grid;
@@ -52,10 +54,11 @@
   padding-inline: var(--space-4);
 }
 
-/* 選んでいるボタンは水色の枠と文字に、薄い水色の面を敷く。
+/* 選んでいるボタンとプルダウンは、水色の枠と文字に薄い水色の面を敷く。
    普通のボタンは触れると水色になるが、ここでは水色を「選んでいる」の意味だけに使いたいので、
-   選んでいないボタンに触れたときは白く明るくするだけにする */
-.works-controls__option[aria-pressed="false"]:hover {
+   選んでいないもの(と、すべて解除)に触れたときは白く明るくするだけにする */
+.works-controls__option:not([aria-pressed="true"]):hover,
+.works-controls__select-wrap:hover {
   border-color: var(--color-text);
   color:        var(--color-text);
 }
@@ -66,11 +69,105 @@
   color:        var(--color-accent);
 }
 
-/* 分類ごとの作品の数。名前より一段控えめにする */
+/* ほかの選び方と組み合わせると0件になる選択肢。押しても空になるだけなので、押せなくして薄くする */
+.works-controls__option:disabled {
+  opacity:        0.4;
+  pointer-events: none;
+}
+
+/* 選択肢ごとの作品の数。名前より一段控えめにする */
 .works-controls__count {
   color:       var(--color-text-muted);
   font-size:   var(--fs-xs);
   font-weight: 400;
+}
+
+/* ジャンル・遊び方・2D / 3D のプルダウン。横に並べ、入りきらなければ折り返す */
+.works-controls__selects {
+  display:   flex;
+  flex-wrap: wrap;
+  gap:       var(--space-4) var(--space-6);
+}
+
+/* プルダウンの枠と面は、select ではなく包む要素(.button を付けてある)に描き、select は透明にして中に敷き詰める。
+   下向きの印は select の中には描けないので包む要素に描くことになる。枠・面・文字・印を同じ要素に集めておけば、
+   選んでいる状態も触れたときも、包む要素の規則1つで全部を切り替えられる(select の文字色は継承させる) */
+.works-controls__select-wrap {
+  position:        relative;
+  display:         grid;
+  align-items:     stretch;   /* .button の中央寄せを打ち消して、select を枠いっぱいに広げる */
+  justify-content: stretch;
+  padding:         0;
+}
+
+.works-controls__select-wrap::after {
+  content:        "";
+  position:       absolute;
+  top:            50%;
+  right:          var(--space-4);
+  width:          var(--works-select-arrow-size);
+  height:         var(--works-select-arrow-size);
+  border-right:   2px solid currentColor;
+  border-bottom:  2px solid currentColor;
+  transform:      translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* ブラウザの標準の印は消して、右に自前の印の場所を空ける。押せる範囲は枠の内側いっぱいにする */
+.works-controls__select {
+  width:         100%;
+  padding:       var(--space-2) calc(var(--space-4) * 2 + var(--works-select-arrow-size)) var(--space-2) var(--space-4);
+  border:        0;
+  border-radius: inherit;
+  background:    transparent;
+  color:         inherit;
+  font:          inherit;
+  appearance:    none;
+  cursor:        pointer;
+}
+
+/* 「全て」以外を選んでいるとき。選んでいる値は select の1か所だけに持たせ、見た目はそこから読む。
+   色は選んでいるボタン(.works-controls__option[aria-pressed="true"])と同じにする。
+   規則を1つにまとめないのは、:has() を読めないブラウザがまとめた規則ごと捨て、ボタンの色まで消えるため */
+.works-controls__select-wrap:has(option:checked:not([value=""])) {
+  border-color: var(--color-accent);
+  background:   var(--color-accent-tint);
+  color:        var(--color-accent);
+}
+
+/* 一覧のすぐ上の行。左に結果(何件・何で絞っているか)、右に並び順 */
+.works-controls__bar {
+  display:         flex;
+  flex-wrap:       wrap;
+  align-items:     start;
+  justify-content: space-between;
+  gap:             var(--space-4) var(--space-6);
+}
+
+/* すべて解除のボタンが出たり消えたりしても、下の一覧が上下に動かないよう、ボタン1つ分の高さを取っておく */
+.works-controls__result {
+  display:     flex;
+  flex-wrap:   wrap;
+  align-items: center;
+  gap:         var(--space-2) var(--space-4);
+  min-height:  var(--tap-size);
+}
+
+.works-controls__status {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-s);
+}
+
+/* 何も選んでいないときは JS が hidden にする。.button は display を指定しているので、明示する */
+.works-controls__clear[hidden] {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* プルダウンは縦に積み、名前の列の右を幅いっぱいに使う(指で押しやすく、選んだ名前が切れないように) */
+  .works-controls__selects {
+    flex-direction: column;
+  }
 }
 
 /* ---------- 一覧 ---------- */

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 全作品
-description: 山口奏輝がこれまでに作ったゲーム・アプリなどの一覧。分類での絞り込みと、推し順・新しい順の並び替えができます。
+description: 山口奏輝がこれまでに作ったゲーム・アプリなどの一覧。分類・ジャンル・遊び方・2D / 3D での絞り込みと、推し順・新しい順の並び替えができます。
 # このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
 styles:
   - /css/work-card.css
@@ -14,6 +14,9 @@ scripts:
          カード1枚の形は _includes/work-card.html
          絞り込みと並び替えは js/works-list.js。操作部は HTML では隠しておき、JS が動いたときだけ出す
          (JS が無い環境では、全作品が推し順で並んだ一覧になる)
+         絞り込みの軸は、data-filter="名前" を付けた要素(ボタンの組か select)1つにつき1本。
+         各作品の li には、同じ名前の data-filter-名前 に、その作品の値を「,」でつないで持たせる。
+         選択肢の件数は JS が数える(ほかの軸の選び方によって変わるため)
          ============================================================ -->
     {%- assign works = site.data.works %}
     <section class="section" aria-labelledby="works-title">
@@ -23,31 +26,74 @@ scripts:
       <div class="works-controls" hidden>
         {%- comment -%}
           分類の名前と並びは _data/work_categories.yml。作品が1つも無い分類は、押しても空になるだけなので出さない。
-          data-category="" は「全て」。押したボタンの data-category と、作品の data-category が同じものだけを残す
+          data-value="" は「全て」。件数(.works-controls__count)は JS が入れる
         {%- endcomment %}
         <div class="works-controls__group" role="group" aria-labelledby="works-filter-label">
           <span class="works-controls__label" id="works-filter-label">分類</span>
-          <div class="works-controls__options">
-            <button class="button works-controls__option" type="button" aria-pressed="true" data-category="">
-              全て<span class="works-controls__count">{{ works.size }}<span class="visually-hidden">作品</span></span>
+          <div class="works-controls__options" data-filter="category">
+            <button class="button works-controls__option" type="button" aria-pressed="true" data-value="">
+              全て<span class="works-controls__count"></span><span class="visually-hidden">作品</span>
             </button>
             {%- for category in site.data.work_categories %}
             {%- assign category_size = works | where: "category", category | size %}
             {%- if category_size > 0 %}
-            <button class="button works-controls__option" type="button" aria-pressed="false" data-category="{{ category }}">
-              {{ category }}<span class="works-controls__count">{{ category_size }}<span class="visually-hidden">作品</span></span>
+            <button class="button works-controls__option" type="button" aria-pressed="false" data-value="{{ category | escape }}">
+              {{ category }}<span class="works-controls__count"></span><span class="visually-hidden">作品</span>
             </button>
             {%- endif %}
             {%- endfor %}
           </div>
         </div>
 
-        {%- comment -%} data-sort の値(pick / date)は works-list.js の並べ方の名前と一致させる {%- endcomment %}
-        <div class="works-controls__group" role="group" aria-labelledby="works-sort-label">
-          <span class="works-controls__label" id="works-sort-label">並び順</span>
-          <div class="works-controls__options">
-            <button class="button works-controls__option" type="button" aria-pressed="true" data-sort="pick">推し順</button>
-            <button class="button works-controls__option" type="button" aria-pressed="false" data-sort="date">新しい順</button>
+        {%- comment -%}
+          項目と選択肢の並びは _data/work_filters.yml。選択肢には、作品に書かれている値だけを出す。
+          order に書いた順に並べ、order に無い値はその後ろに、作品の推し順で初めて出てきた順に並べる。
+          data-label は件数を付ける前の名前(JS が「名前 (件数)」にする)
+        {%- endcomment %}
+        <div class="works-controls__selects">
+          {%- for filter in site.data.work_filters %}
+          {%- assign filter_values = "" | split: "" %}
+          {%- for work in works %}
+          {%- assign work_values = work[filter.key] | join: "," | split: "," %}
+          {%- assign filter_values = filter_values | concat: work_values %}
+          {%- endfor %}
+          {%- assign filter_values = filter_values | uniq %}
+          <div class="works-controls__group">
+            <label class="works-controls__label" for="works-filter-{{ filter.key }}">{{ filter.label }}</label>
+            <div class="button works-controls__select-wrap">
+              <select class="works-controls__select" id="works-filter-{{ filter.key }}" data-filter="{{ filter.key }}">
+                <option value="" data-label="全て">全て</option>
+                {%- for value in filter.order %}
+                {%- if filter_values contains value %}
+                <option value="{{ value | escape }}" data-label="{{ value | escape }}">{{ value | escape }}</option>
+                {%- endif %}
+                {%- endfor %}
+                {%- for value in filter_values %}
+                {%- unless filter.order contains value %}
+                <option value="{{ value | escape }}" data-label="{{ value | escape }}">{{ value | escape }}</option>
+                {%- endunless %}
+                {%- endfor %}
+              </select>
+            </div>
+          </div>
+          {%- endfor %}
+        </div>
+
+        {%- comment -%}
+          絞り込みの結果(何件を、何で絞って表示しているか)と、その並び順。一覧のすぐ上に置く。
+          状態の文は JS が入れる。data-sort の値(pick / date)は works-list.js の並べ方の名前と一致させる
+        {%- endcomment %}
+        <div class="works-controls__bar">
+          <div class="works-controls__result">
+            <p class="works-controls__status" role="status"></p>
+            <button class="button works-controls__option works-controls__clear" type="button" hidden>すべて解除</button>
+          </div>
+          <div class="works-controls__group" role="group" aria-labelledby="works-sort-label">
+            <span class="works-controls__label" id="works-sort-label">並び順</span>
+            <div class="works-controls__options">
+              <button class="button works-controls__option" type="button" aria-pressed="true" data-sort="pick">推し順</button>
+              <button class="button works-controls__option" type="button" aria-pressed="false" data-sort="date">新しい順</button>
+            </div>
           </div>
         </div>
       </div>
@@ -55,7 +101,10 @@ scripts:
       {%- comment -%} work-card-slot: 同じ行のカードどうしで、カードの段(題名・紹介文・表など)の位置をそろえる(work-card.css) {%- endcomment %}
       <ul class="work-grid">
         {%- for work in works %}
-        <li class="work-card-slot" data-category="{{ work.category }}"{% if work.date %} data-date="{{ work.date }}"{% endif %}>
+        <li class="work-card-slot"
+            data-filter-category="{{ work.category | escape }}"
+            {%- for filter in site.data.work_filters %} data-filter-{{ filter.key }}="{{ work[filter.key] | join: ',' | escape }}"{% endfor %}
+            {%- if work.date %} data-date="{{ work.date }}"{% endif %}>
           {% include work-card.html work=work heading=2 %}
         </li>
         {%- endfor %}

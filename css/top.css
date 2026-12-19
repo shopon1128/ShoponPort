@@ -258,19 +258,17 @@
    作品
    ============================================================ */
 .work-list {
+  /* カードの間。タブレット幅では gap の代わりに上の余白で空けるので、どちらもここを見る */
+  --work-list-gap: var(--space-5);
+
   display:               grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap:                   var(--space-5);
+  gap:                   var(--work-list-gap);
   list-style:            none;
 }
 
-/* カードの高さを行の中で揃える */
-.work-list > li {
-  display:   grid;
-  min-width: 0;
-}
-
-/* カードの見た目は work-card.css。ここでは TOP のピックアップでの並べ方だけを決める */
+/* カードの見た目と、横に並べたときの段ぞろえ(li の .work-card-slot)は work-card.css。
+   ここでは TOP のピックアップでの並べ方だけを決める */
 
 /* 横並びにしない幅では、カードを縦に積む */
 @media (max-width: 1023px) {
@@ -281,16 +279,42 @@
 
 /* そのうちタブレット幅だけ、写真を左・文を右に置いた横長のカードにする。
    スマホ幅では横に並べると文の幅が足りないので、work-card.css の縦長のカードのままにする。
-   横長にするのは TOP のピックアップだけなので、一覧(.work-list)の中のカードに限る */
+   横長にするのは TOP のピックアップだけなので、一覧(.work-list)の中のカードに限る。
+   カードは段ぞろえ(work-card.css の subgrid)で格子になっているので、格子のまま2列にし、
+   画像を左の列で全部の段にまたがらせ、本文を右の列に置く。
+   subgrid の無い環境ではカードは flex のままなので、flex の指定(flex-direction・flex)も残している */
 @media (min-width: 768px) and (max-width: 1023px) {
+  /* 段ぞろえの li は、並べた格子の行の間(gap)と自分の段の間(0)の差を、端の段の余白として持つ。
+     横長では最後の段(画像の1段分)に本文が無いので、その余白がカードの下の空きとして見えてしまう。
+     この幅は1列なので、カードの間は gap ではなく、2枚目以降の上の余白で空ける */
+  .work-list {
+    /* 横長のカードの画像の幅。格子(subgrid のある環境)と flex(無い環境)の両方がここを見る */
+    --work-list-thumb-width: 40%;
+
+    row-gap: 0;
+  }
+
+  .work-list > li + li {
+    margin-top: var(--work-list-gap);
+  }
+
   .work-list .work-card {
-    flex-direction: row;
+    flex-direction:        row;
+    grid-template-columns: var(--work-list-thumb-width) minmax(0, 1fr);
   }
 
   .work-list .work-card__thumb {
-    flex:         0 0 40%;
+    flex:         0 0 var(--work-list-thumb-width);
+    grid-column:  1;
+    grid-row:     1 / -1;
     aspect-ratio: auto;
     min-height:   var(--work-thumb-min-height);
+  }
+
+  /* 縦長のカードでは画像の下(2段目から最後まで)。横長では画像の横なので、1段目から、画像の1段分手前まで */
+  .work-list .work-card__body {
+    grid-column: 2;
+    grid-row:    1 / -2;
   }
 }
 

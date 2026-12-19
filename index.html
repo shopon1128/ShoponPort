@@ -96,9 +96,10 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       <h2 class="section__title" id="works-title">作品</h2>
 
       <h3 class="section__subtitle">ピックアップ</h3>
+      {%- comment -%} work-card-slot: 横に並べたカードどうしで、題名・紹介文・表などの段の位置をそろえる(work-card.css) {%- endcomment %}
       <ul class="work-list">
         {%- for work in pickups %}
-        <li>
+        <li class="work-card-slot">
           {% include work-card.html work=work heading=4 %}
         </li>
         {%- endfor %}

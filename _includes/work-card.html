@@ -6,7 +6,9 @@
           置くページの front matter の styles に /css/work-card.css を足す(カードの見た目はそこにある)
           格子に並べて、同じ行のカードどうしで段をそろえたいときは、カードを包む li に class="work-card-slot" を付ける
   本文の要素(分類と年月・題名・紹介文・表・ジャンル・技術のタグ)の並びを変えたり段を足したりしたら、
-  css/work-card.css の段ぞろえの段の名前と段の数も直す
+  css/work-card.css の段ぞろえの段の名前と段の数も直す。
+  画像の段を変えたり、本文の外(画像の上など)に要素を出したりしたときは、
+  css/top.css のタブレット幅の横長のカード(画像と本文の段の置き方)も直す
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
   カード全体を押せるようにするため、リンクはタイトルにだけ置き、
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
@@ -15,6 +17,8 @@
   値は strip で文字列にそろえてから空かを比べる。Liquid では空文字も真になり、"" と書くと空の欄が出るため。
   (blank との比較は Rails の blank? を前提にしていて、Jekyll では効かない)
   行き先の文言(もっとみる / あそぶ)は、works.yml の link を _data/work_links.yml で引いて決める
+  ジャンルの行は、_data/work_filters.yml の項目(ジャンル・遊び方・2D / 3D)の値を、その順につなげて1行にする。
+  値は1つだけなら文字列、2つ以上なら配列で書かれるので、join してから split して、どちらも配列にそろえる
 {%- endcomment -%}
 {%- assign work = include.work -%}
 {%- assign heading = include.heading | default: 3 -%}
@@ -24,6 +28,11 @@
 {%- for fact in site.data.work_facts -%}
   {%- assign fact_value = work[fact.key] | strip -%}
   {%- if fact_value != "" -%}{%- assign has_facts = true -%}{%- endif -%}
+{%- endfor -%}
+{%- assign genre_values = "" | split: "" -%}
+{%- for filter in site.data.work_filters -%}
+  {%- assign filter_values = work[filter.key] | join: "," | split: "," -%}
+  {%- assign genre_values = genre_values | concat: filter_values -%}
 {%- endfor -%}
 <article class="work-card panel">
             <div class="work-card__thumb{% unless work.image %} work-card__thumb--empty{% endunless %}">
@@ -63,8 +72,8 @@
                 {%- endfor %}
               </dl>
               {%- endif %}
-              {%- if work.genres.size > 0 %}
-              <p class="work-card__genres"><span class="visually-hidden">ジャンル:</span>{{ work.genres | join: "・" }}</p>
+              {%- if genre_values.size > 0 %}
+              <p class="work-card__genres"><span class="visually-hidden">ジャンル:</span>{{ genre_values | join: "・" }}</p>
               {%- endif %}
               <ul class="tag-list" aria-label="使用技術">
                 {%- for tag in work.tags %}

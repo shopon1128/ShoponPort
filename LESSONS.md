@@ -37,6 +37,7 @@
 - 解決: ぼかしは実ブラウザで確認してもらう手順を添えて「未検証」とした。ホバーは、CSSOM で `:hover` を `.__hover` に書き換え(規則の位置と詳細度はそのまま)、対象と祖先にクラスを付けて再現した。そのとき `transition: none !important` を足すと値が進む
 - 教訓: ガラス・ホバー・遷移をスナップショットで検証しない。値が変わらないときは、まず撮影手段の制限かを切り分ける。また `html { scroll-behavior: smooth }` のページでは `scrollTo` が撮影までに終わらないので、撮影スクリプトでは `behavior: 'instant'` を指定する
 - 追記(2026-12-20): CSS を直して組み直した直後の撮影で、幅によって直す前の CSS の結果が出た(段の位置の計算値が、新しい CSS では名前なのに番号のまま)。WKWebView の既定の保存領域が、前回の実行で読んだ CSS をキャッシュから使っていた。`config.websiteDataStore = WKWebsiteDataStore.nonPersistent()` で毎回まっさらな保存領域で開くと直った。CSS を直した後の検証は、キャッシュを使わない撮影で行い、計算値が新しい CSS のものかを1つ確かめてから結果を読む
+- 追記2(2026-12-20): ホバー以外でも同じことが起きる。プルダウンを JS で選び直したあとの `getComputedStyle(select).color` が、`:has()` の規則に一致しているのに変化前の白のままだった。`.button` の色の transition が進まないだけだったのを、WebKit の `:has()` の描き直しの不具合と取り違え、CSS の構造まで変えた(`display: none` で描き直させると直って見えたのは、transition が取り消されたため)。**状態で色が変わるものを計測するときは、最初に `*, *::before, *::after { transition: none !important }` を入れる**。「描き直されない」と見えたら、まず transition を疑う
 
 ## Homebrew の ruby では本番と同じ github-pages が入らない (2026-12-19)
 - 症状: `brew install ruby` の Ruby 4.0 で `bundle install` すると、エラーにならず github-pages 223 / Jekyll 3.9.0 という古い版で解決された
