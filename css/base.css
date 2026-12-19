@@ -1,13 +1,12 @@
 /* ============================================================
-   base.css — 全ページ共通(変数・ガラスの部品・ヘッダー・ボタン・見出し・フッター)
+   base.css — 全ページ共通(変数・ガラスと平らな面の部品・ヘッダー・ボタン・見出し・フッター)
    ------------------------------------------------------------
    デザイン方針
      ・色は旧ポートフォリオ(Kana-Port)を引き継ぐ。背景 #0e0f0e / 文字 #fff / アクセント水色 #5ecbe8
-     ・「透明感」は Apple の Liquid Glass を参考に、すりガラス(backdrop-filter)と縁の光沢で出す
-     ・暗い単色の背景では、ガラスを透かしても何も見えない。そこで背景に水色と青の光を
-       画面に固定して置き、スクロールすると光がガラス越しに流れて見えるようにする
-     ・ガラスはヘッダー・ゲームの窓・プロフィール・作品カードだけに使う。
-       すべてをガラスの箱にすると、どこを見ればよいかが分からなくなるため。
+     ・背景は黒一色。飾りの光やグラデーションは置かず、内容そのものを見せる(機能美を優先する)
+     ・「透明感」は Apple の Liquid Glass を参考に、すりガラス(backdrop-filter)と縁の光沢で出す。
+       ただし使うのは、内容の上に重なってすりガラスが実際に効くヘッダー(とスマホで開くメニュー)だけ。
+       透かす物のない場所のガラスは効き目のない飾りになるので、平らな面(.panel)と細い枠で区切る。
        おしらせは罫線の一覧、連絡先はボタンと同じ枠にしている
      ・書体は Web フォントを読み込まず OS 標準に任せる(旧サイトと同じ)
    ============================================================ */
@@ -33,11 +32,7 @@
   --color-on-accent:    #0e0f0e;  /* アクセントで塗った面に載せる文字 */
   --color-line:         rgb(255 255 255 / 0.10);  /* 装飾の区切り線 */
   --color-line-ui:      rgb(255 255 255 / 0.40);  /* ボタンの枠。UI部品の識別に必要な 3:1 を満たす */
-
-  /* 背景の光。ガラスに透けて見える光源 */
-  --glow-cyan:  rgb(94 203 232 / 0.20);
-  --glow-blue:  rgb(37 99 160 / 0.28);
-  --glow-faint: rgb(94 203 232 / 0.08);
+  --color-surface:      rgb(255 255 255 / 0.03);  /* 背景から一段だけ浮かせた、静かな面(カード・タイル) */
 
   /* ---- ガラス ---- */
   --glass-tint:          rgb(14 15 14 / 0.55);       /* 暗く沈めて、透けた光の上でも文字を読めるようにする */
@@ -46,12 +41,10 @@
   --glass-sheen-bottom:  rgb(255 255 255 / 0.02);
   --glass-edge-light:    rgb(255 255 255 / 0.45);    /* 縁の光沢(左上) */
   --glass-edge-dim:      rgb(255 255 255 / 0.08);    /* 縁の光沢の届かない辺 */
-  --glass-edge-accent:   rgb(94 203 232 / 0.40);     /* 縁の光沢(右下)。背景の光の色を拾ったように見せる */
+  --glass-edge-accent:   rgb(94 203 232 / 0.40);     /* 縁の光沢(右下)。アクセントの水色で縁取る */
   --glass-blur:          20px;
   --glass-saturate:      170%;
   --glass-shadow:        0 16px 48px rgb(0 0 0 / 0.40);
-  --glass-thick-blur:    32px;
-  --glass-thick-sheen:   rgb(255 255 255 / 0.12);
 
   /* ---- 形 ----
      角の丸みは小さく抑える。大きく丸めると全体が柔らかくぼやけた印象になり、面の輪郭で情報を区切れなくなるため */
@@ -101,6 +94,7 @@
   /* ---- 重なり順 ---- */
   --z-backdrop: -1;
   --z-raised:    1;
+  --z-popover:  10;   /* スキルの補足の小窓。隣のタイルより上、ヘッダーより下 */
   --z-header:  100;
 
   /* ---- 動き ---- */
@@ -150,20 +144,6 @@ body {
   line-height:   var(--lh-body);
   overflow-wrap: break-word;
   line-break:    strict;
-}
-
-/* 背景の光。画面に固定して、上を流れるガラス越しに見えるようにする。
-   background-attachment: fixed は iOS Safari で効かないため、固定配置の疑似要素で描く */
-body::before {
-  content:        "";
-  position:       fixed;
-  inset:          0;
-  z-index:        var(--z-backdrop);
-  pointer-events: none;
-  background:
-    radial-gradient(60vmax 45vmax at 88% 8%,  var(--glow-cyan),  transparent 70%),
-    radial-gradient(55vmax 50vmax at 0% 62%,  var(--glow-blue),  transparent 70%),
-    radial-gradient(50vmax 40vmax at 75% 100%, var(--glow-faint), transparent 70%);
 }
 
 img,
@@ -236,7 +216,7 @@ a:hover {
   backdrop-filter:         blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
-/* 縁の光沢。左上は光を受けて白く、右下は背景の水色を拾う。
+/* 縁の光沢。左上は光を受けて白く、右下はアクセントの水色で縁取る。
    1px の枠だけを残すため、内側をマスクで抜いている */
 .glass::after {
   content:        "";
@@ -259,10 +239,14 @@ a:hover {
     linear-gradient(#000 0 0);
 }
 
-/* 厚いガラス。ページで一番目立たせる1か所(ヒーローのゲームの窓)にだけ使う */
-.glass--thick {
-  --glass-blur:      var(--glass-thick-blur);
-  --glass-sheen-top: var(--glass-thick-sheen);
+/* ============================================================
+   面(パネル)
+   透かす物のない場所の囲み。すりガラスにせず、平らな面と細い枠で区切る
+   ============================================================ */
+.panel {
+  border:        1px solid var(--color-line);
+  border-radius: var(--radius-m);
+  background:    var(--color-surface);
 }
 
 /* ============================================================

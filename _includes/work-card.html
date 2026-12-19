@@ -6,16 +6,20 @@
   CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
 {%- endcomment -%}
 {%- assign work = include.work -%}
-<article class="work-card glass">
-            {%- if work.image %}
-            <div class="work-card__thumb">
+<article class="work-card panel">
+            <div class="work-card__thumb{% unless work.image %} work-card__thumb--empty{% endunless %}">
+              {%- if work.image %}
               <img src="{{ work.image.src | relative_url }}" alt="" width="{{ work.image.width }}" height="{{ work.image.height }}" loading="lazy">
-            </div>
-            {%- else %}
-            <div class="work-card__thumb work-card__thumb--empty">
+              {%- else %}
               <span>画像準備中</span>
+              {%- endif %}
+              {%- comment -%}
+                押した先があるカードだけに出す。読み上げではタイトルのリンクが同じ役目を果たすので隠す
+              {%- endcomment %}
+              {%- if work.url %}
+              <span class="work-card__more" aria-hidden="true">もっとみる</span>
+              {%- endif %}
             </div>
-            {%- endif %}
             <div class="work-card__body">
               <p class="work-card__meta">{{ work.category }}{% if work.status %} <span class="work-card__status">{{ work.status }}</span>{% endif %}</p>
               <h3 class="work-card__title">

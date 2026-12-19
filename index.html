@@ -5,6 +5,7 @@ styles:
   - /css/top.css
 scripts:
   - /js/hero-video.js
+  - /js/skill-note.js
 news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ一覧ページ(未作成)に載せる
 ---
     <!-- ============================================================
@@ -29,7 +30,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       </div>
 
       <figure class="hero__stage">
-        <div class="game-window glass glass--thick">
+        <div class="game-window panel">
           <div class="game-window__bar">
             <p class="game-window__title">BattleAI <span class="game-window__subtitle">プレイ映像</span></p>
             <button class="game-window__toggle" type="button" hidden>一時停止</button>
@@ -56,7 +57,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
     <section class="section" id="profile" aria-labelledby="profile-title">
       <h2 class="section__title" id="profile-title">プロフィール</h2>
 
-      <div class="profile glass">
+      <div class="profile panel">
         <img class="profile__avatar" src="{{ '/Images/profile.png' | relative_url }}" alt="山口奏輝のオリジナルキャラクター(ドット絵)" width="196" height="241">
 
         <div class="profile__body">
@@ -109,7 +110,9 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
     <!-- ============================================================
          スキル。中身は _data/skills.yml
          熟練度は4段階の目盛り。各スキルは段階の番号だけを持ち、
-         目盛りの塗りは CSS が data-level から、段階の名前は skills.yml の levels から決まる
+         目盛りの塗りは CSS が data-level から、段階の名前は skills.yml の levels から決まる。
+         補足(notes)のあるスキルはタイルをボタンにし、触れると小窓で補足を出す。
+         カーソルを重ねたときは CSS だけで、押したとき(タッチ・キーボード)は js/skill-note.js が開く
          ============================================================ -->
     {%- assign levels = site.data.skills.levels %}
     <section class="section" id="skills" aria-labelledby="skills-title">
@@ -134,11 +137,34 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
         <ul class="skill-grid">
           {%- for skill in group.items %}
           {%- assign level = levels | where: "level", skill.level | first %}
+          {%- comment -%}
+            タイルの中身。ボタンの中に置けるのは文中の要素だけなので、段落ではなく span で組む
+          {%- endcomment %}
+          {%- capture tile_body %}
+              {% include icons/{{ skill.icon }}.svg class="skill__icon" -%}
+              <span class="skill__name">{{ skill.name }}</span>
+              <span class="meter" data-level="{{ skill.level }}" aria-hidden="true"></span>
+              <span class="skill__level"><span class="visually-hidden">熟練度:</span>{{ level.name }}</span>
+          {%- endcapture %}
           <li class="skill">
-            {% include icons/{{ skill.icon }}.svg class="skill__icon" -%}
-            <p class="skill__name">{{ skill.name }}</p>
-            <span class="meter" data-level="{{ skill.level }}" aria-hidden="true"></span>
-            <p class="skill__level"><span class="visually-hidden">熟練度:</span>{{ level.name }}</p>
+            {%- comment -%} Liquid では空の配列も真になるので、件数で判定する {%- endcomment %}
+            {%- if skill.notes.size > 0 %}
+            {%- assign note_id = "skill-note-" | append: forloop.parentloop.index | append: "-" | append: forloop.index %}
+            <button class="skill__tile skill__trigger panel" type="button" aria-expanded="false" aria-controls="{{ note_id }}">
+              {{- tile_body }}
+            </button>
+            <div class="skill__note" id="{{ note_id }}">
+              <ul class="skill__note-list">
+                {%- for note in skill.notes %}
+                <li>{{ note }}</li>
+                {%- endfor %}
+              </ul>
+            </div>
+            {%- else %}
+            <div class="skill__tile panel">
+              {{- tile_body }}
+            </div>
+            {%- endif %}
           </li>
           {%- endfor %}
         </ul>

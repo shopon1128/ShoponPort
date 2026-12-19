@@ -12,7 +12,6 @@
   /* ヒーローの見出し。「ゲームにより深みを。」(10文字)が左の列で1行に収まる大きさから逆算している。
      最小値は、幅 320px の画面(本文の幅 288px)でも1行に収まる大きさ */
   --fs-hero-title:   clamp(1.75rem, 0.8rem + 2.6vw, 3rem);
-  --hero-glow:       rgb(94 203 232 / 0.18);
   --color-screen:    #000000;   /* 映像の読み込み前に見える画面の色 */
 
   --avatar-width:    160px;
@@ -21,8 +20,11 @@
   --contact-icon-size: 28px;
   --work-thumb-min-height: 180px;
   --news-category-width:   6em;   /* 4文字(イベント)まで1行に収まる幅 */
-  --surface-faint:   rgb(255 255 255 / 0.03);   /* ガラスにしない、静かな面 */
   --icon-stroke:     1.6;
+  /* 作品の画像に「もっとみる」を重ねるときの幕。
+     真っ白な画像の上でも白い文字が 4.5:1 以上で読める濃さ(計算で確認) */
+  --scrim:           rgb(14 15 14 / 0.72);
+  --skill-note-bg:   #1b1d1c;   /* スキルの補足の小窓。タイルの面より一段明るくして、上に浮いていると分かるようにする */
 
   /* 熟練度の目盛り */
   --level-max:    4;
@@ -83,12 +85,10 @@
   min-width: 0;
 }
 
-/* ゲームの窓。このページで最も目立たせる1か所なので、厚いガラスに背景の光を映し込む。
-   光は box-shadow で描く(疑似要素をはみ出させると、スマホ幅で横スクロールが出るため) */
+/* ゲームの窓。面と枠は .panel。主役は中の映像なので、窓そのものには飾りを付けない */
 .game-window {
   padding:       var(--space-2);
   border-radius: var(--radius-l);
-  box-shadow:    var(--glass-shadow), 0 0 120px var(--hero-glow);
 }
 
 .game-window__bar {
@@ -184,7 +184,7 @@
 .profile__avatar {
   width:         var(--avatar-width);
   border-radius: var(--radius-m);
-  background:    var(--surface-faint);
+  background:    var(--color-surface);
 }
 
 .profile__name {
@@ -274,18 +274,27 @@
 }
 
 .work-card {
-  position:       relative; /* カード全体を押せる範囲(.work-card__link::after)の基準。ガラスにしないカードでも外にはみ出さないよう自分で持つ */
+  position:       relative; /* カード全体を押せる範囲(.work-card__link::after)の基準 */
   display:        flex;
   flex-direction: column;
   overflow:       hidden;   /* サムネイルの角をカードの角丸に合わせて切る */
+  transition:     border-color var(--duration-fast);
 }
 
+/* 枠の高さは縦横比(横長カードのときはカードの高さ)だけで決め、画像はその枠いっぱいに敷く。
+   Safari では、幅 1023px 以下(横長カード)から広げると、横長のときの画像の高さや最小の高さが
+   min-height: auto を通じて残り、カードごとに枠の高さがずれた。
+   画像を流れの外に出し、min-height も 0 にして、中身から高さを決める経路を断っている */
 .work-card__thumb {
+  position:     relative;
+  min-height:   0;
   aspect-ratio: 16 / 9;
-  background:   var(--surface-faint);
+  background:   var(--color-surface);
 }
 
 .work-card__thumb img {
+  position:   absolute;
+  inset:      0;
   width:      100%;
   height:     100%;
   object-fit: cover;
@@ -298,8 +307,36 @@
   color:       var(--color-text-muted);
   font-size:   var(--fs-s);
   background:  repeating-linear-gradient(135deg,
-                 var(--surface-faint) 0 10px,
+                 var(--color-surface) 0 10px,
                  transparent 10px 20px);
+}
+
+/* 押せるカードに触れたとき、画像の上に「もっとみる」を重ねて、押すと詳細へ進めることを示す。
+   押すのはカード全体に広げたタイトルのリンク(.work-card__link::after)なので、この幕はクリックを受けない */
+.work-card__more {
+  position:       absolute;
+  inset:          0;
+  display:        grid;
+  place-items:    center;
+  background:     var(--scrim);
+  color:          var(--color-text);
+  font-size:      var(--fs-s);
+  font-weight:    700;
+  letter-spacing: 0.08em;
+  opacity:        0;
+  pointer-events: none;
+  transition:     opacity var(--duration-fast);
+}
+
+/* カーソルを重ねられる環境だけ。タッチ操作では、触れた後に幕が残ってしまうため */
+@media (hover: hover) {
+  .work-card:hover .work-card__more {
+    opacity: 1;
+  }
+}
+
+.work-card:has(.work-card__link:focus-visible) .work-card__more {
+  opacity: 1;
 }
 
 .work-card__body {
@@ -356,14 +393,17 @@
   outline-offset: 3px;
 }
 
-/* 押せるカード(タイトルにリンクがあるカード)だけ、触れたときに縁とタイトルが水色に光る。
-   リンクの有無だけで決めるので、詳細ページができた作品はリンクを足すだけで光るようになる */
-.work-card:has(.work-card__link):hover {
-  --glass-edge-dim: var(--glass-edge-accent);
-}
+/* 押せるカード(タイトルにリンクがあるカード)だけ、触れたときに枠とタイトルが水色になる。
+   リンクの有無だけで決めるので、詳細ページができた作品はリンクを足すだけでこうなる。
+   タッチ操作では触れた後も色が残ってしまうので、カーソルを重ねられる環境に限る */
+@media (hover: hover) {
+  .work-card:has(.work-card__link):hover {
+    border-color: var(--color-accent);
+  }
 
-.work-card:has(.work-card__link):hover .work-card__link {
-  color: var(--color-accent);
+  .work-card:has(.work-card__link):hover .work-card__link {
+    color: var(--color-accent);
+  }
 }
 
 .work-card__lead {
@@ -499,16 +539,83 @@
   list-style:            none;
 }
 
+/* 小窓(.skill__note)の位置の基準。grid にして、タイルを行の高さいっぱいに伸ばす */
 .skill {
+  position: relative;
+  display:  grid;
+}
+
+/* タイルの並び。面と枠は .panel。補足のあるスキルでは button、無いスキルでは div に付ける */
+.skill__tile {
   display:        flex;
   flex-direction: column;
   align-items:    center;
   gap:            var(--space-2);
+  width:          100%;
   padding:        var(--space-5) var(--space-4);
-  border:         1px solid var(--color-line);
-  border-radius:  var(--radius-m);
-  background:     var(--surface-faint);
+  color:          var(--color-text);
+  font:           inherit;
   text-align:     center;
+}
+
+.skill__trigger {
+  cursor:     pointer;
+  transition: border-color var(--duration-fast);
+}
+
+/* 小窓が出ているタイルの枠を水色にして、どのタイルの補足かを示す */
+.skill__trigger[aria-expanded="true"] {
+  border-color: var(--color-accent);
+}
+
+/* タイルの真上に出す補足の小窓。既定は隠し、下の2つの条件のどちらかを満たすと出す。
+   下の余白は透明な橋。カーソルをタイルから小窓へ動かす途中で、小窓が消えないようにする */
+.skill__note {
+  position:       absolute;
+  right:          0;
+  bottom:         100%;
+  left:           0;
+  z-index:        var(--z-popover);
+  display:        none;
+  padding-bottom: var(--space-2);
+}
+
+.skill__note-list {
+  padding:       var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 1em);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+  background:    var(--skill-note-bg);
+  font-size:     var(--fs-xs);
+  line-height:   1.6;
+  text-align:    left;
+  list-style:    disc;   /* リストの中のリストなので、指定しないとブラウザ既定の白丸になる */
+}
+
+.skill__note-list li::marker {
+  color: var(--color-text-muted);
+}
+
+.skill__note-list li + li {
+  margin-top: var(--space-1);
+}
+
+/* 条件1: 押して開いたとき(タッチ・キーボード)。js/skill-note.js が aria-expanded を切り替える。
+   小窓は HTML でボタンのすぐ後に置く(index.html のスキルの組み立てで1か所にまとまっている) */
+.skill__trigger[aria-expanded="true"] + .skill__note {
+  display: block;
+}
+
+/* 条件2: カーソルを重ねたとき。タッチ操作では触れた後も出たまま残るので、カーソルを重ねられる環境に限る。
+   Esc で閉じたタイル(data-note-dismissed)は、カーソルが離れるまでこの条件から外す。
+   目印は条件2にだけ効かせ、押して開いた状態(条件1)とは独立させている */
+@media (hover: hover) {
+  .skill:hover .skill__trigger {
+    border-color: var(--color-accent);
+  }
+
+  .skill:not([data-note-dismissed]):hover .skill__note {
+    display: block;
+  }
 }
 
 .skill__icon {
@@ -556,7 +663,7 @@
   padding:       var(--space-2) var(--space-4);
   border:        1px solid var(--color-line);
   border-radius: var(--radius-s);
-  background:    var(--surface-faint);
+  background:    var(--color-surface);
   font-size:     var(--fs-s);
 }
 
@@ -591,7 +698,7 @@
 /* ============================================================
    おしらせ
    ============================================================ */
-/* ガラスの箱には入れず、罫線で区切った一覧にする。
+/* 面と枠の箱には入れず、罫線で区切った一覧にする。
    読むだけの一覧まで箱に入れると、作品カードのような触れる物と見分けがつかなくなるため */
 .news-list {
   border-top: 1px solid var(--color-line);

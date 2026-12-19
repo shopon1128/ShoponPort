@@ -18,21 +18,59 @@ levels:
     name:  得意
     desc:  強みとして任せられ、人に教えられる
 
-# icon: _includes/icons/ の中のファイル名(.svg を除く)
+# icon:  _includes/icons/ の中のファイル名(.svg を除く)
+# notes: タイルに触れたときの小窓に1行ずつ出す補足。経験の長さや、何に使ってきたか。
+#        省略してよい。省略したスキルは、小窓の無い押せないタイルになる
 groups:
   - title: 言語
     items:
-      - { name: C++,    level: 3, icon: cpp }
-      - { name: Python, level: 3, icon: python }
-      - { name: "C#",   level: 2, icon: csharp }
-      - { name: SQL,    level: 2, icon: database }
+      - name:  C++
+        level: 3
+        icon:  cpp
+        notes:
+          - SFMLを用いたゲーム開発
+      - name:  Python
+        level: 3
+        icon:  python
+        notes:
+          - Optunaによる最適化
+          - 模倣学習・CMA-ESによる学習
+      - name:  "C#"
+        level: 2
+        icon:  csharp
+        notes:
+          - Unityでのゲーム制作
+      - name:  SQL
+        level: 2
+        icon:  database
+        notes:
+          - 書籍管理アプリなどの制作
+          - チーム開発でのリーダー経験あり
 
   - title: ツール
     items:
-      - { name: Unity,        level: 2, icon: unity }
-      - { name: VS Code,      level: 4, icon: vscode }
-      - { name: Claude Code,  level: 3, icon: claude }
-      - { name: Git / GitHub, level: 2, icon: git }
+      - name:  Unity
+        level: 2
+        icon:  unity
+        notes:
+          - ゲーム制作のメイン環境
+      - name:  VS Code
+        level: 4
+        icon:  vscode
+        notes:
+          - コードを書くときのメイン環境
+      - name:  Claude Code
+        level: 3
+        icon:  claude
+        notes:
+          - 実装に活用
+          - CLAUDE.md・Skill・LESSONS.md で規約と学びを管理
+      - name:  Git / GitHub
+        level: 2
+        icon:  git
+        notes:
+          - チーム開発でのブランチ運用
+          - 個人開発でのバージョン管理
 
 certs:
   - 基本情報技術者

@@ -31,11 +31,11 @@
 
 <!-- ここから下に新しいエントリを追記 -->
 
-## WKWebView のスクリーンショットではガラスがぼけず、getComputedStyle も空文字を返す (2026-12-19)
-- 症状: swift + WKWebView の `takeSnapshot` で撮ると、ヘッダーのガラス越しに後ろの文字がくっきり透けて見えた。`getComputedStyle(el, '::before').webkitBackdropFilter` も `""` だった
-- 原因: **`takeSnapshot` は backdrop-filter のぼかしを描画しない**(要素に直接 `blur(12px)` を当てた最小のページでも、色が暗くなるだけ)。さらにこの WebKit は、**描画中の疑似要素については backdrop-filter の計算値を空文字で返す**(display:none の要素の疑似要素では値が返る)。どちらも CSS の誤りではない
-- 解決: ぼかしの見た目は実ブラウザで確認してもらう手順を添えて「未検証」とした。指定が効いているかは、描画されていない状態の計算値と CSS.supports で確かめた
-- 教訓: ガラス表現をスナップショットで検証しない。透けて見えても、まず最小のテストページで撮影手段の制限かを切り分ける。また `html { scroll-behavior: smooth }` のページでは `scrollTo` が撮影までに終わらないので、撮影スクリプトでは `behavior: 'instant'` を指定する
+## WKWebView の撮影では、ガラスのぼかし・ホバー・CSS の遷移を確かめられない (2026-12-19)
+- 症状: swift + WKWebView(画面外のウィンドウ)の `takeSnapshot` で撮ると、ヘッダーのガラス越しに後ろの文字がくっきり透けた。`getComputedStyle(el, '::before').webkitBackdropFilter` も `""` だった。後日、作品カードのホバーを確かめようとすると、マウス移動を送っても `:hover` が起きず、`:hover` を目印のクラスに置き換えても `opacity` が 0 のまま変わらなかった
+- 原因: **`takeSnapshot` は backdrop-filter のぼかしを描画しない**。**描画中の疑似要素については backdrop-filter の計算値を空文字で返す**。**画面外のウィンドウにはマウス移動が届かない**(`isKeyWindow` を true にしても、キーになった通知を送っても同じ)。**CSS の transition が進まず、始点の値で止まる**。どれも CSS の誤りではない
+- 解決: ぼかしは実ブラウザで確認してもらう手順を添えて「未検証」とした。ホバーは、CSSOM で `:hover` を `.__hover` に書き換え(規則の位置と詳細度はそのまま)、対象と祖先にクラスを付けて再現した。そのとき `transition: none !important` を足すと値が進む
+- 教訓: ガラス・ホバー・遷移をスナップショットで検証しない。値が変わらないときは、まず撮影手段の制限かを切り分ける。また `html { scroll-behavior: smooth }` のページでは `scrollTo` が撮影までに終わらないので、撮影スクリプトでは `behavior: 'instant'` を指定する
 
 ## Homebrew の ruby では本番と同じ github-pages が入らない (2026-12-19)
 - 症状: `brew install ruby` の Ruby 4.0 で `bundle install` すると、エラーにならず github-pages 223 / Jekyll 3.9.0 という古い版で解決された
@@ -48,3 +48,9 @@
 - 原因: github-pages の既定設定が `theme: jekyll-theme-primer` で、テーマの scss を勝手に組み立てていた。止まったのは端末の LANG が未設定で Sass が US-ASCII で読んだため
 - 解決: `_config.yml` に `theme: null` を書いてテーマを外した(github-pages の configuration.rb に「明示的に外せる」とある)。Sass を通らなくなり LANG も関係なくなった
 - 教訓: Jekyll 3 では `exclude` を書くと既定の除外(Gemfile・vendor など)が消えるので並べ直す。組み立て後は `find _site -type f` で、公開されるファイルが意図どおりかを必ず見る
+
+## Safari で幅を広げると、作品カードの画像の高さがカードごとにずれる (2026-12-19)
+- 症状: 幅約1040pxで、作品カードの画像の枠が 268 / 179 / 218px とばらばらになった。開き直した状態の撮影(WKWebView)では 172px で揃い、再現しなかった
+- 原因: 幅 1023px 以下(横長カード)から広げたとき、Safari 18.6 が `aspect-ratio` の枠の `min-height: auto` に、横長のときの画像の高さ(枠幅 383px 時)と最小の高さ(180px)を持ち越していた。数値を逆算すると、2枚とも「幅383pxでの画像の高さ」と一致した
+- 解決: 画像を `position: absolute; inset: 0` で枠いっぱいに敷き、枠に `min-height: 0` を指定して、中身から高さが決まる経路をなくした
+- 教訓: レイアウトのずれが「開き直すと再現しない」ときは、画面幅の区切りをまたいで広げる・縮める操作を疑う。撮影スクリプトの `resize W H` 手順で、区切りの手前から幅を変えて測る
