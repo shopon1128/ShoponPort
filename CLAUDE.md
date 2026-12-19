@@ -6,6 +6,10 @@
 
 - 概要: ポートフォリオ
 - 環境: macOS / VS Code / GitHub Pages
+- コマンド(Jekyll。Homebrew の ruby@3.3 を使う。github-pages 232 が Ruby 4.0 未満でしか入らないため):
+  - 手元で確認: `PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle exec jekyll serve` → http://127.0.0.1:4000/ShoponPort/ (保存すると自動で組み直す。止めるときは Ctrl+C)
+  - 組み立てだけ: `PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle exec jekyll build` → `_site/` に出力
+  - 取り直した直後の準備: `PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle config set --local path vendor/bundle && PATH="/opt/homebrew/opt/ruby@3.3/bin:$PATH" bundle install`
 
 ## 基本原則
 
