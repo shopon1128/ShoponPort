@@ -6,5 +6,5 @@
 # 名前を5文字以上にするときは、css/work-card.css の --work-fact-label-width(名前の列の幅。今は4文字分)も広げる
 
 - { key: period, label: 制作期間 }
-- { key: team,   label: 人数 }
+- { key: team,   label: 制作人数 }
 - { key: role,   label: 担当範囲 }

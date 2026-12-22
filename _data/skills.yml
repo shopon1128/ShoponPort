@@ -24,48 +24,55 @@ levels:
 groups:
   - title: 言語
     items:
-      - name:  C++
-        level: 3
-        icon:  cpp
-        notes:
-          - SFMLを用いたゲーム開発
       - name:  Python
-        level: 3
+        level: 4
         icon:  python
         notes:
           - Optunaによる最適化
           - 模倣学習・CMA-ESによる学習
           - numpyやpandasを用いたデータ分析
+          - Pygame Zeroを用いたゲーム制作
+          - pillowやbpyを用いたアセット生成
+      - name:  C++
+        level: 3
+        icon:  cpp
+        notes:
+          - SFMLやSDL3を用いたゲーム制作
       - name:  "C#"
-        level: 2
+        level: 3
         icon:  csharp
         notes:
           - Unityでのゲーム制作
+          - JSONを介したPythonとの連携
+          - 無量大数を超えて扱える浮動小数点数クラスの自作
       - name:  SQL
         level: 2
         icon:  database
         notes:
           - 書籍管理アプリなどの制作
-          - チーム開発でのリーダー経験あり
 
   - title: ツール
     items:
       - name:  Unity
-        level: 2
+        level: 3
         icon:  unity
         notes:
           - ゲーム制作のメイン環境
+          - Shader Graphを用いたシェーダーの作成
+          - チーム開発でのPrefabの活用
       - name:  VS Code
         level: 3
         icon:  vscode
         notes:
           - コードを書くときのメイン環境
+          - ターミナルを用いたコマンドによるテスト
       - name:  Claude Code
         level: 3
         icon:  claude
         notes:
           - 実装に活用
           - CLAUDE.md・Skill・LESSONS.md で規約と学びを管理
+          - MCPを用いたUnityやBlenderの操作
       - name:  Git / GitHub
         level: 3
         icon:  git
