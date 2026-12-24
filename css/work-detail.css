@@ -8,9 +8,8 @@
    ============================================================ */
 
 :root {
-  --toc-width:         200px;
-  --drawer-mark-width: 40px;   /* 引き出しの右端の、開閉の印の場所 */
-  --code-max-height:   60vh;   /* 長いファイルを開いても、ページが伸びきらない高さ */
+  --toc-width:       200px;
+  --code-max-height: 60vh;   /* 長いファイルを開いても、ページが伸びきらない高さ */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -391,79 +390,11 @@ p + .definition-list {
   font-weight: 400;
 }
 
-/* ---------- 引き出し(開くと中身が出る枠) ---------- */
-.drawer {
-  margin-top:    var(--space-4);
-  border:        1px solid var(--color-line);
-  border-radius: var(--radius-m);
-}
-
-.drawer__summary {
-  position:   relative;
-  display:    block;
-  min-height: var(--tap-size);
-  padding:    var(--space-3) var(--drawer-mark-width) var(--space-3) var(--space-4);
-  font-size:  var(--fs-s);
-  line-height: 1.6;
-  cursor:     pointer;
-  list-style: none;
-}
-
-/* Safari の標準の三角を消す */
-.drawer__summary::-webkit-details-marker {
-  display: none;
-}
-
-.drawer__summary:hover {
-  color: var(--color-accent);
-}
-
-.drawer__summary:focus-visible {
-  outline:        2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-/* 開閉の印。閉じているときは +、開くと縦線を消して − にする */
-.drawer__summary::before,
-.drawer__summary::after {
-  content:    "";
-  position:   absolute;
-  top:        calc(var(--tap-size) / 2);
-  right:      var(--space-4);
-  width:      12px;
-  height:     2px;
-  background: currentColor;
-}
-
-.drawer__summary::after {
-  transform: rotate(90deg);
-}
-
-.drawer[open] > .drawer__summary::after {
-  content: none;
-}
-
-.drawer[open] > .drawer__summary {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.drawer__body {
-  padding: var(--space-4);
-}
-
-.drawer__body > :first-child {
-  margin-top: 0;
-}
-
+/* ---------- 引き出しの中身と並べ方(引き出しそのものは base.css の .drawer) ---------- */
 /* 引き出しの枠の線と二重にならないように */
 .drawer__body.definition-list > :first-child {
   padding-top: 0;
   border-top:  0;
-}
-
-.drawer__desc {
-  color:     var(--color-text-muted);
-  font-size: var(--fs-xs);
 }
 
 .drawer-group {

@@ -39,7 +39,8 @@ styles:
     </section>
 
     <!-- ============================================================
-         影響を受けたゲーム。中身は _data/games.yml の influences
+         影響を受けたゲーム。中身は _data/games.yml の influences。
+         そのほかに遊んできたゲーム(played)は、最後の引き出しに入れる
          ============================================================ -->
     <section class="section" id="influences" aria-labelledby="influences-title">
       <h2 class="section__title" id="influences-title">影響を受けたゲーム</h2>
@@ -63,25 +64,23 @@ styles:
         </li>
         {%- endfor %}
       </ul>
-    </section>
 
-    <!-- ============================================================
-         遊んできたゲーム。中身は _data/games.yml の played
-         ============================================================ -->
-    <section class="section" id="played" aria-labelledby="played-title">
-      <h2 class="section__title" id="played-title">遊んできたゲーム</h2>
-      <p class="section__lead">ここに挙げたほかにも、たくさんのゲームを遊んできました。</p>
-
-      <dl class="played">
-        {%- for group in site.data.games.played %}
-        <div class="played__group">
-          <dt class="played__genre">{{ group.genre }}</dt>
-          {%- for title in group.titles %}
-          <dd class="played__title">{{ title }}</dd>
-          {%- endfor %}
+      <details class="drawer">
+        <summary class="drawer__summary">その他に遊んできたゲーム</summary>
+        <div class="drawer__body">
+          <dl class="played">
+            {%- for group in site.data.games.played %}
+            <div class="played__group">
+              <dt class="played__genre">{{ group.genre }}</dt>
+              {%- for title in group.titles %}
+              <dd class="played__title">{{ title }}</dd>
+              {%- endfor %}
+            </div>
+            {%- endfor %}
+          </dl>
+          <p class="played__note">ここに挙げたほかにも、たくさんのゲームを遊んできました。</p>
         </div>
-        {%- endfor %}
-      </dl>
+      </details>
     </section>
 
     <!-- ============================================================

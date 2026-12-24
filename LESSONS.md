@@ -40,6 +40,7 @@
 - 追記2(2026-12-20): ホバー以外でも同じことが起きる。プルダウンを JS で選び直したあとの `getComputedStyle(select).color` が、`:has()` の規則に一致しているのに変化前の白のままだった。`.button` の色の transition が進まないだけだったのを、WebKit の `:has()` の描き直しの不具合と取り違え、CSS の構造まで変えた(`display: none` で描き直させると直って見えたのは、transition が取り消されたため)。**状態で色が変わるものを計測するときは、最初に `*, *::before, *::after { transition: none !important }` を入れる**。「描き直されない」と見えたら、まず transition を疑う
 - 追記3(2026-12-23): 画面外のウィンドウでは `document.visibilityState` が hidden になり、`requestAnimationFrame` が1回も呼ばれない。目次の現在地(js/toc.js)が付かず、不具合に見えた。検証のときだけ、`WKUserScript`(atDocumentStart)で rAF を `setTimeout` に置き換える。本番のコードは変えない
 - 追記4(2026-12-25): 操作ボタン付きの動画(`<video controls>`)の中央の印が、再生の三角ではなく白い四角で写ることがある。1回の起動で最初に開いたページだけに出て、開く順番を入れ替えると別のページに移ったので、ページ側の不具合ではない。動画は印の見た目ではなく、`play()` のあとに `currentTime` が進むかで確かめる
+- 追記5(2026-12-25): 追記2の `transition: none` を読み込みの完了後(didFinish)に差し込むと、間に合わないことがある。スマホ幅の目次メニューの文字色が、ブラウザの初期値(青・黒)のまま計測された。出るページは読み込みの混み具合で変わり、CSS を変える前のコードでも出た。`WKUserScript`(atDocumentStart)で最初から差し込むと0件になった。変更の前後を比べるときは、最初から差し込む
 
 ## Homebrew の ruby では本番と同じ github-pages が入らない (2026-12-19)
 - 症状: `brew install ruby` の Ruby 4.0 で `bundle install` すると、エラーにならず github-pages 223 / Jekyll 3.9.0 という古い版で解決された

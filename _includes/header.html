@@ -39,7 +39,7 @@
         </ul>
         {%- if page.chapters %}
         <details class="site-nav__toc">
-          <summary class="site-nav__link site-nav__toc-toggle">目次</summary>
+          <summary class="site-nav__link">目次</summary>
           <ol class="site-nav__toc-list" data-toc>
             {%- for chapter in page.chapters %}
             <li><a class="site-nav__link" href="#{{ chapter.id }}">{{ chapter.title }}</a></li>
