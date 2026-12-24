@@ -72,6 +72,11 @@
   .work-card:hover .work-card__more {
     opacity: 1;
   }
+
+  /* タグは押しても作品へは移らないので、タグに触れている間は行き先を出さない */
+  .work-card:has(.tag:hover) .work-card__more {
+    opacity: 0;
+  }
 }
 
 .work-card:has(.work-card__link:focus-visible) .work-card__more {
@@ -139,13 +144,14 @@
 
 /* 押せるカード(タイトルにリンクがあるカード)だけ、触れたときに枠とタイトルが水色になる。
    リンクの有無だけで決めるので、詳細ページができた作品はリンクを足すだけでこうなる。
+   タグに触れている間は、押しても作品へは移らないので水色にしない。
    タッチ操作では触れた後も色が残ってしまうので、カーソルを重ねられる環境に限る */
 @media (hover: hover) {
-  .work-card:has(.work-card__link):hover {
+  .work-card:has(.work-card__link):not(:has(.tag:hover)):hover {
     border-color: var(--color-accent);
   }
 
-  .work-card:has(.work-card__link):hover .work-card__link {
+  .work-card:has(.work-card__link):not(:has(.tag:hover)):hover .work-card__link {
     color: var(--color-accent);
   }
 }
@@ -174,36 +180,72 @@
   color: var(--color-text-muted);
 }
 
-/* ジャンル・遊び方・2D / 3D。作品を選ぶ手がかりで、技術(枠付きのタグ)とは読み分けたいので、枠を付けず文字だけで控えめに並べる */
-.work-card__genres {
-  margin-top:  auto;   /* 技術のタグと一緒にカードの下端へ寄せる */
-  padding-top: var(--space-3);
-  color:       var(--color-text-muted);
-  font-size:   var(--fs-xs);
+/* ジャンルのタグ(1段目)と技術のタグ(2段目)。どちらも押すとその値で絞り込めるので、見た目は同じにし、種類は段で分ける */
+.tag-list {
+  display:       flex;
+  flex-wrap:     wrap;
+  align-content: flex-start;   /* 隣のカードのタグが2行になって段が高くなっても、タグを縦に伸ばさない */
+  gap:           var(--space-2);
+  margin-top:    auto;         /* 説明文の長さが違っても、タグをカードの下端に揃える */
+  padding-top:   var(--space-3);
+  list-style:    none;
 }
 
-/* ジャンルがあるときは、ジャンルの側で下端に寄せて区切るので、タグはその直後に続ける */
-.work-card__genres + .tag-list {
+/* 前の段があるときは、前の段の側で下端に寄せて区切るので、その直後に続ける */
+.tag-list + .tag-list {
   margin-top:  0;
   padding-top: 0;
 }
 
-.tag-list {
-  display:     flex;
-  flex-wrap:   wrap;
-  gap:         var(--space-2);
-  margin-top:  auto;   /* 説明文の長さが違っても、タグをカードの下端に揃える */
-  padding-top: var(--space-3);
-  list-style:  none;
+/* 行の高さをタグの高さだけで決める(li の文字の行の高さで段が広がらないように) */
+.tag-list > li {
+  display: flex;
 }
 
+/* 全作品ページではボタン、TOP ではリンク(work-card.html)。どちらでも同じ見た目にする。
+   カード全体に広げた作品へのリンク(.work-card__link::after)と同じ重なり順にすると、
+   後ろに書かれているタグの方が手前になり、タグだけ別に押せる */
 .tag {
-  padding:       0 var(--space-3);
-  border:        1px solid var(--color-line);
-  border-radius: var(--radius-s);
-  color:         var(--color-text-muted);
-  font-size:     var(--fs-xs);
-  line-height:   1.9;
+  position:        relative;
+  z-index:         var(--z-raised);
+  padding:         0 var(--space-3);
+  border:          1px solid var(--color-line-ui);
+  border-radius:   var(--radius-s);
+  background:      transparent;
+  color:           var(--color-text-muted);
+  font:            inherit;
+  font-size:       var(--fs-xs);
+  line-height:     1.9;
+  text-decoration: none;
+  cursor:          pointer;
+  transition:      border-color var(--duration-fast), color var(--duration-fast), background-color var(--duration-fast);
+}
+
+/* 押せる範囲を、隣のタグとの間の半分まで広げる。タグは小さく、外すと下のカードのリンクで作品へ移ってしまうため。
+   1px は枠の太さ(inset は枠の内側から測るので、その分も足す) */
+.tag::after {
+  content:  "";
+  position: absolute;
+  inset:    calc(var(--space-2) / -2 - 1px);
+}
+
+/* 水色は「選んでいる」の意味だけに使うので、触れたときは白く明るくする(絞り込みのボタンと同じ。css/works.css) */
+@media (hover: hover) {
+  .tag:not([aria-pressed="true"]):hover {
+    border-color: var(--color-text);
+    color:        var(--color-text);
+  }
+}
+
+.tag[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background:   var(--color-accent-tint);
+  color:        var(--color-accent);
+}
+
+/* JS が動くまで(動かない環境ではずっと)。押せないので、下のカードのリンクにクリックを通す */
+.tag:disabled {
+  pointer-events: none;
 }
 
 /* ============================================================
@@ -235,11 +277,14 @@
     row-gap:            0;
   }
 
+  /* 列の幅も明示する。省くと(auto)、Safari が段の高さを見積もるときの幅がわずかにずれ、
+     タグが1行にぎりぎり収まる画面幅で、2行になる前提の高さが取られてカードの下が空く */
   .work-card-slot > .work-card {
-    display:            grid;
-    grid-row:           1 / -1;
-    grid-template-rows: subgrid;
-    row-gap:            0;
+    display:               grid;
+    grid-row:              1 / -1;
+    grid-template-rows:    subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap:               0;
   }
 
   /* 本文の段の順番は、ここの名前の並びの1か所で決める(work-card.html の要素の並びと同じ順)。
@@ -254,8 +299,8 @@
   .work-card-slot .work-card__title  { grid-row: title; }
   .work-card-slot .work-card__lead   { grid-row: lead; }
   .work-card-slot .work-card__facts  { grid-row: facts; }
-  .work-card-slot .work-card__genres { grid-row: genres; }
-  .work-card-slot .tag-list          { grid-row: tags; }
+  .work-card-slot .tag-list--genres  { grid-row: genres; }
+  .work-card-slot .tag-list--tags    { grid-row: tags; }
 
   /* 表の枠は、隣のカードの行数の多い表に合わせて伸ばし、上下の罫線をそろえる。
      中の行まで間延びしないよう、行は上に詰める */
@@ -264,14 +309,13 @@
   }
 
   /* 段の中では上端にそろえ、段どうしの間は本文の gap とジャンルの上の余白だけで決める。
-     下端に寄せる指定(margin-top: auto)と、ジャンルの有無で変わるタグの上の余白は、
-     段の無い並べ方(TOP)のためのもので、ここで効くと、ジャンルの有無でタグの高さがずれる */
-  .work-card-slot .work-card__genres,
+     下端に寄せる指定(margin-top: auto)と、ジャンルの有無で変わる技術の上の余白は、
+     段の無い並べ方のためのもので、ここで効くと、ジャンルの有無で技術のタグの高さがずれる */
   .work-card-slot .tag-list {
     margin-top: 0;
   }
 
-  .work-card-slot .tag-list {
+  .work-card-slot .tag-list--tags {
     padding-top: 0;
   }
 }

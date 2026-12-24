@@ -4,21 +4,25 @@
           引数 heading に、タイトルの見出しの段(数字)を渡す。置く場所の見出しの1段下にする
           (TOP は 作品 h2 > ピックアップ h3 の下なので 4)。省略すると 3。見た目はクラスで決まるので段では変わらない
           置くページの front matter の styles に /css/work-card.css を足す(カードの見た目はそこにある)
+          引数 filterable に true を渡すと、タグが、そのページの一覧をその場で絞り込むボタンになる(js/works-list.js)。
+          絞り込む一覧の無いページでは渡さない。タグは、その値で絞り込んだ全作品ページへのリンクになる
           格子に並べて、同じ行のカードどうしで段をそろえたいときは、カードを包む li に class="work-card-slot" を付ける
-  本文の要素(分類と年月・題名・紹介文・表・ジャンル・技術のタグ)の並びを変えたり段を足したりしたら、
+  本文の要素(分類と年月・題名・紹介文・表・ジャンルのタグ・技術のタグ)の並びを変えたり段を足したりしたら、
   css/work-card.css の段ぞろえの段の名前と段の数も直す。
   画像の段を変えたり、本文の外(画像の上など)に要素を出したりしたときは、
   css/top.css のタブレット幅の横長のカード(画像と本文の段の置き方)も直す
   (Liquid はこのコメントの中のタグも読むので、ここに include タグの例を書くと組み立てが止まる)
-  カード全体を押せるようにするため、リンクはタイトルにだけ置き、
-  CSS(.work-card__link::after)で押せる範囲をカード全体に広げている
+  カード全体を押せるようにするため、作品へのリンクはタイトルにだけ置き、
+  CSS(.work-card__link::after)で押せる範囲をカード全体に広げている。タグだけはその手前に出して、別に押せるようにする
   制作期間・人数などの欄は _data/work_facts.yml の順に並べ、値の無い欄は出さない。
   1つも値が無ければ欄の表ごと出さない(空の枠を残さないため)。
   値は strip で文字列にそろえてから空かを比べる。Liquid では空文字も真になり、"" と書くと空の欄が出るため。
   (blank との比較は Rails の blank? を前提にしていて、Jekyll では効かない)
   行き先の文言(もっとみる / あそぶ)は、works.yml の link を _data/work_links.yml で引いて決める
-  ジャンルの行は、_data/work_filters.yml の項目(ジャンル・遊び方・2D / 3D)の値を、その順につなげて1行にする。
-  値は1つだけなら文字列、2つ以上なら配列で書かれるので、join してから split して、どちらも配列にそろえる
+  タグは _data/work_filters.yml の項目(ジャンル・技術)ごとに1段ずつ並べる。絞り込みの項目と同じ所から作るので、
+  カードに出ているタグは必ずプルダウンにもある。
+  値は1つだけなら文字列、2つ以上なら配列で書かれるので、join してから split して、どちらも配列にそろえる。
+  ボタンは JS が無いと働かないので、disabled で出しておき、js/works-list.js が動いたときに押せるようにする
 {%- endcomment -%}
 {%- assign work = include.work -%}
 {%- assign heading = include.heading | default: 3 -%}
@@ -28,11 +32,6 @@
 {%- for fact in site.data.work_facts -%}
   {%- assign fact_value = work[fact.key] | strip -%}
   {%- if fact_value != "" -%}{%- assign has_facts = true -%}{%- endif -%}
-{%- endfor -%}
-{%- assign genre_values = "" | split: "" -%}
-{%- for filter in site.data.work_filters -%}
-  {%- assign filter_values = work[filter.key] | join: "," | split: "," -%}
-  {%- assign genre_values = genre_values | concat: filter_values -%}
 {%- endfor -%}
 <article class="work-card panel">
             <div class="work-card__thumb{% unless work.image %} work-card__thumb--empty{% endunless %}">
@@ -72,13 +71,19 @@
                 {%- endfor %}
               </dl>
               {%- endif %}
-              {%- if genre_values.size > 0 %}
-              <p class="work-card__genres"><span class="visually-hidden">ジャンル:</span>{{ genre_values | join: "・" }}</p>
-              {%- endif %}
-              <ul class="tag-list" aria-label="使用技術">
-                {%- for tag in work.tags %}
-                <li class="tag">{{ tag }}</li>
+              {%- for filter in site.data.work_filters %}
+              {%- assign tag_values = work[filter.key] | join: "," | split: "," %}
+              {%- if tag_values.size > 0 %}
+              <ul class="tag-list tag-list--{{ filter.key }}" aria-label="{{ filter.label }}">
+                {%- for value in tag_values %}
+                {%- if include.filterable %}
+                <li><button class="tag" type="button" aria-pressed="false" data-tag-axis="{{ filter.key }}" data-value="{{ value | escape }}" disabled>{{ value | escape }}</button></li>
+                {%- else %}
+                <li><a class="tag" href="{{ '/works/' | relative_url }}?{{ filter.key }}={{ value | url_encode }}">{{ value | escape }}<span class="visually-hidden">の作品一覧</span></a></li>
+                {%- endif %}
                 {%- endfor %}
               </ul>
+              {%- endif %}
+              {%- endfor %}
             </div>
           </article>

@@ -9,13 +9,12 @@
 #   link:     行き先の種類。detail(詳細ページ)/ play(ブラウザで遊べるページ)。書かなければ detail。
 #             カードに触れたときに画像へ重ねる文言は _data/work_links.yml で決める
 #   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)。幅 1280px 以下に縮めて置く
-#   genres:    ジャンル。[アクション, ローグライク] のように、いくつでも書ける
-#   playstyle: 遊び方。対戦 か 協力。1人で遊ぶ作品は書かない
-#   dimension: 2D か 3D
-#             この3つはカードでは技術のタグの上に、ジャンル・遊び方・2D / 3D の順で、枠の無い文字で並ぶ。
-#             全作品ページのプルダウンでの絞り込みにも使う。項目の名前・並び・選択肢の順は _data/work_filters.yml。
-#             値に「,」は使えない。2つ以上書くときは genres と同じく [ ] で囲む
-#   tags:     使った技術(言語・エンジン・ツールなど)。カードでは枠付きのタグで並ぶ
+#   genres:   ジャンル。[アクション, ローグライク, 2D] のように、いくつでも書ける。
+#             ゲームは最後に 2D か 3D を書き、2人以上で遊ぶものは続けて 対戦 か 協力 も書く
+#   tags:     使った技術(言語・エンジン・ツールなど)。当てはまる作品には ゲームAI・チーム開発 も書く
+#             genres と tags は、カードに押せるタグとして2段で並び、全作品ページのプルダウンでの絞り込みにも使う。
+#             書き忘れた作品は絞り込みに出てこない。プルダウンの選択肢の順は _data/work_filters.yml で決める。
+#             値に「,」は使えない。2つ以上書くときは [ ] で囲む
 #   pickup:   true なら TOP に載せる。TOP には上から順に並ぶ
 #   period / team / role: 制作期間・制作人数・担当範囲。欄の名前と並びは _data/work_facts.yml で決める。
 #             値を空にした欄はカードに出ない
@@ -26,9 +25,8 @@
   lead:    立ち回りの賢さだけで人間を追い詰める敵AIを、Optunaによる最適化とCMA-ESを用いた機械学習で育てた1vs1シューティング。
   url:      /works/battleai/
   image:    { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
-  genres:   [シューティング, アクション]
-  dimension: 2D
-  tags:     [Unity, "C#", Python]
+  genres:   [シューティング, アクション, 2D]
+  tags:     [Unity, "C#", Python, ゲームAI]
   pickup:   true
   period:   1ヶ月
   team:     1人
@@ -39,9 +37,7 @@
   status:   制作中
   lead:     4人で対戦する3Dバトルロイヤル。プレイヤーの操作感にこだわっています。1プレイヤー1モニターへの画面出力にはとても苦戦しました。
   image:    { src: /Images/works/Teritorry.jpeg, width: 1280, height: 722 }
-  genres:   [バトルロイヤル, アクション]
-  playstyle: 対戦
-  dimension: 3D
+  genres:   [バトルロイヤル, アクション, 3D, 対戦]
   tags:     [Unity, "C#", チーム開発]
   pickup:   true
   period:   5ヶ月
@@ -69,9 +65,7 @@
   url:      https://shopon1128.github.io/Kana-Port/Games/FightInt/
   link:     detail
   image:    { src: /Images/works/fightint.jpg, width: 1280, height: 804 }
-  genres:   [戦略]
-  playstyle: 対戦
-  dimension: 2D
+  genres:   [戦略, 2D, 対戦]
   tags:     [C++]
   period:   3週間
   team:     1人
@@ -84,10 +78,8 @@
   url:      https://shopon1128.github.io/Kana-Port/Games/BACKFIRE/
   link:     detail
   image:    { src: /Images/works/backfire.jpg, width: 1280, height: 720 }
-  genres:   [シューティング]
-  playstyle: 対戦
-  dimension: 2D
-  tags:     [Unity, "C#"]
+  genres:   [シューティング, 2D, 対戦]
+  tags:     [Unity, "C#", チーム開発]
   period:   半年
   team:     10人(チーム制作)
   role:     プログラマーとしてプレイヤーの操作やイベント、リザルトなどの実装
@@ -99,8 +91,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/MagicDungeon
   link:     play
   image:    { src: /Images/works/magicdungeon.jpg, width: 1280, height: 797 }
-  genres:   [ローグライク, アクション]
-  dimension: 2D
+  genres:   [ローグライク, アクション, 2D]
   tags:     [Unity, "C#"]
   period:   5日
   team:     1人
@@ -113,8 +104,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/RogueTD
   link:     play
   image:    { src: /Images/works/roguetd.jpg, width: 1280, height: 832 }
-  genres:   [タワーディフェンス, ローグライク]
-  dimension: 2D
+  genres:   [タワーディフェンス, ローグライク, 2D]
   tags:     [Unity, "C#"]
   period:   3日
   team:     1人
@@ -127,9 +117,8 @@
   url:      https://shopon1128.github.io/ShoponGames_2/StealthBanana
   link:     play
   image:    { src: /Images/works/stealthbanana.jpg, width: 1280, height: 718 }
-  genres:   [ステルス, アクション]
-  dimension: 2D
-  tags:     [Python]
+  genres:   [ステルス, アクション, 2D]
+  tags:     [Python, ゲームAI]
   period:   3日
   team:     1人
   role:
@@ -141,11 +130,10 @@
   url:      https://shopon1128.github.io/ShoponGames_2/Gohassha
   link:     play
   image:    { src: /Images/works/gohassha.jpg, width: 1280, height: 832 }
-  genres:   [シミュレーション]
-  dimension: 3D
-  tags:     [Unity, "C#"]
+  genres:   [シミュレーション, 3D]
+  tags:     [Unity, "C#","チーム開発"]
   period:   3週間
-  team:     1人
+  team:     2人
   role:
 
 - title:    PandoraJack
@@ -155,9 +143,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/PandoraJack/
   link:     play
   image:    { src: /Images/works/pandorajack.jpg, width: 1280, height: 832 }
-  genres:   [ボードゲーム]
-  playstyle: 対戦
-  dimension: 3D
+  genres:   [ボードゲーム, 3D, 対戦]
   tags:     [Unity, "C#"]
   period:   3週間
   team:     1人
@@ -170,9 +156,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/SplashIGO/
   link:     play
   image:    { src: /Images/works/splashigo.jpg, width: 1280, height: 800 }
-  genres:   [パズル]
-  playstyle: 対戦
-  dimension: 3D
+  genres:   [パズル, 3D, 対戦]
   tags:     [Unity, "C#"]
   period:   1週間
   team:     1人
@@ -185,8 +169,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/TheMeiro/
   link:     play
   image:    { src: /Images/works/themeiro.jpg, width: 1280, height: 801 }
-  genres:   [探索]
-  dimension: 2D
+  genres:   [探索, 2D]
   tags:     [Unity, "C#"]
   period:   1週間
   team:     1人
@@ -199,8 +182,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/StarPendulum
   link:     play
   image:    { src: /Images/works/starpendulum.jpg, width: 1280, height: 957 }
-  genres:   [リズム]
-  dimension: 2D
+  genres:   [リズム, 2D]
   tags:     [Python]
   period:   3日
   team:     1人
@@ -213,9 +195,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/TouSou/
   link:     play
   image:    { src: /Images/works/tousou.jpg, width: 1280, height: 720 }
-  genres:   [アクション]
-  playstyle: 協力
-  dimension: 2D
+  genres:   [アクション, 2D, 協力]
   tags:     [Unity, "C#"]
   period:   1週間
   team:     1人
@@ -228,9 +208,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/CatchBall2D/
   link:     play
   image:    { src: /Images/works/catchball2d.jpg, width: 1280, height: 724 }
-  genres:   [アクション]
-  playstyle: 協力
-  dimension: 2D
+  genres:   [アクション, 2D, 協力]
   tags:     [Unity, "C#"]
   period:   4日
   team:     1人
@@ -243,8 +221,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/MahouBattle/
   link:     play
   image:    { src: /Images/works/mahoubattle.jpg, width: 1280, height: 760 }
-  genres:   [アクション]
-  dimension: 3D
+  genres:   [アクション, 3D]
   tags:     [Unity, "C#", ゲームAI]
   period:   3日
   team:     1人
@@ -257,8 +234,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/MyFPS/
   link:     play
   image:    { src: /Images/works/myfps.jpg, width: 1280, height: 742 }
-  genres:   [シューティング]
-  dimension: 3D
+  genres:   [シューティング, 3D]
   tags:     [Unity, "C#", ゲームAI]
   period:   5日
   team:     1人
@@ -271,9 +247,8 @@
   url:      https://shopon1128.github.io/ShoponGames_1/PickYourPoison/
   link:     play
   image:    { src: /Images/works/pickyourpoison.jpg, width: 1280, height: 718 }
-  genres:   [アクション]
-  dimension: 2D
-  tags:     [Unity, "C#"]
+  genres:   [アクション, 2D]
+  tags:     [Unity, "C#", チーム開発]
   period:   3週間
   team:     チーム制作
   role:     ステータス関係の仕組みや毒周りの演出、タイトルやリザルトの演出など
@@ -285,9 +260,8 @@
   url:      https://shopon1128.github.io/ShoponGames_1/AnimalZoo/
   link:     play
   image:    { src: /Images/works/animalzoo.jpg, width: 1280, height: 832 }
-  genres:   [知育]
-  dimension: 2D
-  tags:     [Unity, "C#"]
+  genres:   [知育, 2D]
+  tags:     [Unity, "C#", チーム開発]
   period:   1ヶ月
   team:     チーム制作
   role:     ゲーム全体のロジック部分と、タイトルシーンの演出
@@ -299,8 +273,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/ReflectCore/
   link:     play
   image:    { src: /Images/works/reflectcore.jpg, width: 1280, height: 788 }
-  genres:   [リズム]
-  dimension: 2D
+  genres:   [リズム, 2D]
   tags:     [Unity, "C#"]
   period:   3時間
   team:     1人
@@ -313,8 +286,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/3D3Puzzle
   link:     play
   image:    { src: /Images/works/3d3puzzle.jpg, width: 1280, height: 832 }
-  genres:   [パズル]
-  dimension: 3D
+  genres:   [パズル, 3D]
   tags:     [Unity, "C#"]
   period:   2日
   team:     1人
@@ -327,8 +299,7 @@
   url:      https://shopon1128.github.io/ShoponGames_2/NinjaPlatformer/
   link:     play
   image:    { src: /Images/works/ninjaplatformer.jpg, width: 1280, height: 801 }
-  genres:   [アクション]
-  dimension: 2D
+  genres:   [アクション, 2D]
   tags:     [Unity, "C#"]
   period:   1日
   team:     1人
@@ -341,8 +312,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/ClockWorker/
   link:     play
   image:    { src: /Images/works/clockworker.jpg, width: 1280, height: 694 }
-  genres:   [リズム]
-  dimension: 3D
+  genres:   [リズム, 3D]
   tags:     [Unity, "C#"]
   period:   3時間
   team:     1人
@@ -355,8 +325,7 @@
   url:      https://shopon1128.github.io/ShoponGames_1/TamaKorokoro/
   link:     play
   image:    { src: /Images/works/tamakorokoro.jpg, width: 1280, height: 798 }
-  genres:   [パズル]
-  dimension: 3D
+  genres:   [パズル, 3D]
   tags:     [Unity, "C#"]
   period:   4日
   team:     1人

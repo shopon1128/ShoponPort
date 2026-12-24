@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 全作品
-description: これまでに作ったゲーム・アプリなどの一覧。分類・ジャンル・遊び方・2D / 3D での絞り込みと、推し順・新しい順の並び替えができます。
+description: これまでに作ったゲーム・アプリなどの一覧。分類・ジャンル・技術での絞り込みと、推し順・新しい順の並び替えができます。
 # このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
 styles:
   - /css/work-card.css
@@ -15,12 +15,14 @@ scripts:
          絞り込みと並び替えは js/works-list.js。操作部は HTML では隠しておき、JS が動いたときだけ出す
          (JS が無い環境では、全作品が推し順で並んだ一覧になる)
          絞り込みの軸は、data-filter="名前" を付けた要素(ボタンの組か select)1つにつき1本。
+         2つまで選べるジャンルのように、同じ名前の軸が2本以上並ぶこともある。
          各作品の li には、同じ名前の data-filter-名前 に、その作品の値を「,」でつないで持たせる。
          選択肢の件数は JS が数える(ほかの軸の選び方によって変わるため)
+         カードのタグを押しても絞り込める。選んだ値は URL にも「?軸の名前=値」で残り、TOP のタグもこの形で開く
          ============================================================ -->
     {%- assign works = site.data.works %}
     <section class="section" aria-labelledby="works-title">
-      <h1 class="section__title" id="works-title">全作品</h1>
+      <h1 class="page-title" id="works-title">全作品</h1>
       <p class="section__lead">今までに作ったゲーム・アプリなど、全{{ works.size }}作品です。</p>
 
       <div class="works-controls" hidden>
@@ -48,6 +50,7 @@ scripts:
         {%- comment -%}
           項目と選択肢の並びは _data/work_filters.yml。選択肢には、作品に書かれている値だけを出す。
           order に書いた順に並べ、order に無い値はその後ろに、作品の推し順で初めて出てきた順に並べる。
+          max(同時に選べる数)が2以上の項目は、同じ選択肢のプルダウンをその数だけ並べ、名前に番号を付ける。
           data-label は件数を付ける前の名前(JS が「名前 (件数)」にする)
         {%- endcomment %}
         <div class="works-controls__selects">
@@ -58,10 +61,12 @@ scripts:
           {%- assign filter_values = filter_values | concat: work_values %}
           {%- endfor %}
           {%- assign filter_values = filter_values | uniq %}
+          {%- assign filter_max = filter.max | default: 1 %}
+          {%- for number in (1..filter_max) %}
           <div class="works-controls__group">
-            <label class="works-controls__label" for="works-filter-{{ filter.key }}">{{ filter.label }}</label>
+            <label class="works-controls__label" for="works-filter-{{ filter.key }}-{{ number }}">{{ filter.label }}{% if filter_max > 1 %}{{ number }}{% endif %}</label>
             <div class="button works-controls__select-wrap">
-              <select class="works-controls__select" id="works-filter-{{ filter.key }}" data-filter="{{ filter.key }}">
+              <select class="works-controls__select" id="works-filter-{{ filter.key }}-{{ number }}" data-filter="{{ filter.key }}">
                 <option value="" data-label="全て">全て</option>
                 {%- for value in filter.order %}
                 {%- if filter_values contains value %}
@@ -76,6 +81,7 @@ scripts:
               </select>
             </div>
           </div>
+          {%- endfor %}
           {%- endfor %}
         </div>
 
@@ -105,7 +111,7 @@ scripts:
             data-filter-category="{{ work.category | escape }}"
             {%- for filter in site.data.work_filters %} data-filter-{{ filter.key }}="{{ work[filter.key] | join: ',' | escape }}"{% endfor %}
             {%- if work.date %} data-date="{{ work.date }}"{% endif %}>
-          {% include work-card.html work=work heading=2 %}
+          {% include work-card.html work=work heading=2 filterable=true %}
         </li>
         {%- endfor %}
       </ul>

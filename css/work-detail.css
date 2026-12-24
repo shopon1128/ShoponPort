@@ -25,12 +25,9 @@
   font-size: var(--fs-s);
 }
 
+/* 文字の見た目は、ページの題で共通の .page-title(base.css) */
 .work-page__title {
-  margin-top:     var(--space-4);
-  font-size:      clamp(2rem, 1.4rem + 2.4vw, 3rem);
-  font-weight:    700;
-  line-height:    1.2;
-  letter-spacing: 0.02em;
+  margin-top: var(--space-4);
 }
 
 .work-page__lead {

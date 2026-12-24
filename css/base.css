@@ -66,6 +66,8 @@
   /* セクションの見出し。本文(16px)の2倍前後にしてセクションの始まりを一目で分かるようにしつつ、
      ヒーローの見出しよりは一段小さくして、ページの主役を奪わない */
   --fs-section: clamp(1.625rem, 1.2rem + 1.1vw, 2.25rem);
+  /* TOP 以外のページの題。セクションの見出しより一段大きくして、ページ全体の題だと分かるようにする */
+  --fs-page:    clamp(2rem, 1.4rem + 2.4vw, 3rem);
   --lh-tight: 1.35;
   --lh-body:  1.8;
 
@@ -564,6 +566,15 @@ a:hover {
   padding:       var(--section-gap) var(--page-gutter) 0;
 }
 
+/* TOP 以外のページの題(h1)。全作品と、作品の詳細ページで使う。
+   縦線はページの中の区切りの印なので、ページ全体の題には付けない */
+.page-title {
+  font-size:      var(--fs-page);
+  font-weight:    700;
+  line-height:    1.2;
+  letter-spacing: 0.02em;
+}
+
 /* 左の水色の縦線で、ここからセクションが始まることを示す */
 .section__title {
   padding-left:   var(--space-4);
@@ -580,6 +591,11 @@ a:hover {
   padding-left: calc(var(--title-bar) + var(--space-4));
   color:        var(--color-text-muted);
   font-size:    var(--fs-s);
+}
+
+/* ページの題には縦線が無いので、リードも題の左端にそろえる */
+.page-title + .section__lead {
+  padding-left: 0;
 }
 
 /* セクションの中の小見出し(h3)。作品の「ピックアップ」、スキルの「言語」「ツール」「資格」など */
