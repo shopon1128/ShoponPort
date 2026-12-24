@@ -103,18 +103,15 @@ groups:
         level:  2
       - name:   Excel
         level:  2
+      - name:   Linux
+        level:  2
       - name:   Photoshop
         level:  1
       - name:   Illustrator
         level:  1
-      - name:   FFFTP
-        level:  1
-
-  - title: OS・マイコン
-    items:
-      - name:   Linux
-        level:  2
       - name:   Arduino
+        level:  1
+      - name:   FFFTP
         level:  1
 
 certs:
