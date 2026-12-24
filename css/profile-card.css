@@ -1,0 +1,98 @@
+/* ============================================================
+   profile-card.css — プロフィールの基本情報(_includes/profile-card.html)
+   TOP とプロフィールページで使う。面と枠は .panel(base.css)
+   ============================================================ */
+
+:root {
+  --avatar-width: 160px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --avatar-width: 120px;
+  }
+}
+
+.profile {
+  display:               grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items:           start;
+  gap:                   var(--space-6);
+  padding:               var(--space-6);
+}
+
+.profile__avatar {
+  width:         var(--avatar-width);
+  border-radius: var(--radius-m);
+  background:    var(--color-surface);
+}
+
+.profile__name {
+  display:     flex;
+  flex-wrap:   wrap;
+  align-items: baseline;
+  gap:         var(--space-1) var(--space-4);
+  font-size:   var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.profile__name-en {
+  color:          var(--color-text-muted);
+  font-size:      var(--fs-s);
+  font-weight:    400;
+  letter-spacing: 0.04em;
+}
+
+/* ラベルと内容を横に並べる。div は dt/dd の組をまとめるだけなので、グリッドからは見えなくする */
+.profile__facts {
+  display:               grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap:                   var(--space-3) var(--space-6);
+  margin-top:            var(--space-5);
+  padding-top:           var(--space-5);
+  border-top:            1px solid var(--color-line);
+  font-size:             var(--fs-s);
+}
+
+.profile__fact {
+  display: contents;
+}
+
+.profile__facts dt {
+  color: var(--color-text-muted);
+}
+
+/* 希望職種は、プロフィールで最も伝えたい一行 */
+.profile__wish {
+  color:       var(--color-accent);
+  font-weight: 700;
+}
+
+.profile__intro {
+  max-width:  var(--container-read);
+  margin-top: var(--space-5);
+}
+
+.profile__more {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 767px) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   var(--space-5);
+    padding:               var(--space-5);
+  }
+
+  /* ラベルを内容の上に置く。所属は長く、横に並べると1行が短くなりすぎるため */
+  .profile__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   0;
+  }
+
+  /* dt と dd は組ごとに別の div に入っているので、組どうしの間を空ける */
+  .profile__fact + .profile__fact dt {
+    margin-top: var(--space-3);
+  }
+}

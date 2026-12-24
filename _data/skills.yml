@@ -1,8 +1,9 @@
-# スキルと資格
+# スキルと資格。TOP とプロフィールページ(profile/index.html)の両方をここから作る。
+# プロフィールページには全部を、TOP には pickup: true のものだけを載せる
 
 # 熟練度の段階。低い順に並べる。
 # 各スキルは level の番号だけを持ち、段階の名前はこの表から引く(名前を2か所に書いて食い違わないように)。
-# 段階を増減したら、css/top.css の次の3か所も合わせること
+# 段階を増減したら、css/skill-parts.css の次の3か所も合わせること
 #   --level-max / .meter[data-level] の行 / .skill-scale の grid-template-columns(段階を横に並べる列数)
 levels:
   - level: 1
@@ -18,67 +19,103 @@ levels:
     name:  得意
     desc:  強みとして任せられ、人に教えられる
 
-# icon:  _includes/icons/ の中のファイル名(.svg を除く)
-# notes: タイルに触れたときの小窓に1行ずつ出す補足。経験の長さや、何に使ってきたか。
-#        省略してよい。省略したスキルは、小窓の無い押せないタイルになる
+# どちらのページにも書いた順に並ぶ。分類の中は、熟練度の高い順に書く
+# pickup: true なら TOP にも載せる。応用以上のものと、これから伸ばしていくものに付ける
+# icon:   _includes/icons/ の中のファイル名(.svg を除く)。TOP のタイルに使うので、pickup のものには必ず書く
+# notes:  経験の長さや、何に使ってきたか。1行ずつ書く。省略してよい。
+#         TOP ではタイルに触れたときの小窓に(省略すると、小窓の無い押せないタイルになる)、
+#         プロフィールページでは名前の横に出る
 groups:
   - title: 言語
     items:
-      - name:  Python
-        level: 4
-        icon:  python
+      - name:   Python
+        level:  4
+        pickup: true
+        icon:   python
         notes:
           - Optunaによる最適化
           - 模倣学習・CMA-ESによる学習
           - numpyやpandasを用いたデータ分析
           - Pygame Zeroを用いたゲーム制作
           - pillowやbpyを用いたアセット生成
-      - name:  C++
-        level: 3
-        icon:  cpp
+      - name:   C++
+        level:  3
+        pickup: true
+        icon:   cpp
         notes:
           - SFMLやSDL3を用いたゲーム制作
-      - name:  "C#"
-        level: 3
-        icon:  csharp
+      - name:   "C#"
+        level:  3
+        pickup: true
+        icon:   csharp
         notes:
           - Unityでのゲーム制作
           - JSONを介したPythonとの連携
           - 無量大数を超えて扱える浮動小数点数クラスの自作
-      - name:  SQL
-        level: 2
-        icon:  database
+      - name:   SQL
+        level:  2
+        pickup: true
+        icon:   database
         notes:
           - 書籍管理アプリなどの制作
+      - name:   HTML
+        level:  1
+      - name:   PHP
+        level:  1
+      - name:   Java
+        level:  1
+      - name:   アセンブリ言語
+        level:  1
 
   - title: ツール
     items:
-      - name:  Unity
-        level: 3
-        icon:  unity
+      - name:   Unity
+        level:  3
+        pickup: true
+        icon:   unity
         notes:
           - ゲーム制作のメイン環境
           - Shader Graphを用いたシェーダーの作成
           - チーム開発でのPrefabの活用
-      - name:  VS Code
-        level: 3
-        icon:  vscode
+      - name:   VS Code
+        level:  3
+        pickup: true
+        icon:   vscode
         notes:
           - コードを書くときのメイン環境
           - ターミナルを用いたコマンドによるテスト
-      - name:  Claude Code
-        level: 3
-        icon:  claude
+      - name:   Claude Code
+        level:  3
+        pickup: true
+        icon:   claude
         notes:
           - 実装に活用
           - CLAUDE.md・Skill・LESSONS.md で規約と学びを管理
           - MCPを用いたUnityやBlenderの操作
-      - name:  Git / GitHub
-        level: 3
-        icon:  git
+      - name:   Git / GitHub
+        level:  3
+        pickup: true
+        icon:   git
         notes:
           - チーム開発でのブランチ運用
           - 個人開発でのバージョン管理
+      - name:   Xcode
+        level:  2
+      - name:   Excel
+        level:  2
+      - name:   Photoshop
+        level:  1
+      - name:   Illustrator
+        level:  1
+      - name:   FFFTP
+        level:  1
+
+  - title: OS・マイコン
+    items:
+      - name:   Linux
+        level:  2
+      - name:   Arduino
+        level:  1
 
 certs:
   - 基本情報技術者

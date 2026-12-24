@@ -1,0 +1,25 @@
+# プロフィールの基本情報。TOP とプロフィールページ(profile/index.html)の両方をここから作る
+# (学年が変わったときなどに、片方だけ直し忘れないように)
+# 名前と欄の形は _includes/profile-card.html
+#   label:  欄の名前
+#   value:  内容。複数行にするときは [1行目, 2行目] のように書く
+#   main:   true なら水色で目立たせる。最も伝えたい1つだけに付ける
+#   detail: true ならプロフィールページだけに載せ、TOP には出さない
+
+name:    山口 奏輝
+name_en: Kanade Yamaguchi
+
+facts:
+  - label: 希望職種
+    value: [ゲームAIエンジニア]
+    main:  true
+
+  - label: 所属
+    value: [東京デザインテクノロジーセンター専門学校, スーパーIT科 スーパーAIクリエイター専攻 2年]
+
+  - label: 卒業予定
+    value: [2029年3月]
+
+  - label:  出身校
+    value:  [川崎総合科学高等学校 情報工学科]
+    detail: true

@@ -1,0 +1,13 @@
+{%- comment -%}
+  熟練度の目盛りの読み方。TOP とプロフィールページで、スキル一覧より先に読めるよう一覧の上に置く。
+  段階は _data/skills.yml の levels、見た目は css/skill-parts.css
+{%- endcomment -%}
+<ol class="skill-scale" aria-label="目盛りの読み方">
+        {%- for step in site.data.skills.levels %}
+        <li class="skill-scale__step">
+          <span class="meter" data-level="{{ step.level }}" aria-hidden="true"></span>
+          <span class="skill-scale__name">{{ step.name }}</span>
+          <span class="skill-scale__desc">{{ step.desc }}</span>
+        </li>
+        {%- endfor %}
+      </ol>

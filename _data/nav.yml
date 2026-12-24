@@ -11,7 +11,8 @@
   url:          /#news
 
 - title:        プロフィール
-  url:          /#profile
+  url:          /profile/
+  current_path: /profile/
 
 - title:        全作品
   url:          /works/

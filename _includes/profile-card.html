@@ -1,0 +1,25 @@
+{%- comment -%}
+  プロフィールの基本情報(絵・名前・希望職種など)。TOP とプロフィールページで使う。中身は _data/profile.yml、見た目は css/profile-card.css
+  引数 detail: true なら、detail: true の付いた欄(TOP には出さない欄)も出す
+  引数 more:   欄の下に続けて置く HTML(TOP の紹介文とボタン)。省略してよい
+{%- endcomment -%}
+{%- assign profile = site.data.profile -%}
+<div class="profile panel">
+        <img class="profile__avatar" src="{{ '/Images/profile.png' | relative_url }}" alt="山口奏輝のオリジナルキャラクター(ドット絵)" width="196" height="241">
+
+        <div class="profile__body">
+          <p class="profile__name">{{ profile.name }} <span class="profile__name-en" lang="en">{{ profile.name_en }}</span></p>
+
+          <dl class="profile__facts">
+            {%- for fact in profile.facts %}
+            {%- if fact.detail != true or include.detail %}
+            <div class="profile__fact">
+              <dt>{{ fact.label }}</dt>
+              <dd{% if fact.main %} class="profile__wish"{% endif %}>{{ fact.value | join: "<br>" }}</dd>
+            </div>
+            {%- endif %}
+            {%- endfor %}
+          </dl>
+          {{- include.more }}
+        </div>
+      </div>

@@ -4,6 +4,8 @@ layout: default
 styles:
   - /css/work-card.css   # 作品カード。top.css が TOP での並べ方を上書きするので、先に読む
   - /css/game-window.css
+  - /css/profile-card.css
+  - /css/skill-parts.css
   - /css/top.css
 scripts:
   - /js/hero-video.js
@@ -42,38 +44,18 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
     </section>
 
     <!-- ============================================================
-         プロフィール
+         プロフィール。名前・希望職種などは _data/profile.yml、形は _includes/profile-card.html
          ============================================================ -->
-    <section class="section" id="profile" aria-labelledby="profile-title">
-      <h2 class="section__title" id="profile-title">プロフィール</h2>
-
-      <div class="profile panel">
-        <img class="profile__avatar" src="{{ '/Images/profile.png' | relative_url }}" alt="山口奏輝のオリジナルキャラクター(ドット絵)" width="196" height="241">
-
-        <div class="profile__body">
-          <p class="profile__name">山口 奏輝 <span class="profile__name-en" lang="en">Kanade Yamaguchi</span></p>
-
-          <dl class="profile__facts">
-            <div class="profile__fact">
-              <dt>希望職種</dt>
-              <dd class="profile__wish">ゲームAIエンジニア</dd>
-            </div>
-            <div class="profile__fact">
-              <dt>所属</dt>
-              <dd>東京デザインテクノロジーセンター専門学校<br>スーパーIT科 スーパーAIクリエイター専攻 2年</dd>
-            </div>
-            <div class="profile__fact">
-              <dt>卒業予定</dt>
-              <dd>2029年3月</dd>
-            </div>
-          </dl>
+    {%- capture profile_more %}
 
           <p class="profile__intro">ゲーム制作とAI開発を並行して学んでいます。機械ならではの理不尽な強さではなく立ち回りの賢さで戦う敵AIや、シナリオで語られる強さや性格に合った動きをするNPCなど、ゲームの深みを増すことができるAIを作れるエンジニアを目指しています。</p>
 
-          <!-- プロフィールの詳細ページ(趣味・インプットしてきた作品など)は未作成 -->
           <a class="button profile__more" href="{{ '/profile/' | relative_url }}">もっとみる<span class="visually-hidden">(プロフィール)</span></a>
-        </div>
-      </div>
+    {%- endcapture %}
+    <section class="section" id="profile" aria-labelledby="profile-title">
+      <h2 class="section__title" id="profile-title">プロフィール</h2>
+
+      {% include profile-card.html more=profile_more %}
     </section>
 
     <!-- ============================================================
@@ -100,7 +82,7 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
     </section>
 
     <!-- ============================================================
-         スキル。中身は _data/skills.yml
+         スキル。中身は _data/skills.yml の pickup: true のもの。全部はプロフィールページに載せる
          熟練度は4段階の目盛り。各スキルは段階の番号だけを持ち、
          目盛りの塗りは CSS が data-level から、段階の名前は skills.yml の levels から決まる。
          補足(notes)のあるスキルはタイルをボタンにし、触れると小窓で補足を出す。
@@ -111,23 +93,17 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       <h2 class="section__title" id="skills-title">スキル</h2>
       <p class="section__lead">目盛りは、いまできることの自己評価です。</p>
 
-      <!-- 目盛りの読み方。スキル一覧より先に読めるよう、一覧の上に置く -->
-      <ol class="skill-scale" aria-label="目盛りの読み方">
-        {%- for step in levels %}
-        <li class="skill-scale__step">
-          <span class="meter" data-level="{{ step.level }}" aria-hidden="true"></span>
-          <span class="skill-scale__name">{{ step.name }}</span>
-          <span class="skill-scale__desc">{{ step.desc }}</span>
-        </li>
-        {%- endfor %}
-      </ol>
+      {% include skill-scale.html %}
 
       {%- for group in site.data.skills.groups %}
+      {%- assign group_skills = group.items | where: "pickup", true %}
+      {%- comment -%} TOP に載せるスキルが1つも無い分類は、見出しごと出さない {%- endcomment %}
+      {%- if group_skills.size > 0 %}
 
       <div class="skill-group">
         <h3 class="section__subtitle">{{ group.title }}</h3>
         <ul class="skill-grid">
-          {%- for skill in group.items %}
+          {%- for skill in group_skills %}
           {%- assign level = levels | where: "level", skill.level | first %}
           {%- comment -%}
             タイルの中身。ボタンの中に置けるのは文中の要素だけなので、段落ではなく span で組む
@@ -161,19 +137,15 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
           {%- endfor %}
         </ul>
       </div>
+      {%- endif %}
       {%- endfor %}
 
       <div class="skill-group">
         <h3 class="section__subtitle">資格</h3>
-        <ul class="cert-list">
-          {%- for cert in site.data.skills.certs %}
-          <li class="cert">
-            <svg class="cert__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
-            {{ cert }}
-          </li>
-          {%- endfor %}
-        </ul>
+        {% include cert-list.html %}
       </div>
+
+      <a class="button section__more" href="{{ '/profile/#skills' | relative_url }}">全スキルを見る</a>
     </section>
 
     <!-- ============================================================

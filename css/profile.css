@@ -1,0 +1,188 @@
+/* ============================================================
+   profile.css — プロフィールページ(profile/index.html)だけで使うスタイル
+   基本情報は profile-card.css、目盛りと資格は skill-parts.css
+   ------------------------------------------------------------
+   読むだけの一覧は、おしらせと同じく罫線で区切る。枠の付いた箱に入れると、
+   作品カードのような触れる物と見分けがつかなくなるため
+   画面幅の区切りは 767px(スマホ幅。base.css と同じ)と 1023px(スキルを横に並べる数だけ減らす)
+   ============================================================ */
+
+:root {
+  /* 影響を受けたゲーム・遊んできたゲーム・スキルの左の列。幅をそろえて、ページを通して内容の書き出しを同じ位置にする */
+  --profile-label-width: 18rem;
+
+  /* スキルの、目盛りと段階の名前を合わせた幅 */
+  --skill-row-level-width: 9rem;
+}
+
+.profile-page__title {
+  margin-bottom: var(--space-6);
+}
+
+/* ============================================================
+   ゲームAIを志した理由
+   ============================================================ */
+.reason p {
+  max-width: var(--container-read);
+}
+
+.reason p + p {
+  margin-top: var(--space-4);
+}
+
+/* ============================================================
+   影響を受けたゲーム
+   ============================================================ */
+.influence-list {
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.influence {
+  display:               grid;
+  grid-template-columns: var(--profile-label-width) minmax(0, 1fr);
+  align-items:           baseline;
+  gap:                   var(--space-2) var(--space-6);
+  padding-block:         var(--space-5);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.influence__title {
+  font-size:   var(--fs-m);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.influence__title-part {
+  display: inline-block;
+}
+
+/* 題名より、そこから受けた影響のほうを読んでほしいので、こちらを大きくする */
+.influence__effect {
+  font-size:   var(--fs-l);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.influence__note {
+  max-width:  var(--container-read);
+  margin-top: var(--space-2);
+  color:      var(--color-text-muted);
+}
+
+/* ============================================================
+   遊んできたゲーム
+   ============================================================ */
+.played {
+  border-top: 1px solid var(--color-line);
+}
+
+/* ジャンルを左の列に置き、題名はその右に、入るだけ横に並べて折り返す */
+.played__group {
+  display:       flex;
+  flex-wrap:     wrap;
+  gap:           var(--space-1) var(--space-5);
+  position:      relative;
+  padding-block: var(--space-4);
+  padding-left:  calc(var(--profile-label-width) + var(--space-6));
+  border-bottom: 1px solid var(--color-line);
+}
+
+.played__genre {
+  position: absolute;
+  left:     0;
+  width:    var(--profile-label-width);
+  color:    var(--color-text-muted);
+}
+
+/* ============================================================
+   スキル
+   ============================================================ */
+/* 補足(notes)のあるスキルは1行を使い、左に名前と目盛り、右に補足を置く。
+   補足の無いスキルは、右が空いたまま縦に長く続かないよう、横に3つずつ並べる。
+   名前と目盛りの列の幅はどちらも同じにして、縦にそろえる */
+.skill-list {
+  --skill-row-name-width: calc(var(--profile-label-width) - var(--skill-row-level-width) - var(--space-4));
+
+  display:               grid;
+  grid-template-columns: var(--profile-label-width) repeat(2, minmax(0, 1fr));
+  column-gap:            var(--space-6);
+  border-top:            1px solid var(--color-line);
+  list-style:            none;
+}
+
+.skill-row {
+  display:               grid;
+  grid-template-columns: var(--skill-row-name-width) var(--skill-row-level-width);
+  align-items:           baseline;
+  column-gap:            var(--space-4);
+  padding-block:         var(--space-3);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.skill-row--noted {
+  grid-column:           1 / -1;
+  grid-template-columns: var(--skill-row-name-width) var(--skill-row-level-width) minmax(0, 1fr);
+}
+
+.skill-row__name {
+  font-weight: 700;
+}
+
+.skill-row__level {
+  display:               grid;
+  grid-template-columns: minmax(0, 1fr) 4em;   /* 段階の名前は4文字(基礎習得)まで。幅を固定して、目盛りの長さをそろえる */
+  align-items:           center;
+  column-gap:            var(--space-3);
+  font-size:             var(--fs-xs);
+}
+
+.skill-row__level-name {
+  color: var(--color-text-muted);
+}
+
+.skill-row__notes {
+  margin-left: calc(var(--space-6) - var(--space-4));   /* 上の2つの一覧の右の列と、書き出しをそろえる */
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  list-style:  none;
+}
+
+/* 3つ並べると、名前と目盛りが1行に収まらない幅 */
+@media (max-width: 1023px) {
+  .skill-list {
+    grid-template-columns: var(--profile-label-width) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .skill-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .influence {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .played__group {
+    padding-left: 0;
+  }
+
+  .played__genre {
+    position:  static;
+    width:     100%;
+    font-size: var(--fs-s);
+  }
+
+  /* 名前を左端、目盛りを右端にそろえ、補足はその下に置く */
+  .skill-row,
+  .skill-row--noted {
+    grid-template-columns: minmax(0, 1fr) var(--skill-row-level-width);
+    row-gap:               var(--space-1);
+  }
+
+  .skill-row__notes {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+}

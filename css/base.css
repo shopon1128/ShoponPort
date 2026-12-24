@@ -53,6 +53,7 @@
   --radius-s: 4px;    /* ボタン・タグなどの小さな部品 */
   --radius-m: 8px;    /* カード・一覧の枠 */
   --radius-l: 12px;   /* ヒーローのゲームの窓 */
+  --icon-stroke: 1.6; /* 線で描いたアイコンの線の太さ */
 
   /* ---- 文字 ---- */
   --font-sans: "Helvetica Neue", Helvetica, Arial,

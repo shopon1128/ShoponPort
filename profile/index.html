@@ -1,0 +1,127 @@
+---
+layout: default
+title: プロフィール
+description: 山口奏輝のプロフィール。ゲームAIを志した理由、影響を受けたゲーム、遊んできたゲーム、スキルと資格の一覧を載せています。
+# このページだけで使う CSS(全ページ共通のものは _layouts/default.html で読む)
+styles:
+  - /css/profile-card.css
+  - /css/skill-parts.css
+  - /css/profile.css
+---
+    <!-- ============================================================
+         基本情報。中身は _data/profile.yml
+         ============================================================ -->
+    <section class="section" aria-labelledby="page-title">
+      <h1 class="page-title profile-page__title" id="page-title">プロフィール</h1>
+      {% include profile-card.html detail=true %}
+    </section>
+
+    <!-- ============================================================
+         ゲームAIを志した理由。
+         ============================================================ -->
+    {%- comment -%} 作品へのリンク先は _data/works.yml から引く(作品ページを移したとき、ここだけ古い URL が残らないように) {%- endcomment %}
+    {%- assign battleai = site.data.works | where: "title", "BattleAI" | first %}
+    {%- assign stealth_banana = site.data.works | where: "title", "ステルスバナナ" | first %}
+    <section class="section" id="reason" aria-labelledby="reason-title">
+      <h2 class="section__title" id="reason-title">ゲームAIを志した理由</h2>
+      <!-- 和文の途中でソースを改行すると、その改行が空白として表示されるため、段落は1行で書く -->
+      <div class="reason">
+        <p>きっかけは「ソードアート・オンライン」です。特に、ゲーム「ホロウ・リアリゼーション」に登場するNPC、プレミアの物語に強く心を動かされました。</p>
+        <p>プレミアは最初は何の設定も与えられていない、何者でもないAIでした。そのプレミアが人とのつながりを拒むティアに、つながりが可能性を広げるのだと伝えるために剣を抜きます。何者でもなかったAIが、自分の意志で誰かのために動く。その姿に魅了され、こんなAIに憧れるようになりました。</p>
+        <p>その憧れは、ChatGPTなどのLLMの登場や、「Deviation Game」との出会いなどを経て、「自分で作りたい」に変わりました。</p>
+        <p>これまでに、立ち回りで駆け引きをする敵AI(<a href="{{ battleai.url | relative_url }}">{{ battleai.title }}</a>)や、見る・聞く・伝えるの苦手さで個性を分けた三猿のAI(<a href="{{ stealth_banana.url | relative_url }}">{{ stealth_banana.title }}</a>)を作ってきました。目指しているのは、強さや性格が動きから伝わり、そこに心があるように感じられるゲームAIです。</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         影響を受けたゲーム。中身は _data/games.yml の influences
+         ============================================================ -->
+    <section class="section" id="influences" aria-labelledby="influences-title">
+      <h2 class="section__title" id="influences-title">影響を受けたゲーム</h2>
+      <p class="section__lead">どんな影響を受けたかを、ゲームごとに紹介します。</p>
+
+      <ul class="influence-list">
+        {%- for game in site.data.games.influences %}
+        {%- assign note = game.note | strip %}
+        <li class="influence">
+          {%- comment -%}
+            長い題名が言葉の途中で折り返さないよう、空白で区切った部分ごとに1かたまりにする。
+            for で回して間に空白を挟む書き方はしない(Liquid は、中身が空白だけの if / unless を何も出力しない)
+          {%- endcomment %}
+          <h3 class="influence__title"><span class="influence__title-part">{{ game.title | replace: " ", '</span> <span class="influence__title-part">' }}</span></h3>
+          <div class="influence__body">
+            <p class="influence__effect">{{ game.influence }}</p>
+            {%- if note != "" %}
+            <p class="influence__note">{{ note }}</p>
+            {%- endif %}
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <!-- ============================================================
+         遊んできたゲーム。中身は _data/games.yml の played
+         ============================================================ -->
+    <section class="section" id="played" aria-labelledby="played-title">
+      <h2 class="section__title" id="played-title">遊んできたゲーム</h2>
+      <p class="section__lead">ここに挙げたほかにも、たくさんのゲームを遊んできました。</p>
+
+      <dl class="played">
+        {%- for group in site.data.games.played %}
+        <div class="played__group">
+          <dt class="played__genre">{{ group.genre }}</dt>
+          {%- for title in group.titles %}
+          <dd class="played__title">{{ title }}</dd>
+          {%- endfor %}
+        </div>
+        {%- endfor %}
+      </dl>
+    </section>
+
+    <!-- ============================================================
+         スキル。中身は _data/skills.yml の全部(TOP には pickup: true のものだけを載せている)。
+         TOP では触れないと出ない補足(notes)を、ここでは名前の横に出しておく
+         ============================================================ -->
+    {%- assign levels = site.data.skills.levels %}
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <h2 class="section__title" id="skills-title">スキル</h2>
+      <p class="section__lead">目盛りは、いまできることの自己評価です。</p>
+
+      {% include skill-scale.html %}
+
+      {%- for group in site.data.skills.groups %}
+
+      <div class="skill-group">
+        <h3 class="section__subtitle">{{ group.title }}</h3>
+        <ul class="skill-list">
+          {%- for skill in group.items %}
+          {%- assign level = levels | where: "level", skill.level | first %}
+          {%- comment -%} Liquid では空の配列も真になるので、件数で判定する {%- endcomment %}
+          <li class="skill-row{% if skill.notes.size > 0 %} skill-row--noted{% endif %}">
+            <span class="skill-row__name">{{ skill.name }}</span>
+            <span class="skill-row__level">
+              <span class="meter" data-level="{{ skill.level }}" aria-hidden="true"></span>
+              <span class="skill-row__level-name"><span class="visually-hidden">熟練度:</span>{{ level.name }}</span>
+            </span>
+            {%- if skill.notes.size > 0 %}
+            <ul class="skill-row__notes">
+              {%- for note in skill.notes %}
+              <li>{{ note }}</li>
+              {%- endfor %}
+            </ul>
+            {%- endif %}
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- endfor %}
+    </section>
+
+    <!-- ============================================================
+         資格。中身は _data/skills.yml の certs
+         ============================================================ -->
+    <section class="section" id="certs" aria-labelledby="certs-title">
+      <h2 class="section__title" id="certs-title">資格</h2>
+      {% include cert-list.html %}
+    </section>
