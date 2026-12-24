@@ -1,0 +1,20 @@
+{%- comment -%}
+  ゲームの窓(音なしのループ映像を流す枠)。TOP のヒーローと、作品ページの冒頭で使う
+  引数  title:  窓に出す作品名
+        media:  映像の置き場所(末尾に / を付ける)。hero.mp4 と、読み込み前に出す hero.jpg をここに置く(1280×800)
+        label:  映像の内容の説明(読み上げ用)
+  置くページの front matter の styles に /css/game-window.css、scripts に /js/hero-video.js を足す。
+  hero-video.js は、ページに1つだけ置く前提で作ってある
+{%- endcomment -%}
+<div class="game-window panel">
+  <div class="game-window__bar">
+    <p class="game-window__title">{{ include.title }} <span class="game-window__subtitle">プレイ映像</span></p>
+    <button class="game-window__toggle" type="button" hidden>一時停止</button>
+  </div>
+  <div class="game-window__screen">
+    <video class="game-window__video" muted loop playsinline preload="metadata"
+           poster="{{ include.media }}hero.jpg" width="1280" height="800" aria-label="{{ include.label }}">
+      <source src="{{ include.media }}hero.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>

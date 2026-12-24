@@ -24,7 +24,7 @@
   category: ゲーム
   date:     "2026-07"
   lead:    立ち回りの賢さだけで人間を追い詰める敵AIを、Optunaによる最適化とCMA-ESを用いた機械学習で育てた1vs1シューティング。
-  url:      https://shopon1128.github.io/Kana-Port/Games/BattleAI/
+  url:      /works/battleai/
   image:    { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
   genres:   [シューティング, アクション]
   dimension: 2D

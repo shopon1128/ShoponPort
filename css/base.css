@@ -34,6 +34,7 @@
   --color-line:         rgb(255 255 255 / 0.10);  /* 装飾の区切り線 */
   --color-line-ui:      rgb(255 255 255 / 0.40);  /* ボタンの枠。UI部品の識別に必要な 3:1 を満たす */
   --color-surface:      rgb(255 255 255 / 0.03);  /* 背景から一段だけ浮かせた、静かな面(カード・タイル) */
+  --color-screen:       #000000;  /* 映像の読み込み前に見える画面の色 */
 
   /* ---- ガラス ---- */
   --glass-tint:          rgb(14 15 14 / 0.55);       /* 暗く沈めて、透けた光の上でも文字を読めるようにする */
@@ -168,7 +169,7 @@ a:hover {
 }
 
 /* キーボード操作の現在地。ガラスの上でも見失わないようアクセントで太く描く */
-:where(a, button, select):focus-visible {
+:where(a, button, select, summary):focus-visible {
   outline:        2px solid var(--color-accent);
   outline-offset: 3px;
 }
@@ -343,8 +344,13 @@ a:hover {
   color:      var(--color-text);
 }
 
-.site-nav__link[aria-current="page"] {
+.site-nav__link[aria-current] {
   color: var(--color-accent);
+}
+
+/* 目次はスマホ幅のメニューだけに出す。それより広い幅では、本文の横か上の目次を使う */
+.site-nav__toc {
+  display: none;
 }
 
 /* PC幅ではメニューはヘッダーのガラスの中にあるので、メニュー自身のガラスは描かない
@@ -431,6 +437,69 @@ a:hover {
     padding:       var(--space-3) var(--space-4);
     border-radius: var(--radius-s);
     font-size:     var(--fs-m);
+  }
+
+  /* 目次まで開くと画面より長くなることがある。ヘッダーは画面に固定されていて、ページを送っても
+     メニューの下の方には届かないので、中だけを送れるようにする。
+     .site-nav 自身を送ると、面と縁(::before / ::after)まで一緒に動いてしまうため、内側の要素に付ける */
+  .site-nav__scroll {
+    max-height:          calc(100vh - var(--header-offset) - var(--space-2) * 3);
+    max-height:          calc(100dvh - var(--header-offset) - var(--space-2) * 3);
+    overflow-y:          auto;
+    overscroll-behavior: contain;
+  }
+
+  /* 送れる領域からはみ出す枠線は切れて見えないので、内側に描く */
+  .site-nav__scroll :focus-visible {
+    outline-offset: -2px;
+  }
+
+  .site-nav__toc {
+    display:     block;
+    margin-top:  var(--space-2);
+    padding-top: var(--space-2);
+    border-top:  1px solid var(--color-line);
+  }
+
+  .site-nav__toc-toggle {
+    position:   relative;
+    list-style: none;
+    cursor:     pointer;
+  }
+
+  /* Safari の標準の三角を消す */
+  .site-nav__toc-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  /* 開閉の印。作品ページの引き出しと同じく、閉じているときは +、開くと縦線を消して − にする */
+  .site-nav__toc-toggle::before,
+  .site-nav__toc-toggle::after {
+    content:    "";
+    position:   absolute;
+    top:        calc(50% - 1px);
+    right:      var(--space-4);
+    width:      12px;
+    height:     2px;
+    background: currentColor;
+  }
+
+  .site-nav__toc-toggle::after {
+    transform: rotate(90deg);
+  }
+
+  .site-nav__toc[open] > .site-nav__toc-toggle::after {
+    content: none;
+  }
+
+  .site-nav__toc-list {
+    list-style: none;
+  }
+
+  /* 「目次」の中の項目だと分かるよう、字下げして一回り小さくする */
+  .site-nav__toc-list .site-nav__link {
+    padding-left: var(--space-6);
+    font-size:    var(--fs-s);
   }
 }
 

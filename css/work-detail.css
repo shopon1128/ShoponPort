@@ -1,0 +1,535 @@
+/* ============================================================
+   work-detail.css — 作品の詳細ページ(_layouts/work.html)で共通に使うスタイル
+   1つの作品だけで使うものは、作品ごとの CSS(css/battleai.css など)に置く
+   ------------------------------------------------------------
+   画面幅の区切り
+     1023px 以下: 目次を本文の横に置かず、本文の上に置く
+     767px 以下 : スマホ幅(base.css と同じ)
+   ============================================================ */
+
+:root {
+  --toc-width:         200px;
+  --drawer-mark-width: 40px;   /* 引き出しの右端の、開閉の印の場所 */
+  --code-max-height:   60vh;   /* 長いファイルを開いても、ページが伸びきらない高さ */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.work-page {
+  max-width:     var(--container);
+  margin-inline: auto;
+  padding:       var(--space-6) var(--page-gutter) 0;
+}
+
+/* ---------- 冒頭 ---------- */
+.work-page__back {
+  font-size: var(--fs-s);
+}
+
+.work-page__title {
+  margin-top:     var(--space-4);
+  font-size:      clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  font-weight:    700;
+  line-height:    1.2;
+  letter-spacing: 0.02em;
+}
+
+.work-page__lead {
+  max-width:  var(--container-read);
+  margin-top: var(--space-4);
+}
+
+/* 項目の長さがばらばらなので、列をそろえず、入るだけ横に並べて折り返す */
+.work-page__facts {
+  display:       flex;
+  flex-wrap:     wrap;
+  gap:           var(--space-3) var(--space-6);
+  margin-top:    var(--space-5);
+  padding-block: var(--space-4);
+  border-block:  1px solid var(--color-line);
+  font-size:     var(--fs-s);
+  line-height:   1.6;
+}
+
+.work-page__facts dt {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- 目次と本文 ---------- */
+.work-page__columns {
+  display:               grid;
+  grid-template-columns: var(--toc-width) minmax(0, 1fr);
+  gap:                   var(--space-7);
+  margin-top:            var(--space-6);
+}
+
+/* 長いページなので、読んでいる間もどの章へも移れるように付いてくる */
+.work-toc {
+  position:   sticky;
+  top:        var(--header-offset);
+  align-self: start;
+  font-size:  var(--fs-s);
+}
+
+.work-toc__title {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.work-toc__list {
+  margin-top: var(--space-2);
+  list-style: none;
+}
+
+.work-toc__list a {
+  display:         block;
+  padding-block:   var(--space-2);
+  color:           var(--color-text);
+  line-height:     1.5;
+  text-decoration: none;
+}
+
+/* aria-current は、今読んでいる章に js/toc.js が付ける */
+.work-toc__list a:hover,
+.work-toc__list a[aria-current] {
+  color: var(--color-accent);
+}
+
+.work-page__body {
+  min-width: 0;
+}
+
+.work-page__end {
+  margin-top: var(--section-gap);
+}
+
+/* ---------- 遊ぶ ---------- */
+.play {
+  margin-top: var(--space-5);
+}
+
+.play__actions {
+  display:     flex;
+  flex-wrap:   wrap;
+  align-items: center;
+  gap:         var(--space-3) var(--space-4);
+}
+
+.play__note {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-s);
+}
+
+.play__keys {
+  display:    flex;
+  flex-wrap:  wrap;
+  gap:        var(--space-2) var(--space-5);
+  margin-top: var(--space-4);
+  font-size:  var(--fs-s);
+}
+
+.play__keys > div {
+  display: flex;
+  gap:     var(--space-2);
+}
+
+.play__keys dt {
+  font-weight: 700;
+}
+
+.play__keys dd {
+  color: var(--color-text-muted);
+}
+
+/* ---------- 要約 ---------- */
+.summary {
+  margin-top: var(--space-6);
+  padding:    var(--space-5);
+}
+
+.summary__title {
+  font-size: var(--fs-m);
+}
+
+.summary__points {
+  margin-top:   var(--space-2);
+  padding-left: 1.4em;
+}
+
+.summary__points > li + li {
+  margin-top: var(--space-2);
+}
+
+.summary__stats {
+  display:               grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap:                   var(--space-4);
+  margin-top:            var(--space-5);
+  padding-top:           var(--space-4);
+  border-top:            1px solid var(--color-line);
+}
+
+.summary__stats dt {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.summary__stats dd {
+  font-size:   var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.summary__stats small {
+  display:     block;
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+/* ---------- 章 ---------- */
+.chapter {
+  margin-top: var(--section-gap);
+}
+
+/* 本文は読みやすい行の長さで止める。図・表・引き出しは列の幅いっぱいに使う */
+.chapter p,
+.chapter__list {
+  max-width: var(--container-read);
+}
+
+.chapter p + p,
+.chapter__list,
+.chapter__list + p {
+  margin-top: var(--space-4);
+}
+
+.chapter__heading {
+  margin-top:  var(--space-7);
+  font-size:   var(--fs-l);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.section__title + .chapter__heading {
+  margin-top: var(--space-5);
+}
+
+.chapter__heading + * {
+  margin-top: var(--space-3);
+}
+
+.chapter__list {
+  padding-left: 1.4em;
+}
+
+.chapter__list > li + li {
+  margin-top: var(--space-2);
+}
+
+/* 補足・注意書き */
+.chapter .note {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-s);
+}
+
+.chapter code {
+  font-family: var(--font-mono);
+  font-size:   0.9em;
+}
+
+/* ---------- 並べて見せる説明 ---------- */
+.feature-grid {
+  display:               grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap:                   var(--space-6) var(--space-5);
+  margin-top:            var(--space-5);
+}
+
+.feature__media {
+  width:         100%;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-s);
+}
+
+/* 画像の縦横比がばらばらでも、横に並んだ題の高さをそろえる */
+.feature__media--crop {
+  aspect-ratio: 4 / 3;
+  object-fit:   cover;
+}
+
+/* 奇数個のときの最後の1つ。横が空かないよう、1行を使って画像の右に説明を置く */
+.feature--wide {
+  display:               grid;
+  grid-column:           1 / -1;
+  grid-template-columns: subgrid;
+  row-gap:               var(--space-3);   /* スマホ幅で縦に積んだとき、ほかの画像と題の間とそろえる */
+  align-items:           center;
+}
+
+.feature--wide .feature__media {
+  margin-bottom: 0;
+}
+
+.feature__title {
+  font-size:   var(--fs-m);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.chapter .feature__text {
+  margin-top:  var(--space-1);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+}
+
+.figure-grid {
+  display:               grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap:                   var(--space-5);
+  margin-top:            var(--space-5);
+}
+
+/* 撮った画面の縦横比が数px違っても、横に並んだ説明の高さをそろえる */
+.figure-grid img {
+  aspect-ratio:  16 / 10;
+  object-fit:    cover;
+  width:         100%;
+  border-radius: var(--radius-s);
+}
+
+.figure-grid figcaption {
+  margin-top:  var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  line-height: 1.7;
+}
+
+/* 操作ボタン付きの長い映像 */
+.movie {
+  width:         100%;
+  height:        auto;
+  margin-top:    var(--space-5);
+  border-radius: var(--radius-m);
+  background:    var(--color-screen);
+}
+
+/* 用語と説明の組(判断の記録など) */
+p + .definition-list {
+  margin-top: var(--space-5);
+}
+
+.definition-list > div {
+  padding-block: var(--space-4);
+  border-top:    1px solid var(--color-line);
+}
+
+.definition-list dt {
+  font-weight: 700;
+}
+
+.definition-list dd {
+  max-width:  var(--container-read);
+  margin-top: var(--space-1);
+  color:      var(--color-text-muted);
+  font-size:  var(--fs-s);
+}
+
+/* ---------- 表 ---------- */
+/* 列が多い表は、ページを広げずに枠の中で横に送る */
+.table-scroll {
+  margin-top: var(--space-4);
+  overflow-x: auto;
+}
+
+.table-scroll + p {
+  margin-top: var(--space-4);
+}
+
+.data-table {
+  width:                100%;
+  border-collapse:      collapse;
+  font-size:            var(--fs-s);
+  font-variant-numeric: tabular-nums;
+  line-height:          1.6;
+  white-space:          nowrap;
+}
+
+.data-table caption {
+  padding-bottom: var(--space-2);
+  color:          var(--color-text-muted);
+  font-size:      var(--fs-xs);
+  text-align:     left;
+}
+
+.data-table th,
+.data-table td {
+  padding:       var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  text-align:    right;
+}
+
+.data-table th:first-child {
+  padding-left: 0;
+  text-align:   left;
+}
+
+.data-table thead th {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+/* ---------- 引き出し(開くと中身が出る枠) ---------- */
+.drawer {
+  margin-top:    var(--space-4);
+  border:        1px solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+
+.drawer__summary {
+  position:   relative;
+  display:    block;
+  min-height: var(--tap-size);
+  padding:    var(--space-3) var(--drawer-mark-width) var(--space-3) var(--space-4);
+  font-size:  var(--fs-s);
+  line-height: 1.6;
+  cursor:     pointer;
+  list-style: none;
+}
+
+/* Safari の標準の三角を消す */
+.drawer__summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer__summary:hover {
+  color: var(--color-accent);
+}
+
+.drawer__summary:focus-visible {
+  outline:        2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* 開閉の印。閉じているときは +、開くと縦線を消して − にする */
+.drawer__summary::before,
+.drawer__summary::after {
+  content:    "";
+  position:   absolute;
+  top:        calc(var(--tap-size) / 2);
+  right:      var(--space-4);
+  width:      12px;
+  height:     2px;
+  background: currentColor;
+}
+
+.drawer__summary::after {
+  transform: rotate(90deg);
+}
+
+.drawer[open] > .drawer__summary::after {
+  content: none;
+}
+
+.drawer[open] > .drawer__summary {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.drawer__body {
+  padding: var(--space-4);
+}
+
+.drawer__body > :first-child {
+  margin-top: 0;
+}
+
+/* 引き出しの枠の線と二重にならないように */
+.drawer__body.definition-list > :first-child {
+  padding-top: 0;
+  border-top:  0;
+}
+
+.drawer__desc {
+  color:     var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.drawer-group {
+  margin-top:  var(--space-5);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  font-weight: 400;
+}
+
+.drawer-list {
+  display:    grid;
+  gap:        var(--space-2);
+  margin-top: var(--space-2);
+  list-style: none;
+}
+
+.drawer-list > li {
+  min-width: 0;   /* 開いたコードの長い行で、枠ごとページの外へ広がらないように */
+}
+
+.drawer-list .drawer {
+  margin-top: 0;
+}
+
+/* ---------- コード ---------- */
+.code-drawer__name {
+  display:     block;
+  font-family: var(--font-mono);
+}
+
+.code-drawer__block {
+  max-height:  var(--code-max-height);
+  padding:     var(--space-4);
+  overflow:    auto;
+  font-family: var(--font-mono);
+  font-size:   var(--fs-xs);
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.code-drawer__block:focus-visible {
+  outline:        2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.chapter .code-drawer__foot {
+  max-width:  none;   /* 本文の行の長さの上限が効くと、上の罫線が枠の途中で切れる */
+  padding:    var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-line);
+  font-size:  var(--fs-xs);
+}
+
+@media (max-width: 1023px) {
+  .work-page__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   var(--space-6);
+  }
+
+  .work-toc {
+    position: static;
+  }
+
+  .work-toc__list {
+    display:   flex;
+    flex-wrap: wrap;
+    gap:       0 var(--space-5);
+  }
+}
+
+@media (max-width: 767px) {
+  .summary {
+    padding: var(--space-4);
+  }
+
+  .summary__stats,
+  .feature-grid,
+  .figure-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

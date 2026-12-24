@@ -3,6 +3,8 @@
   スクロールしても上部に付いてくる。スマホ幅ではメニューを2本線のボタンで開閉する。
   開閉ボタンは JS が動いたときだけ表示する(header.js)。JS が無い環境ではメニューが常に見える。
   メニューの項目は _data/nav.yml
+  front matter に chapters があるページ(作品ページ)では、スマホ幅のメニューの最後に、開閉できる目次も出す。
+  今いる章の水色は js/toc.js が data-toc の付いた一覧に付ける
 {%- endcomment -%}
 <header class="site-header">
     <div class="site-header__bar glass">
@@ -21,11 +23,31 @@
       </button>
 
       <nav class="site-nav glass" id="site-nav" aria-label="メインメニュー">
+        <div class="site-nav__scroll">
         <ul class="site-nav__list">
+          {%- comment -%} 下の階層のページは、リンク先そのものではないので page ではなく true にする {%- endcomment %}
           {%- for item in site.data.nav %}
-          <li><a class="site-nav__link" href="{{ item.url | relative_url }}"{% if item.current_path == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {%- assign current = "" %}
+          {%- if item.current_path == page.url %}
+          {%- assign current = "page" %}
+          {%- elsif item.current_path and item.current_path != "/" %}
+          {%- assign page_head = page.url | slice: 0, item.current_path.size %}
+          {%- if page_head == item.current_path %}{% assign current = "true" %}{% endif %}
+          {%- endif %}
+          <li><a class="site-nav__link" href="{{ item.url | relative_url }}"{% if current != "" %} aria-current="{{ current }}"{% endif %}>{{ item.title }}</a></li>
           {%- endfor %}
         </ul>
+        {%- if page.chapters %}
+        <details class="site-nav__toc">
+          <summary class="site-nav__link site-nav__toc-toggle">目次</summary>
+          <ol class="site-nav__toc-list" data-toc>
+            {%- for chapter in page.chapters %}
+            <li><a class="site-nav__link" href="#{{ chapter.id }}">{{ chapter.title }}</a></li>
+            {%- endfor %}
+          </ol>
+        </details>
+        {%- endif %}
+        </div>
       </nav>
     </div>
   </header>

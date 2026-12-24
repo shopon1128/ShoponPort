@@ -1,0 +1,65 @@
+---
+layout: default
+# 枠そのものの見た目と動き。ページ側の styles / scripts より先に読む(_layouts/default.html)
+styles:
+  - /css/work-detail.css
+scripts:
+  - /js/toc.js
+---
+{%- comment -%}
+  作品の詳細ページの枠。題名・紹介文・制作期間などの冒頭と、目次、一覧へ戻るリンクを作る。
+  紹介文や制作期間は _data/works.yml から引く(カードと作品ページで食い違わないように)。
+  works.yml の url がこのページの URL と同じ作品を探す。見つからないときは、題名の代わりに直し方を表示する
+  使うページの front matter に書くもの
+    title:       ブラウザのタブに出す名前(ページの見出しは works.yml の title)
+    description: 検索結果などに出る説明
+    chapters:    目次に出す章。id は本文の章の section の id と同じにし、章の見出しは chapter-title.html で出す。
+                 スマホ幅のメニューの中の目次(_includes/header.html)も、ここから作る
+    tech:        使用技術を、カードのタグより詳しく載せたいときだけ書く(無ければ works.yml の tags)
+    styles / scripts: そのページで足す CSS と JS(work-detail.css と toc.js はこの枠が読むので書かない)
+  本文は、映像・遊ぶボタン(.play)・要約(.summary)の順に置き、そのあとに章(section.chapter)を並べる
+{%- endcomment -%}
+{%- assign work = site.data.works | where: "url", page.url | first -%}
+{%- assign genre_values = "" | split: "" -%}
+{%- for filter in site.data.work_filters -%}
+  {%- assign filter_values = work[filter.key] | join: "," | split: "," -%}
+  {%- assign genre_values = genre_values | concat: filter_values -%}
+{%- endfor %}
+    <article class="work-page">
+      <header class="work-page__header">
+        <p class="work-page__back"><a href="{{ '/works/' | relative_url }}">全作品へ戻る</a></p>
+        <h1 class="work-page__title">{% if work %}{{ work.title }}{% else %}_data/works.yml に url が {{ page.url }} の作品がありません{% endif %}</h1>
+        <p class="work-page__lead">{{ work.lead }}</p>
+        <dl class="work-page__facts">
+          {%- if work.date %}
+          <div><dt>公開</dt><dd><time datetime="{{ work.date }}">{{ work.date | replace: "-", "." }}</time></dd></div>
+          {%- endif %}
+          {%- for fact in site.data.work_facts %}
+          {%- assign fact_value = work[fact.key] | strip %}
+          {%- if fact_value != "" %}
+          <div><dt>{{ fact.label }}</dt><dd>{{ fact_value }}</dd></div>
+          {%- endif %}
+          {%- endfor %}
+          {%- if genre_values.size > 0 %}
+          <div><dt>ジャンル</dt><dd>{{ genre_values | join: "・" }}</dd></div>
+          {%- endif %}
+          <div><dt>使用技術</dt><dd>{{ page.tech | default: work.tags | join: "、" }}</dd></div>
+        </dl>
+      </header>
+
+      <div class="work-page__columns">
+        <nav class="work-toc" aria-label="目次">
+          <p class="work-toc__title">目次</p>
+          <ol class="work-toc__list" data-toc>
+            {%- for chapter in page.chapters %}
+            <li><a href="#{{ chapter.id }}">{{ chapter.title }}</a></li>
+            {%- endfor %}
+          </ol>
+        </nav>
+
+        <div class="work-page__body">
+{{ content }}
+          <p class="work-page__end"><a class="button button--accent" href="{{ '/works/' | relative_url }}">全作品を見る</a></p>
+        </div>
+      </div>
+    </article>

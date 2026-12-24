@@ -12,7 +12,6 @@
   /* ヒーローの見出し。「ゲームにより深みを。」(10文字)が左の列で1行に収まる大きさから逆算している。
      最小値は、幅 320px の画面(本文の幅 288px)でも1行に収まる大きさ */
   --fs-hero-title:   clamp(1.75rem, 0.8rem + 2.6vw, 3rem);
-  --color-screen:    #000000;   /* 映像の読み込み前に見える画面の色 */
 
   --avatar-width:    160px;
   --skill-icon-size: 40px;
@@ -82,64 +81,7 @@
   min-width: 0;
 }
 
-/* ゲームの窓。面と枠は .panel。主役は中の映像なので、窓そのものには飾りを付けない */
-.game-window {
-  padding:       var(--space-2);
-  border-radius: var(--radius-l);
-}
-
-.game-window__bar {
-  display:         flex;
-  align-items:     center;
-  justify-content: space-between;
-  gap:             var(--space-3);
-  min-height:      var(--tap-size);
-  padding:         0 var(--space-1) var(--space-2) var(--space-3);
-}
-
-.game-window__title {
-  font-size:   var(--fs-s);
-  font-weight: 700;
-}
-
-.game-window__subtitle {
-  margin-left: var(--space-2);
-  color:       var(--color-text-muted);
-  font-size:   var(--fs-xs);
-  font-weight: 400;
-}
-
-.game-window__toggle {
-  flex-shrink:   0;
-  min-height:    32px;
-  padding:       0 var(--space-4);
-  border:        1px solid var(--color-line-ui);
-  border-radius: var(--radius-s);
-  background:    transparent;
-  color:         var(--color-text);
-  font:          inherit;
-  font-size:     var(--fs-xs);
-  cursor:        pointer;
-  transition:    border-color var(--duration-fast), color var(--duration-fast);
-}
-
-.game-window__toggle:hover {
-  border-color: var(--color-accent);
-  color:        var(--color-accent);
-}
-
-.game-window__screen {
-  overflow:      hidden;
-  aspect-ratio:  16 / 10;   /* 映像(1280×800)と同じ比率 */
-  border-radius: calc(var(--radius-l) - var(--space-2));   /* 窓の角と同心円にする */
-  background:    var(--color-screen);
-}
-
-.game-window__video {
-  width:      100%;
-  height:     100%;
-  object-fit: cover;
-}
+/* 映像を流す窓(.game-window)の見た目は css/game-window.css */
 
 .hero__caption {
   margin-top:     var(--space-4);

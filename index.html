@@ -3,6 +3,7 @@ layout: default
 # このページだけで使う CSS と JS(全ページ共通のものは _layouts/default.html で読む)
 styles:
   - /css/work-card.css   # 作品カード。top.css が TOP での並べ方を上書きするので、先に読む
+  - /css/game-window.css
   - /css/top.css
 scripts:
   - /js/hero-video.js
@@ -31,20 +32,8 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
       </div>
 
       <figure class="hero__stage">
-        <div class="game-window panel">
-          <div class="game-window__bar">
-            <p class="game-window__title">BattleAI <span class="game-window__subtitle">プレイ映像</span></p>
-            <button class="game-window__toggle" type="button" hidden>一時停止</button>
-          </div>
-          <div class="game-window__screen">
-            <!-- 映像は ShoponGames_1 リポジトリで公開しているもの(音なし・約1.1MB) -->
-            <video class="game-window__video" muted loop playsinline preload="metadata"
-                   poster="https://shopon1128.github.io/ShoponGames_1/BattleAI/hero.jpg"
-                   width="1280" height="800" aria-label="BattleAI で、プレイヤーと敵AIが対戦しているプレイ映像">
-              <source src="https://shopon1128.github.io/ShoponGames_1/BattleAI/hero.mp4" type="video/mp4">
-            </video>
-          </div>
-        </div>
+        <!-- 映像は ShoponGames_1 リポジトリで公開しているもの(音なし・約1.1MB) -->
+        {% include game-window.html title=hero_work.title media="https://shopon1128.github.io/ShoponGames_1/BattleAI/" label="BattleAI で、プレイヤーと敵AIが対戦しているプレイ映像" %}
         <figcaption class="hero__caption">
           最適化と機械学習で育てた敵AIと戦う、1vs1の見下ろしシューティング。
           <a href="{{ hero_work.url | relative_url }}">{{ hero_work.title }} の作品ページ</a>

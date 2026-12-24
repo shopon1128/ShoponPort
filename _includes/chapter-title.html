@@ -1,0 +1,6 @@
+{%- comment -%}
+  作品ページの章の見出し。題はページの front matter の chapters から引く(目次と本文で題が食い違わないように)
+  引数 id: 章の id。章の section の id と、chapters の id と同じにする
+{%- endcomment -%}
+{%- assign chapter = page.chapters | where: "id", include.id | first -%}
+<h2 class="section__title" id="{{ include.id }}-title">{{ chapter.title }}</h2>

@@ -1,0 +1,455 @@
+---
+layout: work
+title: BattleAI
+description: 反応の速さではなく立ち回りで戦う敵AIを、Optunaと機械学習で育てた1vs1シューティング。ボットに勝つAIと、人と戦って面白いAIの違いを測った記録も公開しています。
+styles:
+  - /css/game-window.css
+  - /css/battleai.css
+scripts:
+  - /js/hero-video.js
+  - /js/code-view.js
+  - /js/sound-player.js
+tech: [Unity 6, "C#", Python, Optuna, CMA-ES, scikit-learn, NumPy / SciPy]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: game,      title: どんなゲームか }
+  - { id: ai,        title: 敵AIの仕組み }
+  - { id: training,  title: AIの育て方 }
+  - { id: findings,  title: ぶつかった問題と学び }
+  - { id: decisions, title: 制作中の判断 }
+  - { id: craft,     title: ゲーム側の工夫 }
+  - { id: resources, title: コード・音・データ }
+# 映像・画像・音は ShoponGames_1 リポジトリで公開しているもの
+media: https://shopon1128.github.io/ShoponGames_1/BattleAI/
+# コードは Unity プロジェクト(コミット 0f35c35)からの写し。遊べる版と同じ時点のものを置く。
+# ビルドを差し替えたら、code/ も同じ時点のものに置き換える
+code_groups:
+  - title: ゲームの土台(C#)
+    files:
+      - { name: Character.cs, desc: "プレイヤーと敵に共通する「体」。移動・ダッシュ・EP・被弾を受け持ち、誰が操作するかは入力を書く側に任せる" }
+      - { name: MapGenerator.cs, desc: "遮蔽物マップの生成。引っかかる配置を禁じるルールと、経路探索・視線の判定" }
+      - { name: TacticRadarView.cs, desc: "リザルトの戦術レーダー。半径を、全試合の平均に対する倍率の log2 にする" }
+      - { name: PhoneUIController.cs, desc: "スマホ用の操作。スティックの入力を、キーボードと同じ等速の8方向にそろえる" }
+  - title: AIの頭脳と、測る仕組み(C#)
+    files:
+      - { name: EnemyAIPro.cs, desc: "敵AIの頭脳。状況から7つの戦術を採点して1つを選ぶ。公平性のルールもここで守る" }
+      - { name: EnemyAIPro.Tactics.cs, desc: "選んだ戦術の実行。フェイント、回り込み、離脱、偏差射撃など" }
+      - { name: Tactic.cs, desc: "7つの戦術の定義。並び順が学習した重みや CSV の列と対応するので、ここだけで決める" }
+      - { name: OptimizationRunner.cs, desc: "Python との連携の受け口。指定された相手・設定で自動対戦し、結果を返す" }
+      - { name: MatchMetrics.cs, desc: "1試合を1行の CSV に記録する" }
+  - title: 最適化・学習・音の合成(Python)
+    files:
+      - { name: optimize.py, desc: "Optuna による立ち回りの数値の探索。公平性に関わる値は探索に入れない" }
+      - { name: train_tactic_policy.py, desc: "模倣学習。教師AIの判断を線形モデルで再現し、試合ごとに分けた交差検証で精度を測る" }
+      - { name: evolve_policy.py, desc: "CMA-ES で133個の重みを進化させる。途中で止まっても続きから再開でき、選抜の測り直しも行う" }
+      - { name: synth.py, desc: "BGM と効果音を合成する部品。発振器・エンベロープ・フィルタ・ドラムなど" }
+sound_groups:
+  - title: BGM
+    items:
+      - { file: bgm_title.m4a,  name: タイトル,   meta: Aマイナー / 124BPM, time: "0:50", desc: "霧が晴れるようなイントロから、刻み、主旋律、少し高揚するサビへ進む" }
+      - { file: bgm_battle.m4a, name: 対戦,       meta: Dマイナー / 150BPM, time: "0:51", desc: "前半は刻みとベースだけで索敵中の張り詰めた空気を作り、後半で主旋律が入る" }
+      - { file: bgm_result.m4a, name: リザルト,   meta: Cメジャー / 92BPM,  time: "0:42", desc: "勝っても負けても流れるので、喜びにも悔しさにも寄せない曲調にした" }
+  - title: 効果音
+    items:
+      - { file: se_shot.wav,     name: ショット,          desc: "両者が頻繁に撃つので、短く、耳に刺さらない高さにした" }
+      - { file: se_ep_empty.wav, name: 不発(EP不足),      desc: "ショットと同じ下降を、低く短くこもらせた音" }
+      - { file: se_damage.wav,   name: 被弾,              desc: "ザラついた打撃と下降音で、当たったことをはっきり伝える" }
+      - { file: se_click.wav,    name: 操作音,            desc: "ボタンや切り替えに付く、短く明るい2音" }
+      - { file: se_decide.wav,   name: スタート / リトライ, desc: "上昇する3音のあと、左右に跳ねるエコーが暗転に溶けていく" }
+      - { file: se_back.wav,     name: 戻る,              desc: "下降する2音。スタートより柔らかく、控えめにした" }
+---
+{%- assign media = page.media -%}
+<!-- 音なし・約1.1MB のループ映像 -->
+{% include game-window.html title=page.title media=media label="プレイヤーと敵AIが対戦しているプレイ映像。敵AIの今の戦術が画面に表示されている" %}
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ media }}BattleAI/">ブラウザで遊ぶ</a>
+    <p class="play__note">PCのキーボードを推奨。スマホでも遊べます。</p>
+  </div>
+  <dl class="play__keys">
+    <div><dt>WASD</dt><dd>移動</dd></div>
+    <div><dt>矢印キー</dt><dd>上下左右へショット</dd></div>
+    <div><dt>Shift</dt><dd>ダッシュ</dd></div>
+    <div><dt>Esc</dt><dd>ポーズと設定</dd></div>
+  </dl>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>反応の速さでは勝てないルールの中で、7つの戦術を使い分ける敵AIを設計・実装した</li>
+    <li>Unity と Python をつないだ自動対戦で、Optuna による最適化と、模倣学習+CMA-ES による学習を回した</li>
+    <li>AIを育てる上で気にかけるべき設計の問題やデータの読み方を学んだ</li>
+  </ul>
+  <dl class="summary__stats">
+    <div><dt>選べる敵AI</dt><dd>9体</dd></div>
+    <div><dt>記録した自動対戦</dt><dd>7万試合以上</dd></div>
+    <div><dt>対人で最強のAI(Crown)</dt><dd>20戦16勝</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     どんなゲームか
+     ============================================================ -->
+<section class="chapter" id="game" aria-labelledby="game-title">
+  {% include chapter-title.html id="game" %}
+  <p>ランダムに作られる遮蔽物のマップで敵AIと撃ち合い、先に3発当てた方が勝ちです。単純なルールの中で駆け引きが生まれる仕組みを作りました。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">視線が通る範囲しか見えない</h3>
+      <p class="feature__text">遮蔽の向こうは暗くなり、相手の姿も見えなくなります。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">ダッシュの残像で居場所がばれる</h3>
+      <p class="feature__text">移動速度が2倍になる代わりに、残像が視界の外にいる相手にも見えます。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">撃つのも走るのも、同じEPを使う</h3>
+      <p class="feature__text">ショットは1発15、ダッシュは毎秒30を使い、毎秒15ずつ回復します。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">1発ごとに仕切り直す</h3>
+      <p class="feature__text">被弾すると0.5秒動けなくなり、そのあと1秒は無敵になります。続けて当てられて一気に負けることはありません。</p>
+    </div>
+  </div>
+
+  <h3 class="chapter__heading">AIの思考を目に見えるように</h3>
+  <p>ゲームとして楽しむかAIの思考を読み解くか、同じ試合を異なる視点で遊べます。設定からいつでも切り替えられます。</p>
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ media }}Game_mode.jpg" alt="ゲーム版の対戦画面。プレイヤーの視線が通る範囲だけが明るく、その外側は暗い" width="1920" height="1200" loading="lazy">
+      <figcaption>ゲーム版。AIの思考は表示されないため、駆け引きに集中できます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ media }}AI_mode.jpg" alt="AI作品版の対戦画面。右上に敵AIの今の戦術が表示され、AIが危険だと記憶した場所が赤く塗られている" width="1920" height="1192" loading="lazy">
+      <figcaption>AI作品版。右上に今の戦術、赤い範囲にAIが危険だと記憶した場所が出ます。</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="chapter__heading">プレイ映像</h3>
+  <!-- 約8MB あるので、再生するまで本体は読み込まない -->
+  <video class="movie" controls preload="none" playsinline width="1920" height="1080" poster="{{ media }}Play_poster.jpg" aria-label="BattleAI を通して遊んでいるプレイ映像">
+    <source src="{{ media }}Play.mp4" type="video/mp4">
+  </video>
+</section>
+
+<!-- ============================================================
+     敵AIの仕組み
+     ============================================================ -->
+<section class="chapter" id="ai" aria-labelledby="ai-title">
+  {% include chapter-title.html id="ai" %}
+  <p>敵AIは、7つの戦術を0.25秒ごとに採点し、いちばん有効なものへ切り替えながら戦います(ユーティリティAI)。「見る」「考える」「動く」を分けて作ってあり、あとから「考える」部分だけを学習したモデルに差し替えられます。</p>
+
+  <dl class="tactics">
+    <div><dt>索敵</dt><dd>見失った相手を探す</dd></div>
+    <div><dt>接近</dt><dd>先回りして詰める</dd></div>
+    <div><dt>強襲</dt><dd>ダッシュで攻め込む</dd></div>
+    <div><dt>隠密接近</dt><dd>物陰を通って近づく</dd></div>
+    <div><dt>攻撃</dt><dd>横に動きながら撃つ</dd></div>
+    <div><dt>フェイント</dt><dd>残像で誘って回り込む</dd></div>
+    <div><dt>離脱</dt><dd>隠れてEPを戻す</dd></div>
+  </dl>
+
+  <div class="feature-grid">
+    <div>
+      <img class="feature__media feature__media--crop" src="{{ media }}feint.gif" alt="敵AIが囮のダッシュで残像を見せ、歩いて反対側へ回り込む様子" width="800" height="551" loading="lazy">
+      <h3 class="feature__title">残像を逆手に取るフェイント</h3>
+      <p class="feature__text">ダッシュの残像で偽の行き先を見せてから、残像の出ない歩きで反対側へ回り込みます。</p>
+    </div>
+    <div>
+      <img class="feature__media feature__media--crop" src="{{ media }}ambush.gif" alt="敵AIがプレイヤーから見えない遮蔽の陰を通って近づく様子" width="800" height="613" loading="lazy">
+      <h3 class="feature__title">物陰を縫う隠密接近</h3>
+      <p class="feature__text">相手から見えるマスほど通りにくくした A* で経路を引き、見られずに近づきます。</p>
+    </div>
+    <div class="feature--wide">
+      <img class="feature__media feature__media--crop" src="{{ media }}memory.gif" alt="敵AIが、撃たれた場所と弾道を避けて別の道を選ぶ様子" width="800" height="735" loading="lazy">
+      <div>
+        <h3 class="feature__title">危険な場所の記憶</h3>
+        <p class="feature__text">被弾した場所と弾道を8秒間覚え、経路で避けます。同じ角で2回撃たれにくくなります。</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="chapter__heading">理不尽に強くしないためのルール</h3>
+  <p>立ち回りで勝つAIを作りたかったので、以下の縛りを設けることで、強くなる余地を立ち回りにだけ残しました。</p>
+  <ul class="chapter__list">
+    <li>戦術を変えられるのは0.25秒ごと。フレーム単位では反応できない</li>
+    <li>避けられるのは、0.3秒以上見えていた弾だけ。ダッシュでは避けない</li>
+    <li>相手の位置は、視線が通ったときと、残像が出たときにしか分からない</li>
+    <li>移動・ダッシュ・EPに関する値は、プレイヤーと全く同じ</li>
+  </ul>
+  <p>基本的にプレイヤーとAIは対称的ですが、ショットだけは例外として非対称で、人間は上下左右にしか撃てない代わりにいくらでも速い連射が可能で、敵は自由な角度で撃てる代わりに連射の間隔に制限があります。</p>
+</section>
+
+<!-- ============================================================
+     AIの育て方
+     ============================================================ -->
+<section class="chapter" id="training" aria-labelledby="training-title">
+  {% include chapter-title.html id="training" %}
+  <p>プレイヤーの代わりとなるボットを作成し、Unity と Python をファイルでつないで自動対戦を繰り返しました。</p>
+
+  <h3 class="chapter__heading">1段階目: 立ち回りの数値を Optuna で最適化する</h3>
+  <p>間合い、回り込む確率、危険な場所を避ける強さなど12項目を、3回に分けて計308試行探しました。連射の間隔、判断の周期、弾への反応時間は探索に入れず、立ち回りに関するパラメータだけを入れました。</p>
+
+  <h3 class="chapter__heading">2段階目: 戦術の選び方を学習する</h3>
+  <p>第2段階では、「7つの戦術のうちどれを選ぶか」の学習を以下の流れで行いました。</p>
+  <ol class="chapter__list">
+    <li>教師にするAIの判断を、18個の観測値とセットで記録する</li>
+    <li>線形モデルで模倣する。</li>
+    <li>その重み133個を出発点に、CMA-ESで勝率が上がる方へ進化させる</li>
+  </ol>
+
+  <h3 class="chapter__heading">育ったAIたち</h3>
+  <p>ゲームでは9体から相手を選べます。代表の3体を紹介します。</p>
+  <div class="ai-list">
+    <article class="ai-card panel">
+      <h4 class="ai-card__name">Crown AI(v5)<span class="ai-card__role">学習で育てた、対人で最優のAI</span></h4>
+      <p class="ai-card__text">Snipe AI(v3) を教師に模倣し、進化させた個体です。離れて戦うのを好みますが、踏み込まれればためらわず詰め、物陰からの不意打ちも仕掛けます。人と戦ったときの強さと面白さから、私はこのAIを最優と判断しています。ただし、ボットが相手の勝率では一番ではありません。このずれが、<a href="#bot-gap">次の章</a>の話につながります。</p>
+    </article>
+    <article class="ai-card panel">
+      <h4 class="ai-card__name">Frost AI(v4)<span class="ai-card__role">見せ場を捨てて、勝率を取った</span></h4>
+      <p class="ai-card__text">Veteran AI(v1) を教師に育てた個体です。進化の途中でフェイントをほとんど使わなくなり、ボット相手の勝率はわずかに上がりました。Veteran AI(v1)はCold AI(v1-o)に後から手を入れた個体だったため、学習によって再びCold AI(v1-o)のような立ち回りに帰る結果となりました。</p>
+    </article>
+    <article class="ai-card panel">
+      <h4 class="ai-card__name">Craft AI<span class="ai-card__role">学習前の手調整</span></h4>
+      <p class="ai-card__text">最適化や学習を行う前の、すべて手調整の値で動く最初の個体です。</p>
+    </article>
+  </div>
+
+  <details class="drawer">
+    <summary class="drawer__summary">もっと見る</summary>
+    <dl class="drawer__body definition-list">
+      <div><dt>Veteran AI(v1)</dt><dd>1回目の最適化で生まれたCold AI(v1-o)に、フェイントなど3項目だけを学習前に戻した個体。長く最強の座を守った。</dd></div>
+      <div><dt>Snipe AI(v3)</dt><dd>遠い間合いから撃つ。フェイントの割合を先に固定してから最適化した個体で、Crown AI の教師。</dd></div>
+      <div><dt>Cold AI(v1-o)</dt><dd>1回目の最適化で生まれた個体。勝率だけを追った結果、フェイントをほとんど使わない。</dd></div>
+      <div><dt>Base AI</dt><dd>最初に作った、4つの状態を切り替えるだけのAI。このモックアップをもとに、公平性を保つためのルールを決めた。</dd></div>
+      <div><dt>Chaos AI</dt><dd>立ち回りに関するパラメータを毎試合ランダムに決めるお遊び枠。</dd></div>
+      <div><dt>Shuffle AI</dt><dd>ランダムなAIを1体抽選する。全員のデータを同じ条件で集めるのにも活用しました。</dd></div>
+    </dl>
+  </details>
+</section>
+
+<!-- ============================================================
+     ぶつかった問題と学び
+     数字の出典は Unity プロジェクトの LESSONS.md、Docs/EnemyAIPro.md(14・15・18・19・21・23章)、
+     Docs/AITechNotes.md(Part 5)、Docs/v6Plan.md(8.5e・8.5f)、Docs/v7Plan.md(6章)、
+     対人の数字は MetricsLogs の CSV(opponent / source が player の行)を集計したもの
+     ============================================================ -->
+<section class="chapter problems" id="findings" aria-labelledby="findings-title">
+  {% include chapter-title.html id="findings" %}
+  <h3 class="chapter__heading">TimeScaleを上げたら、AIの強さが変わった</h3>
+  <p>8倍速で自動対戦を回すと、勝率が37〜80%と大きく揺れました。AIの判断はUpdate()、移動と弾はFixedUpdate()で動いていたため、速く回したり処理が重くなったりすると、判断の回数だけが減ってしまっていました。</p>
+  <p>判断もFixedUpdate()に移し、等速と8倍速の勝率がどちらも70%にそろうのを確かめてから、最適化をやり直しました。</p>
+
+  <h3 class="chapter__heading">勝率93%のAIが、測り直すと57%だった</h3>
+  <p>100通りの設定を15試合ずつ試し、一番勝ったものを30試合で測り直した結果です。試合数が少ないと、運勝ちし続けただけの上振れ個体が一番に選ばれやすくなります。</p>
+  <p>そのため、1位だけでなくすべての候補を記録に残すようにし、選ぶための試合と評価するための試合を分けるようにしました。</p>
+
+  <h3 class="chapter__heading">メモリ不足で、学習が最後まで走らなかった</h3>
+  <p>学習中の自動対戦を2時間半ほど回すと、メモリが足りなくなって止まることがありました。最後まで走りきる前提をやめ、いつ止まっても続きから再開できるように、進み具合をこまめに保存する作りに変えました。約31時間かかった v6 の進化も、この仕組みで何度も再開しながら走りきっています。</p>
+
+  <h3 class="chapter__heading">ボットが1種類では、差が見えなかった</h3>
+  <p>初めは1種類のボットで測っていたため、上位7体の勝率が78〜82%に固まってしまい、だんだん区別できなくなってきました。ボットを突撃型や回避型など性格の違う5種類に増やすと、勝率は49〜96%まで開きました。合計では互角に見えても、苦手な相手は個体ごとに違っていました。</p>
+  <details class="drawer">
+    <summary class="drawer__summary">AIと性格ごとの勝率の表を見る</summary>
+    <div class="drawer__body">
+      <div class="table-scroll" tabindex="0" role="group" aria-label="勝率の表(横に送れます)">
+        <table class="data-table">
+          <caption>ボット相手の勝率(6,068試合。2026年7〜9月、公平性を修正する前の記録)</caption>
+          <thead>
+            <tr><th scope="col">敵AI</th><th scope="col">突撃</th><th scope="col">回避</th><th scope="col">標準</th><th scope="col">初心者</th><th scope="col">置き撃ち</th><th scope="col">合計</th><th scope="col">最大差</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Frost AI</th><td>76%</td><td>75%</td><td>80%</td><td>90%</td><td>96%</td><td>82%</td><td>21pt</td></tr>
+            <tr><th scope="row">Crown AI</th><td>75%</td><td>76%</td><td>79%</td><td>81%</td><td>89%</td><td>80%</td><td>14pt</td></tr>
+            <tr><th scope="row">v2</th><td>74%</td><td>79%</td><td>73%</td><td>86%</td><td>94%</td><td>80%</td><td>21pt</td></tr>
+            <tr><th scope="row">Snipe AI</th><td>78%</td><td>70%</td><td>73%</td><td>86%</td><td>94%</td><td>79%</td><td>24pt</td></tr>
+            <tr><th scope="row">Base AI</th><td>56%</td><td>71%</td><td>78%</td><td>94%</td><td>92%</td><td>77%</td><td>38pt</td></tr>
+            <tr><th scope="row">Cold AI</th><td>62%</td><td>66%</td><td>73%</td><td>82%</td><td>93%</td><td>74%</td><td>31pt</td></tr>
+            <tr><th scope="row">Veteran AI</th><td>62%</td><td>59%</td><td>73%</td><td>85%</td><td>87%</td><td>73%</td><td>29pt</td></tr>
+            <tr><th scope="row">Chaos AI</th><td>51%</td><td>52%</td><td>61%</td><td>82%</td><td>89%</td><td>66%</td><td>38pt</td></tr>
+            <tr><th scope="row">Craft AI</th><td>49%</td><td>59%</td><td>65%</td><td>84%</td><td>72%</td><td>65%</td><td>35pt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Frost と Crown の合計の差は2.4ポイントで、統計的には区別できません(p=0.23)。Base は合計では Veteran を上回りますが、突撃型が相手だと逆転します。合計だけを見ると、こうした違いが隠れます。</p>
+    </div>
+  </details>
+
+  <h3 class="chapter__heading">立ち回りは良いのに、エイムが下手だった</h3>
+  <p>育てた Crown AI と遊んでみると、良い位置を取るのに、弾を壁に当ててばかりいました。撃てるかどうかは相手の今の位置で確かめ、弾は動きを予測した先へ撃っていたので、実際に弾が通る道は確かめられていなかったのです。</p>
+  <p>確かめる向きと撃つ向きをそろえると、命中率は Crown AI で35%から41%、Veteran AI で43%から50%に上がりました。一方で、勝率はほとんど変わっていません。勝率だけを見ていたら気づけず、自分で遊んだから見つかった問題でした。</p>
+
+  <h3 class="chapter__heading" id="bot-gap">自分のAIに、見えないはずの情報が渡っていた</h3>
+  <p>後からコードとデータを確かめたところ、学習したAIの観測に、見えていないはずの相手の真の座標から計算した値が入っていました。<p>
+  <p>Claudeの出したコードをレビューするときに、それまでは「おかしな書き方をしてないか」、「既存の設計に沿ってるか」などの観点でばかり見てしまっていたため、「そもそもその実装は本当に要件を満たしているか」をしっかり確かめる必要があることを身をもって実感しました。
+  <h3 class="chapter__heading">いろんなボットに勝つAIを育てたら、つまらなくなった(v6)</h3>
+  <p>EMA-ESのσを3に広げ、複数の性格のボットを相手に学習したv6では、進化の結果ボット相手の勝率では教師をはっきり上回りました。しかし、いざ自分で戦ってみると退屈すぎる相手だと感じました。</p>
+
+  <figure class="versus panel" aria-labelledby="versus-title">
+    <figcaption class="versus__title" id="versus-title">ボット相手に強いv6は、人との対戦では索敵してばかりだった</figcaption>
+
+    <div class="versus__row">
+      <div>
+        <h4 class="versus__name">Crown AI(v5)</h4>
+        <p class="versus__bot">ボット相手の勝率<strong>−5.7pt</strong>教師との差</p>
+      </div>
+      <div>
+        <p class="versus__label">対人戦での時間の使い方</p>
+        <div class="versus__bar" aria-hidden="true"><span class="time--search" style="--share: 27"></span><span class="time--other" style="--share: 20"></span><span class="time--show" style="--share: 53"></span></div>
+        <dl class="versus__legend">
+          <div><dt><span class="time--search"></span>索敵</dt><dd>27%</dd></div>
+          <div><dt><span class="time--other"></span>攻撃・離脱など</dt><dd>20%</dd></div>
+          <div><dt><span class="time--show"></span>隠密接近とフェイント</dt><dd>53%</dd></div>
+        </dl>
+        <p class="versus__voice">戦った感想: 駆け引きがあってしっかり強く、戦っていて楽しい</p>
+      </div>
+    </div>
+
+    <div class="versus__row">
+      <div>
+        <h4 class="versus__name">v6-a</h4>
+        <p class="versus__bot">ボット相手の勝率<strong>+10.8pt</strong>教師との差</p>
+      </div>
+      <div>
+        <p class="versus__label">対人戦での時間の使い方</p>
+        <div class="versus__bar" aria-hidden="true"><span class="time--search" style="--share: 65"></span><span class="time--other" style="--share: 35"></span></div>
+        <dl class="versus__legend">
+          <div><dt><span class="time--search"></span>索敵</dt><dd>65%</dd></div>
+          <div><dt><span class="time--other"></span>攻撃・離脱など</dt><dd>35%</dd></div>
+          <div><dt><span class="time--show"></span>隠密接近とフェイント</dt><dd>0%</dd></div>
+        </dl>
+        <p class="versus__voice">戦った感想: つまらない。接敵していない時間が長すぎる</p>
+      </div>
+    </div>
+
+    <div class="versus__row">
+      <div>
+        <h4 class="versus__name">v6-b</h4>
+        <p class="versus__bot">ボット相手の勝率<strong>+7.6pt</strong>教師との差</p>
+      </div>
+      <div>
+        <p class="versus__label">対人戦での時間の使い方</p>
+        <div class="versus__bar" aria-hidden="true"><span class="time--search" style="--share: 67"></span><span class="time--other" style="--share: 30"></span><span class="time--show" style="--share: 3"></span></div>
+        <dl class="versus__legend">
+          <div><dt><span class="time--search"></span>索敵</dt><dd>67%</dd></div>
+          <div><dt><span class="time--other"></span>攻撃・離脱など</dt><dd>30%</dd></div>
+          <div><dt><span class="time--show"></span>隠密接近とフェイント</dt><dd>3%</dd></div>
+        </dl>
+        <p class="versus__voice">戦った感想: v6-a と同じ</p>
+      </div>
+    </div>
+
+    <p class="versus__source">「教師との差」は、同じ機会に測った Snipe AI との差(4種類のボットの平均)。Crown と v6 は別の時期の測定です。</p>
+  </figure>
+
+  <p>原因は、ボットが見失った相手を必ず探しに来ることだと考えています。隠れて待っていれば相手から来てくれるので、待つAIほど得をします。人はボットほど探しに来ないので、戦うと膠着します。v6 は失敗として記録し、ゲームには載せていません。</p>
+  <p>いまは v7 として、ボットを作り直しています。私の遊び方をもとに、見失っても探しに行かずに待つ、残像から出てくる場所を読む、弾を避けるという動きを加えました。人とのずれが十分に減ってから次の学習に進みます。</p>
+  <p class="note">※2026年12月時点</p>
+
+  <details class="drawer">
+    <summary class="drawer__summary">もっと見る</summary>
+    <dl class="drawer__body definition-list">
+      <div><dt>壁の角の引っかかりが、3回直しても直らなかった</dt><dd>移動の補正を3回作り直し、かえって悪化させた。原因は地形の側にあり、幅1マスの隙間と、角だけで接する配置を禁じると、12件以上あった引っかかりが、1回の測定で1件まで減った。症状が出る場所と、直すべき場所は違うことがある。</dd></div>
+      <div><dt>弾が、何もない場所で消えた</dt><dd>射程の不足を疑って直したが、変わらなかった。壁の角に当たると衝突の処理が同時に2回走り、使い回している弾が二重に片付けられて、飛んでいる途中の弾が次の発射に使われていた。片付けを2回呼ばれても安全な作りに直した。</dd></div>
+      <div><dt>敵が、誰もいない場所を撃ち続けた</dt><dd>相手の動きの予測に移動の入力を使っていたので、壁に向かって歩き続ける相手には、進めるはずのない先を狙っていた。実際に動いた量から予測するように直した。遠くから撃つAIが生まれ、人が戦って初めて見つかった。</dd></div>
+      <div><dt>途中の集計で見えた傾向が、消えた</dt><dd>494試合の時点では、フェイントをほとんど使わないAIのほうが6ポイントほど強く見えた。987試合まで増やすと差は2.5ポイントに縮み、誤差と区別できなくなった。傾向を語るのは、検定で確かめてからにしている。</dd></div>
+    </dl>
+  </details>
+</section>
+
+<!-- ============================================================
+     制作中の判断
+     ============================================================ -->
+<section class="chapter" id="decisions" aria-labelledby="decisions-title">
+  {% include chapter-title.html id="decisions" %}
+  <p>コードの大部分は Claude Code と一緒に書き、何を作り、どう測り、どのAIを採用するかなどは私が決めました。主な判断を5つ挙げます。</p>
+
+  <dl class="definition-list">
+    <div><dt>まずは簡単なステートベースAIを作り、それを元に何を縛るか決める</dt><dd>立ち回りで勝つAIにするため、反応速度などで勝つ理不尽方向での成長を最初に塞いだ</dd></div>
+    <div><dt>勝率が上がっても、見せ場は捨てない</dt><dd>最初の最適化で生まれた個体は、フェイントをほとんど使わなくなった。フェイントはこのゲームならではの駆け引きなので手で戻し、3回目の最適化からは先に値を固定するようにした。</dd></div>
+    <div><dt>教師選び</dt><dd>Veteran AI を教師にした学習ではフェイントが消えた(Frost AI)。フェイントを先に固定して最適化した Snipe AI を教師に変えると、残ったまま強くすることができた(Crown AI)。</dd></div>
+    <div><dt>結果を見る前に、予想と基準を書く</dt><dd>Crown と v6 の学習では、予想と判定の基準を先に文書に残してから測った。Crown の予想は外れ、v6 はボット相手で予想を上回ったが、書いた予想はそのまま残している。</dd></div>
+    <div><dt>そのAIが、戦っていて楽しいか</dt><dd>v6 はボット相手の勝率で教師を上回ったが、戦って退屈だったので載せなかった。数字よりもゲームAIとして大切な手触りを優先した。</dd></div>
+  </dl>
+
+  <details class="drawer">
+    <summary class="drawer__summary">もっと見る</summary>
+    <dl class="drawer__body definition-list">
+      <div><dt>うまくいった理由を、言い切らない</dt><dd>Crown AI の結果から「先に組み込んだ見せ場は進化しても残る」と考えていたが、v6 では同じ教師でも、11の候補のうち10でほぼ消えた。探索の幅を広げた影響と見ているが、まだ確かめていない。</dd></div>
+      <div><dt>頭脳だけを差し替えられる構造にする</dt><dd>あとで学習に置き換えることを見越し、知覚と動きから判断を切り離しておいた。</dd></div>
+    </dl>
+  </details>
+</section>
+
+<!-- ============================================================
+     ゲーム側の工夫
+     ============================================================ -->
+<section class="chapter" id="craft" aria-labelledby="craft-title">
+  {% include chapter-title.html id="craft" %}
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">人間もAIもボットも、同じ体を動かす</h3>
+      <p class="feature__text">移動・ダッシュ・EP・被弾は共通のクラスが受け持ち、違いは入力だけです。AIだけ速く動くようなずるは起きず、人間の代わりにボットを座らせることもできます。(<code>Character.cs</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">引っかからない地形を、作る段階で保証する</h3>
+      <p class="feature__text">幅1マスの隙間と、角だけで接する配置を禁じ、人間もAIも壁の角に引っかかりにくくしました。遮蔽どうしの密着は許しているので、つながって不定形の塊になることもあります。(<code>MapGenerator.cs</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">スマホでも、キーボードと同じ条件で遊べる</h3>
+      <p class="feature__text">スティックの入力を、速さの等しい8方向にそろえました。好きな角度で動けてしまうと、キーボードで遊ぶ人やAIと条件が変わるためです。(<code>PhoneUIController.cs</code>)</p>
+    </div>
+    <div class="feature--wide">
+      <img class="feature__media" src="{{ media }}Metrics.jpg" alt="AI作品版のリザルト画面。残りHPと命中率、敵AIが各戦術に使った時間を示すレーダーチャートが並ぶ" width="1920" height="1194" loading="lazy">
+      <div>
+        <h3 class="feature__title">相手の癖を、読めるレーダーにする</h3>
+        <p class="feature__text">戦術の割合をそのまま描くと、いつも長い索敵と離脱に形が引っ張られます。平均に対する倍率の log2 にして、2倍と半分が基準から同じだけ離れるようにしました。(<code>TacticRadarView.cs</code>)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     コード・音・データ
+     ============================================================ -->
+<section class="chapter" id="resources" aria-labelledby="resources-title">
+  {% include chapter-title.html id="resources" %}
+
+  <h3 class="chapter__heading">コード</h3>
+  <p>主なファイルです。押すと中身が開きます。</p>
+  {% include code-list.html %}
+
+  <h3 class="chapter__heading" id="sound">音</h3>
+  <p>ゲームで鳴っている BGM と効果音です。</p>
+  <details class="drawer">
+    <summary class="drawer__summary">BGM と効果音を試聴する</summary>
+    <div class="drawer__body">
+      {%- for group in page.sound_groups %}
+      <h4 class="drawer-group">{{ group.title }}</h4>
+      <ul class="sound-list">
+        {%- for sound in group.items %}
+        <li class="sound-item">
+          <a class="sound-play" href="{{ media }}{{ sound.file }}" aria-label="{{ sound.name }}を再生"></a>
+          <div>
+            <p class="sound__name">{{ sound.name }}{% if sound.meta %}<span class="sound__meta">{{ sound.meta }}</span>{% endif %}</p>
+            <p class="sound__desc">{{ sound.desc }}</p>
+          </div>
+          {%- if sound.time %}
+          <span class="sound-time">{{ sound.time }}</span>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
+    </div>
+  </details>
+
+  <h3 class="chapter__heading">対戦データ</h3>
+  <p>1試合を1行に記録した CSV です。勝敗、命中数、戦術ごとの滞在時間、フェイントの効果などが入っています。</p>
+  <p class="note">2026年7〜9月の6,097試合で、公平性を修正する前のルールの記録です。今遊べる版の成績とは一致しません。<code>ai_type</code> が敵AI、<code>opponent</code> が対戦相手(<code>player</code> は人間)です。Veteran AI と Crown AI は直接比べた試合を含むため、ほかの約2倍あります。</p>
+  <p><a class="button" href="{{ '/works/battleai/battle_data.csv' | relative_url }}" download>battle_data.csv をダウンロード(約650KB)</a></p>
+</section>

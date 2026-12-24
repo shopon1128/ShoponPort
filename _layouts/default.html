@@ -9,7 +9,13 @@
   <title>{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }} | {{ site.tagline }}{% endif %}</title>
   <link rel="icon" href="{{ '/Images/icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/css/base.css' | relative_url }}">
-  {%- comment -%} そのページだけで使う CSS は、ページの front matter の styles に並べる {%- endcomment %}
+  {%- comment -%}
+    そのページだけで使う CSS は、ページの front matter の styles に並べる。
+    作品ページの枠(_layouts/work.html)のように、枠が必ず要る CSS は枠の styles に書く。ページ側で上書きできるよう先に読む
+  {%- endcomment %}
+  {%- for style in layout.styles %}
+  <link rel="stylesheet" href="{{ style | relative_url }}">
+  {%- endfor %}
   {%- for style in page.styles %}
   <link rel="stylesheet" href="{{ style | relative_url }}">
   {%- endfor %}
@@ -24,7 +30,10 @@
   {% include footer.html %}
 
   <script defer src="{{ '/js/header.js' | relative_url }}"></script>
-  {%- comment -%} そのページだけで使う JS は、ページの front matter の scripts に並べる {%- endcomment %}
+  {%- comment -%} そのページだけで使う JS は、ページの front matter の scripts に並べる。枠が必ず要る JS は枠の scripts に書く {%- endcomment %}
+  {%- for script in layout.scripts %}
+  <script defer src="{{ script | relative_url }}"></script>
+  {%- endfor %}
   {%- for script in page.scripts %}
   <script defer src="{{ script | relative_url }}"></script>
   {%- endfor %}

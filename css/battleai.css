@@ -1,0 +1,293 @@
+/* ============================================================
+   battleai.css — BattleAI の作品ページ(works/battleai/)だけで使うスタイル
+   ページの枠・遊ぶボタン・要約・章・表・引き出しは work-detail.css、映像の窓は game-window.css
+   ============================================================ */
+
+:root {
+  /* 比較図の色。見せ場(このゲームで残したい戦い方)だけをアクセントで塗り、ほかは灰色の濃淡にする。
+     背景 #0e0f0e に対して、どれも 3:1 以上(計算で確認: 7.4 / 3.3 / 10.2) */
+  --time-search: #9aa2a4;
+  --time-other:  #5f6769;
+  --time-show:   var(--color-accent);
+  --time-bar-height: 20px;
+
+  --problem-title-size: 1.375rem;  /* 22px。ほかの章の小見出し(20px)より一段強くする */
+  --problem-text:       #c4cacc;   /* 白い見出しと差を付けた本文。背景に対して 11:1 以上あり、読みやすさは落ちない */
+
+  --sound-button-size: var(--tap-size);
+}
+
+/* ---------- 戦術 ---------- */
+.tactics {
+  display:               grid;
+  /* 最も長い「フェイント」と説明が1行に収まる幅 */
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap:                   0 var(--space-5);
+  margin-top:            var(--space-4);
+}
+
+.tactics > div {
+  display:         flex;
+  justify-content: space-between;
+  gap:             var(--space-3);
+  padding-block:   var(--space-2);
+  border-bottom:   1px solid var(--color-line);
+  font-size:       var(--fs-s);
+}
+
+.tactics dt {
+  font-weight: 700;
+}
+
+.tactics dd {
+  color: var(--color-text-muted);
+}
+
+/* ---------- 敵AIの紹介 ---------- */
+.ai-list {
+  display:    grid;
+  gap:        var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.ai-card {
+  padding: var(--space-4) var(--space-5);
+}
+
+.ai-card__name {
+  font-size:   var(--fs-m);
+  line-height: 1.6;
+}
+
+.ai-card__role {
+  margin-left: var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-s);
+  font-weight: 400;
+}
+
+.chapter .ai-card__text {
+  margin-top: var(--space-1);
+  font-size:  var(--fs-s);
+}
+
+/* ---------- ぶつかった問題と学び ----------
+   文章の多い章なので、余白と強弱(大きく白い見出しと、一段落とした本文)で、目を止める場所を作る */
+.problems > .chapter__heading {
+  font-size: var(--problem-title-size);
+}
+
+/* 件と件の間は、件の中の余白(16px)よりはっきり広く空けて、ひとまとまりを見分けやすくする */
+.problems > .chapter__heading ~ .chapter__heading {
+  margin-top: var(--space-8);
+}
+
+.problems > p:not(.note) {
+  color: var(--problem-text);
+}
+
+/* ---------- 比較図: ボットに勝つAIと、人と戦って面白いAI ---------- */
+.versus {
+  margin-top: var(--space-5);
+  padding:    var(--space-5);
+}
+
+.versus__title {
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.versus__row {
+  display:               grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap:                   var(--space-2) var(--space-5);
+  margin-top:            var(--space-4);
+  padding-top:           var(--space-4);
+  border-top:            1px solid var(--color-line);
+}
+
+.versus__name {
+  font-size:   var(--fs-m);
+  line-height: 1.6;
+}
+
+.versus__bot {
+  font-size:   var(--fs-xs);
+  line-height: 1.6;
+  color:       var(--color-text-muted);
+}
+
+.versus__bot strong {
+  display:     block;
+  color:       var(--color-text);
+  font-size:   var(--fs-l);
+  line-height: 1.4;
+}
+
+.versus__label {
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  line-height: 1.6;
+}
+
+/* 幅の割合は HTML の --share で渡す。区切りの 2px は背景の色を見せる */
+.versus__bar {
+  display:    flex;
+  gap:        2px;
+  height:     var(--time-bar-height);
+  margin-top: var(--space-1);
+}
+
+.versus__bar > span {
+  flex:      var(--share) 0 0;
+  min-width: 0;
+}
+
+.versus__bar > :first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.versus__bar > :last-child  { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+
+.time--search { background: var(--time-search); }
+.time--other  { background: var(--time-other); }
+.time--show   { background: var(--time-show); }
+
+/* 色の見本と数値。棒の中に数字を入れないのは、細い区切りに入りきらないため */
+.versus__legend {
+  display:     flex;
+  flex-wrap:   wrap;
+  gap:         var(--space-1) var(--space-4);
+  margin-top:  var(--space-2);
+  font-size:   var(--fs-xs);
+  line-height: 1.6;
+}
+
+.versus__legend > div {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-1);
+}
+
+.versus__legend dt {
+  display:     flex;
+  align-items: center;
+  gap:         var(--space-1);
+  color:       var(--color-text-muted);
+}
+
+.versus__legend dt > span {
+  width:         10px;
+  height:        10px;
+  border-radius: 2px;
+}
+
+.versus__legend dd {
+  font-weight:          700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter .versus__voice {
+  margin-top: var(--space-2);
+  font-size:  var(--fs-s);
+}
+
+.versus__source {
+  margin-top: var(--space-5);
+  color:      var(--color-text-muted);
+  font-size:  var(--fs-xs);
+}
+
+.versus + p {
+  margin-top: var(--space-5);
+}
+
+/* ---------- 試聴 ----------
+   再生は js/sound-player.js。進み具合の --progress(0〜1)も JS が書き込む */
+.sound-list {
+  list-style: none;
+}
+
+.sound-item {
+  position:              relative;
+  display:               grid;
+  grid-template-columns: var(--sound-button-size) minmax(0, 1fr) auto;
+  align-items:           center;
+  gap:                   var(--space-4);
+  padding-block:         var(--space-3);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.sound-item::after {
+  content:    "";
+  position:   absolute;
+  bottom:     -1px;
+  left:       0;
+  width:      calc(var(--progress, 0) * 100%);
+  height:     1px;
+  background: var(--color-accent);
+}
+
+.sound-play {
+  display:       grid;
+  place-items:   center;
+  width:         var(--sound-button-size);
+  height:        var(--sound-button-size);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+}
+
+.sound-play:hover,
+.is-playing .sound-play {
+  border-color: var(--color-accent);
+}
+
+/* 再生の三角。文字(▶)は iOS で絵文字に化けることがあるので、枠線で描く */
+.sound-play::before {
+  content:      "";
+  margin-left:  3px;   /* 三角は重心が左に寄って見えるので、少し右へずらす */
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent var(--color-text);
+}
+
+/* 再生中は停止の四角 */
+.is-playing .sound-play::before {
+  width:       10px;
+  height:      10px;
+  margin-left: 0;
+  border:      0;
+  background:  var(--color-accent);
+}
+
+.sound__name {
+  font-size:   var(--fs-s);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.sound__meta {
+  margin-left: var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+.chapter .sound__desc {
+  margin-top:  0;
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+.sound-time {
+  color:                var(--color-text-muted);
+  font-size:            var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .versus {
+    padding: var(--space-4);
+  }
+
+  .versus__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

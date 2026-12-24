@@ -27,6 +27,10 @@
   const setOpen = (open) => {
     header.dataset.menu = open ? 'open' : 'closed';
     toggle.setAttribute('aria-expanded', String(open));
+    // メニューを開き直したとき、中の目次(作品ページだけにある)が開いたままだと長くて見渡しにくいので、一緒に閉じる
+    if (!open) {
+      nav.querySelectorAll('details[open]').forEach((details) => { details.open = false; });
+    }
   };
 
   toggle.addEventListener('click', () => {
@@ -40,11 +44,13 @@
     }
   });
 
-  // Esc で閉じ、キーボード操作の現在地をボタンへ戻す
+  // Esc で閉じ、キーボード操作の現在地をボタンへ戻す。
+  // ボタンは固定のヘッダーの中(scroll-padding-top の範囲)にあり、普通に focus() すると、
+  // Safari がそこから出そうとしてページを上へずらすので、送らせない
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isOpen()) {
       setOpen(false);
-      toggle.focus();
+      toggle.focus({ preventScroll: true });
     }
   });
 
