@@ -10,8 +10,10 @@ url:     "https://shopon1128.github.io"
 baseurl: "/ShoponPort"   # リポジトリ名。サイト内のパスは必ず relative_url を通して、これを前に付ける
 
 # SNS やチャットに URL を貼ったときに出る画像(作品ページ以外)。作品ページは _data/works.yml の image を使う。
-# 横長(1.91:1)に上下を切り取って表示するサービスが多いので、見せたいものは中央に置く
-og_image: { src: /Images/works/battleai.jpg, width: 1101, height: 774 }
+# 横長(1.91:1)で表示するサービスが多いので、1200×630 で作る。
+# アイコンは仮のもの(ヘッダーと同じ)なので、正式なアイコンができたら作り直す。
+# SNS は画像を URL ごとに覚えていて、同じ名前で上書きしても古い画像が出続けることがある。差し替えるときは名前を変える
+og_image: { src: /Images/ogp.png, width: 1200, height: 630 }
 
 # GitHub Pages は何も書かないとテーマ(jekyll-theme-primer)を当て、使わない assets/css/style.css まで公開する。
 # 見た目はすべて css/ で作っているので、テーマは外す
