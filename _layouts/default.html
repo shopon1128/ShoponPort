@@ -1,12 +1,34 @@
+{%- comment -%}
+  題名と説明は、検索結果用(title / description)と SNS 用(og:)で食い違わないように、ここで1度だけ決める。
+  題名は、TOP は「サイト名 | 肩書き」、それ以外のページは「ページ名 | サイト名」
+{%- endcomment -%}
+{%- capture page_title -%}
+{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }} | {{ site.tagline }}{% endif %}
+{%- endcapture -%}
+{%- assign page_description = page.description | default: site.description -%}
+{%- comment -%} SNS に出す画像。作品ページはカードと同じサムネイル、それ以外のページは _config.yml の og_image {%- endcomment -%}
+{%- assign page_work = site.data.works | where: "url", page.url | first -%}
+{%- assign og_image = page_work.image | default: site.og_image -%}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="{{ page.description | default: site.description }}">
+  <meta name="description" content="{{ page_description | escape }}">
   <meta name="theme-color" content="#0e0f0e">
-  {%- comment -%} TOP は「サイト名 | 肩書き」、それ以外のページは「ページ名 | サイト名」 {%- endcomment %}
-  <title>{% if page.title %}{{ page.title }} | {{ site.title }}{% else %}{{ site.title }} | {{ site.tagline }}{% endif %}</title>
+  <title>{{ page_title | escape }}</title>
+  {%- comment -%} SNS やチャットに URL を貼ったときのカード(OGP)。読み取る側はサイトの外なので、URL は absolute_url で https:// から書く {%- endcomment %}
+  <meta property="og:type" content="{% if page.url == '/' %}website{% else %}article{% endif %}">
+  <meta property="og:site_name" content="{{ site.title | escape }}">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ page_description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ og_image.src | absolute_url }}">
+  <meta property="og:image:width" content="{{ og_image.width }}">
+  <meta property="og:image:height" content="{{ og_image.height }}">
+  <meta property="og:locale" content="ja_JP">
+  {%- comment -%} X は題名・説明・画像を og: から読む。カードの形だけは専用のタグが要る {%- endcomment %}
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{{ '/Images/icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/css/base.css' | relative_url }}">
   {%- comment -%}
