@@ -77,9 +77,11 @@
   font-size: var(--problem-title-size);
 }
 
-/* 件と件の間は、件の中の余白(16px)よりはっきり広く空けて、ひとまとまりを見分けやすくする */
+/* 件と件の間は、件の中の余白(16px)よりはっきり広く空け、中央に薄い線を引いて、ひとまとまりを見分けやすくする */
 .problems > .chapter__heading ~ .chapter__heading {
-  margin-top: var(--space-8);
+  margin-top:  var(--space-6);
+  padding-top: var(--space-6);
+  border-top:  1px solid var(--color-line);
 }
 
 .problems > p:not(.note) {

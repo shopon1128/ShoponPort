@@ -23,12 +23,28 @@
    ゲームAIエンジニアを志した理由
    ============================================================ */
 /* 1段のまま幅いっぱいに広げると1行が70文字ほどになって読みにくく、読みやすい幅で止めると右が大きく空く。
-   2段に分けて、両方を避ける。1段が22文字分より狭くなる画面では、自動で1段に戻る。
+   2段に分けて、両方を避ける。
    段組み(columns)は使わない。Safari では段落の間の余白が右の段の先頭にも残り、左右の書き出しがずれるため */
 .reason {
+  --reason-column-gap: var(--space-7);
+
   display:               grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
-  gap:                   var(--space-4) var(--space-7);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap:                   var(--space-4) var(--reason-column-gap);
+}
+
+.reason__part {
+  position: relative;
+}
+
+/* 段の間の線。枠線(border)にすると右の段だけ文字の幅が狭くなるので、間の余白の中央に重ねて描く */
+.reason__part + .reason__part::before {
+  content:     "";
+  position:    absolute;
+  inset-block: 0;
+  left:        calc(var(--reason-column-gap) / -2);
+  width:       1px;
+  background:  var(--color-line);
 }
 
 .reason__part p + p {
@@ -172,6 +188,15 @@
 }
 
 @media (max-width: 767px) {
+  .reason {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 縦に積むと一続きの文章として読めるので、線で区切らない */
+  .reason__part + .reason__part::before {
+    content: none;
+  }
+
   .skill-list {
     grid-template-columns: minmax(0, 1fr);
   }
