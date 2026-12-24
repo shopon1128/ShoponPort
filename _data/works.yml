@@ -29,7 +29,7 @@
   genres:   [シューティング, アクション, 2D]
   tags:     [Unity, "C#", Python, ゲームAI]
   pickup:   true
-  period:   1ヶ月
+  period:   初版1ヶ月、AIは改良を継続中
   team:     1人
   role:     設計・分析・判断・検証のすべて(実装は Claude Code と共同)
 
@@ -52,7 +52,6 @@
   image:    { src: /Images/works/Teritorry.jpeg, width: 1280, height: 722 }
   genres:   [バトルロイヤル, アクション, 3D, 対戦]
   tags:     [Unity, "C#", チーム開発]
-  pickup:   true
   period:   5ヶ月
   team:     21人
   role:     プレイヤーの設計・実装、複数モニターでのマルチプレイの実装など
@@ -66,9 +65,10 @@
   image:    { src: /Images/works/stealthbanana.jpg, width: 1280, height: 718 }
   genres:   [ステルス, アクション, 2D]
   tags:     [Python, ゲームAI]
+  pickup:   true
   period:   3日
   team:     1人
-  role:     ほぼ全て(アセット生成は Claude Code)
+  role:     
 
 - title:    BACKFIRE
   category: ゲーム
@@ -94,7 +94,7 @@
   tags:     [Unity, "C#"]
   period:   5日
   team:     1人
-  role:     ほぼ全て(アセット生成は Claude Code と Muse)
+  role:     
 
 - title:    BookLib
   category: アプリ
@@ -118,7 +118,7 @@
   tags:     [Unity, "C#"]
   period:   1日
   team:     1人
-  role:     ほぼ全て(アセット生成は Claude Code)
+  role:     
 
 - title:    誤発射注意報！
   category: ゲーム
@@ -144,7 +144,7 @@
   tags:     [Unity, "C#"]
   period:   3週間
   team:     1人
-  role:     ほぼ全て(アセット生成は Claude Code と Muse)
+  role:     
 
 - title:    Fight of Intelligence
   category: ゲーム
@@ -170,7 +170,7 @@
   tags:     [Unity, "C#"]
   period:   3日
   team:     1人
-  role:     ほぼ全て(アセット生成は Claude Code)
+  role:     
 
 - title:    Splash IGO
   category: ゲーム
@@ -196,7 +196,7 @@
   tags:     [Unity, "C#"]
   period:   1週間
   team:     1人
-  role:     ほぼ全て(プレイヤーキャラ以外のアセットはGemini)
+  role:     
 
 - title:    星紡ぎの振り子
   category: ゲーム
@@ -290,9 +290,9 @@
   role:     ゲーム全体のロジック部分と、タイトルシーンの演出
 
 - title:    リフレクト コア
-  category: ゲーム
+  category: その他
   date:     "2026-10"
-  lead:     迫り来るノーツを弾いてスコアを稼いでいくリズムゲームです。
+  lead:     迫り来るノーツを弾いてスコアを稼いでいくリズムゲームです。全てを Claude Code に一任して一晩放置して自走させる実験として作らせました。
   url:      https://shopon1128.github.io/ShoponGames_2/ReflectCore/
   link:     play
   image:    { src: /Images/works/reflectcore.jpg, width: 1280, height: 788 }
