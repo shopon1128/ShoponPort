@@ -1,0 +1,18 @@
+---
+layout: default
+title: おしらせ
+description: 山口奏輝のポートフォリオのおしらせ。作品の追加やサイトの更新などを、新しい順に載せています。
+# このページだけで使う CSS(全ページ共通のものは _layouts/default.html で読む)
+styles:
+  - /css/news-list.css
+---
+    <!-- ============================================================
+         おしらせ。中身は _data/news.yml の全件(TOP には新しいものから数件だけを載せている)。
+         一覧の形は _includes/news-list.html
+         ============================================================ -->
+    <section class="section" aria-labelledby="page-title">
+      <h1 class="page-title" id="page-title">おしらせ</h1>
+      <p class="section__lead">作品の追加やサイトの更新などを、新しい順に載せています。</p>
+
+      {% include news-list.html %}
+    </section>

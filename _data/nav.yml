@@ -1,4 +1,4 @@
-# ヘッダーのメニュー(全ページ共通)。上から順に並ぶ
+# ヘッダーのメニュー(全ページ共通)。上から順に並ぶ。並びは TOP ページの中の順番に合わせる
 #   url:          リンク先。サイト内のパスで書く(baseurl の /ShoponPort は付けない)
 #   current_path: このパスのページと、その下のページ(/works/ なら /works/battleai/ も)を開いているとき、
 #                 その項目を現在地として示す。/ だけは、全ページが下に入ってしまうので完全に一致したときだけ
@@ -7,9 +7,6 @@
   url:          /#top
   current_path: /
 
-- title:        おしらせ
-  url:          /#news
-
 - title:        プロフィール
   url:          /profile/
   current_path: /profile/
@@ -17,6 +14,10 @@
 - title:        全作品
   url:          /works/
   current_path: /works/
+
+- title:        おしらせ
+  url:          /news/
+  current_path: /news/
 
 - title:        連絡先
   url:          /#contact

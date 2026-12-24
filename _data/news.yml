@@ -1,10 +1,15 @@
 # おしらせ。どの順に書いても、表示は日付の新しい順に並べ替える。
-# TOP に載せる件数は index.html の news_count で決める
-#   category: サイト / 作品 / イベント
+# TOP に載せる件数は index.html の news_count で決める。全件はおしらせページ(news/index.html)に載る
+#   category: サイト / 作品 / イベント。4文字まで(長い分類を足すなら css/news-list.css の幅も広げる)
+#   works:    題名の中の、リンクにしたい作品名。[ ] に並べる。無いときは書かない。
+#             題名・works・_data/works.yml の title の3つを、空白まで同じ書き方にする
+#             (違うと、題名の後ろに「ありません」と画面に出る)。
+#             行き先は works.yml の url から引くので、url の無い制作中の作品はリンクにならない
 
 - date:     2026-12-24
   category: 作品
   title:    ゲーム「放置ダンジョン」を追加しました
+  works:    [放置ダンジョン]
 
 - date:     2026-12-19
   category: サイト
@@ -13,11 +18,14 @@
 - date:     2026-12-15
   category: 作品
   title:    ゲーム「魔法迷宮」を追加しました
+  works:    [魔法迷宮]
 
 - date:     2026-10-27
   category: 作品
-  title:    ゲーム「ローグTD」「PandoraJack」を追加しました
+  title:    ゲーム「ローグ TD」「PandoraJack」を追加しました
+  works:    [ローグ TD, PandoraJack]
 
 - date:     2026-10-08
   category: 作品
   title:    BattleAI の作品ページにプレイ映像を追加しました
+  works:    [BattleAI]

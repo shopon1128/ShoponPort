@@ -1,0 +1,58 @@
+/* ============================================================
+   news-list.css — おしらせの一覧(_includes/news-list.html)
+   TOP とおしらせページで使う
+   ------------------------------------------------------------
+   面と枠の箱には入れず、罫線で区切った一覧にする。
+   読むだけの一覧まで箱に入れると、作品カードのような触れる物と見分けがつかなくなるため。
+   題名の中の作品名のリンクは、本文のリンク(base.css の a)の見た目のまま使う
+   ============================================================ */
+
+:root {
+  --news-category-width: 6em;   /* 4文字(イベント)まで1行に収まる幅 */
+}
+
+.news-list {
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.news-item {
+  display:               grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  align-items:           baseline;
+  gap:                   var(--space-2) var(--space-5);
+  padding:               var(--space-5) var(--space-2);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.news-item__date {
+  color:                var(--color-text-muted);
+  font-size:            var(--fs-s);
+  font-variant-numeric: tabular-nums;   /* 日付の桁を揃えて、縦に並べたとき読みやすくする */
+  letter-spacing:       0.02em;
+}
+
+/* 分類の文字数(作品/サイト/イベント)が違っても題名の書き出しが揃うよう、幅を固定する */
+.news-item__category {
+  width:         var(--news-category-width);
+  padding:       0 var(--space-2);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+  font-size:     var(--fs-xs);
+  line-height:   1.9;
+  text-align:    center;
+}
+
+/* スマホ幅では、日付と分類を1行目、題名を2行目にする */
+@media (max-width: 767px) {
+  .news-item {
+    grid-template-columns: max-content minmax(0, 1fr);
+    justify-items:         start;
+    gap:                   var(--space-2) var(--space-3);
+    padding-block:         var(--space-4);
+  }
+
+  .news-item__title {
+    grid-column: 1 / -1;
+  }
+}

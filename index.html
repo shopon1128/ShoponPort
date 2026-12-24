@@ -6,11 +6,12 @@ styles:
   - /css/game-window.css
   - /css/profile-card.css
   - /css/skill-parts.css
+  - /css/news-list.css
   - /css/top.css
 scripts:
   - /js/hero-video.js
   - /js/skill-note.js
-news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ一覧ページ(未作成)に載せる
+news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせページ(news/index.html)に載せる
 ---
     <!-- ============================================================
          ヒーロー(開いたときに最初に見える部分)
@@ -157,7 +158,6 @@ news_count: 4   # TOP に載せるおしらせの件数。全件はおしらせ�
 
       {% include news-list.html limit=page.news_count %}
 
-      <!-- おしらせ一覧ページは未作成 -->
       <a class="button section__more" href="{{ '/news/' | relative_url }}">もっとみる<span class="visually-hidden">(おしらせ)</span></a>
     </section>
 

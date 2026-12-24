@@ -1,15 +1,35 @@
 {%- comment -%}
-  おしらせの一覧。TOP とおしらせ一覧ページで使う
+  おしらせの一覧。TOP とおしらせページで使う
   使い方: include の引数 limit に件数を渡す。省くと全件
+          置くページの front matter の styles に /css/news-list.css を足す(一覧の見た目はそこにある)
   _data/news.yml は書く順を問わないので、並べ替え(日付の新しい順)はここで必ず行う
+  news.yml の works に書いた作品名を題名の中から探し、その文字をリンクにする。
+  行き先は _data/works.yml から引く(作品ページを移したとき、古い URL が残らないように)。
+  作品名の書き間違いは、黙ってリンクを省くと気づけないので、題名の後ろに文で出す(_layouts/work.html と同じ)。
+  url の無い制作中の作品は間違いではないので、リンクにせず、文も出さない
 {%- endcomment -%}
 {%- assign news_items = site.data.news | sort: "date" | reverse -%}
 <ul class="news-list">
         {%- for item in news_items limit: include.limit %}
+        {%- assign title_html = item.title %}
+        {%- assign title_error = "" %}
+        {%- for work_title in item.works %}
+        {%- assign work = site.data.works | where: "title", work_title | first %}
+        {%- if work == nil %}
+        {%- capture title_error %}{{ title_error }}(_data/works.yml に title が {{ work_title }} の作品がありません){% endcapture %}
+        {%- elsif item.title contains work_title %}
+        {%- if work.url %}
+        {%- capture work_link %}<a href="{{ work.url | relative_url }}">{{ work_title }}</a>{% endcapture %}
+        {%- assign title_html = title_html | replace_first: work_title, work_link %}
+        {%- endif %}
+        {%- else %}
+        {%- capture title_error %}{{ title_error }}(題名の中に {{ work_title }} がありません){% endcapture %}
+        {%- endif %}
+        {%- endfor %}
         <li class="news-item">
           <time class="news-item__date" datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%Y.%m.%d' }}</time>
           <span class="news-item__category">{{ item.category }}</span>
-          <p class="news-item__title">{{ item.title }}</p>
+          <p class="news-item__title">{{ title_html }}{{ title_error }}</p>
         </li>
         {%- endfor %}
       </ul>
