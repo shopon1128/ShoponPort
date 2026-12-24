@@ -32,6 +32,18 @@
   team:     1人
   role:     設計・分析・判断・検証のすべて(実装は Claude Code と共同)
 
+- title:    GRADIENT
+  category: ゲーム
+  status:   制作中
+  lead:    プレイヤーの動きの癖を見抜いて最適な攻撃を組み立てるAIと1対1で戦うアクションゲーム。BattleAIの反省を生かしてメモリの負荷を減らし、高速に大量の試合を表示なしで回せる仕組みを作っています。
+  image:    { src: /Images/works/GRADIENT.jpeg, width: 1280, height: 720 }
+  genres:   [アクション, 2D]
+  tags:     [C++,ゲームAI]
+  pickup:   true
+  period:   2ヶ月
+  team:     1人
+  role:     設計・分析・判断・検証のすべて(実装は Claude Code と共同)
+
 - title:    テリトリー
   category: ゲーム
   status:   制作中
@@ -44,32 +56,18 @@
   team:     21人
   role:     プレイヤーの設計・実装、複数モニターでのマルチプレイの実装など
 
-- title:    BookLib
-  category: アプリ
-  date:     "2026-07"
-  lead:    フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
-  url:      https://shopon1128.github.io/Kana-Port/Apps/BookLib/
-  image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
-  tags:     [Python, SQLite]
-  pickup:   true
-  period:   1週間
-  team:     1人
-  role:     DB設計や要件定義など(実装は Claude Code と共同)
-
-# ---- ここから下は旧サイト(Kana-Port)の作品一覧から移した作品。並びは旧サイトの推し順のまま ----
-
-- title:    Fight of Intelligence
+- title:    ステルスバナナ
   category: ゲーム
-  date:     "2025-07"
-  lead:     10×10のマス目の上で、6種類の駒を動かして相手を全滅させたら勝ちのターン制ボードゲームです。視覚的なわかりやすさを意識して作りました。
-  url:      https://shopon1128.github.io/Kana-Port/Games/FightInt/
-  link:     detail
-  image:    { src: /Images/works/fightint.jpg, width: 1280, height: 804 }
-  genres:   [戦略, 2D, 対戦]
-  tags:     [C++]
-  period:   3週間
+  date:     "2026-11"
+  lead:     三猿をモチーフとしたAIたちからバナナを盗み出すステルスアクションゲーム。プレイヤーが居そうかどうかを確率分布で持ち、AIたちが情報交換しながらプレイヤーを探すステートベースAIを実装しました。情報の種類を視界と音で分け、見ざるは視界が狭く、聞かざるは音で情報が得れず、言わざるは音で情報が伝えれないという風にして、3体のAIに個性を持たせました。
+  url:      https://shopon1128.github.io/ShoponGames_2/StealthBanana
+  link:     play
+  image:    { src: /Images/works/stealthbanana.jpg, width: 1280, height: 718 }
+  genres:   [ステルス, アクション, 2D]
+  tags:     [Python, ゲームAI]
+  period:   3日
   team:     1人
-  role:
+  role:     ほぼ全て(アセット生成は Claude Code)
 
 - title:    BACKFIRE
   category: ゲーム
@@ -95,33 +93,31 @@
   tags:     [Unity, "C#"]
   period:   5日
   team:     1人
-  role:
+  role:     ほぼ全て(アセット生成は Claude Code と Muse)
 
-- title:    ローグ TD
+- title:    BookLib
+  category: アプリ
+  date:     "2026-07"
+  lead:    フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
+  url:      https://shopon1128.github.io/Kana-Port/Apps/BookLib/
+  image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
+  tags:     [Python, SQLite]
+  period:   1週間
+  team:     1人
+  role:     DB設計や要件定義など(実装は Claude Code と共同)
+
+- title:    放置ダンジョン
   category: ゲーム
-  date:     "2026-10"
-  lead:     タワーディフェンス × ローグライクの2Dゲーム。12種類のキャラそれぞれに強みがあり、手持ちのキャラによっていろんな戦術が取れます。ダメージ計算にアルテリオス計算式を用いており、打点と手数のバランスを調整しました。
-  url:      https://shopon1128.github.io/ShoponGames_2/RogueTD
+  date:     "2026-12"
+  lead:     キャラたちを育てて進む放置ゲームです。無量大数をも超える値(2^(2^63)まで)を扱える浮動小数点数型を自作し、たくさんインフレできるようにしました。有効数字は16桁です。
+  url:      https://shopon1128.github.io/ShoponGames_2/HoutiDungeon/
   link:     play
-  image:    { src: /Images/works/roguetd.jpg, width: 1280, height: 832 }
-  genres:   [タワーディフェンス, ローグライク, 2D]
+  image:    { src: /Images/works/HoutiDungeon.jpeg, width: 1280, height: 591 }
+  genres:   [放置, 2D]
   tags:     [Unity, "C#"]
-  period:   3日
+  period:   1日
   team:     1人
-  role:
-
-- title:    ステルスバナナ
-  category: ゲーム
-  date:     "2026-11"
-  lead:     三猿をモチーフとしたAIたちからバナナを盗み出すステルスアクションゲーム。プレイヤーが居そうかどうかを確率分布で持ち、AIたちが情報交換しながらプレイヤーを探すステートベースAIを実装しました。情報の種類を視界と音で分け、見ざるは視界が狭く、聞かざるは音で情報が得れず、言わざるは音で情報が伝えれないという風にして、3体のAIに個性を持たせました。
-  url:      https://shopon1128.github.io/ShoponGames_2/StealthBanana
-  link:     play
-  image:    { src: /Images/works/stealthbanana.jpg, width: 1280, height: 718 }
-  genres:   [ステルス, アクション, 2D]
-  tags:     [Python, ゲームAI]
-  period:   3日
-  team:     1人
-  role:
+  role:     ほぼ全て(アセット生成は Claude Code)
 
 - title:    誤発射注意報！
   category: ゲーム
@@ -134,7 +130,7 @@
   tags:     [Unity, "C#","チーム開発"]
   period:   3週間
   team:     2人
-  role:
+  role:     タイトルとリザルト、発射演出などの見た目に関する部分
 
 - title:    PandoraJack
   category: ゲーム
@@ -147,7 +143,33 @@
   tags:     [Unity, "C#"]
   period:   3週間
   team:     1人
-  role:
+  role:     ほぼ全て(アセット生成は Claude Code と Muse)
+
+- title:    Fight of Intelligence
+  category: ゲーム
+  date:     "2025-07"
+  lead:     10×10のマス目の上で、6種類の駒を動かして相手を全滅させたら勝ちのターン制ボードゲームです。視覚的なわかりやすさを意識して作りました。
+  url:      https://shopon1128.github.io/Kana-Port/Games/FightInt/
+  link:     detail
+  image:    { src: /Images/works/fightint.jpg, width: 1280, height: 804 }
+  genres:   [戦略, 2D, 対戦]
+  tags:     [C++]
+  period:   3週間
+  team:     1人
+  role:     
+
+- title:    ローグ TD
+  category: ゲーム
+  date:     "2026-10"
+  lead:     タワーディフェンス × ローグライクの2Dゲーム。12種類のキャラそれぞれに強みがあり、手持ちのキャラによっていろんな戦術が取れます。ダメージ計算にアルテリオス計算式を用いており、打点と手数のバランスを調整しました。
+  url:      https://shopon1128.github.io/ShoponGames_2/RogueTD
+  link:     play
+  image:    { src: /Images/works/roguetd.jpg, width: 1280, height: 832 }
+  genres:   [タワーディフェンス, ローグライク, 2D]
+  tags:     [Unity, "C#"]
+  period:   3日
+  team:     1人
+  role:     ほぼ全て(アセット生成は Claude Code)
 
 - title:    Splash IGO
   category: ゲーム
@@ -173,7 +195,7 @@
   tags:     [Unity, "C#"]
   period:   1週間
   team:     1人
-  role:
+  role:     ほぼ全て(プレイヤーキャラ以外のアセットはGemini)
 
 - title:    星紡ぎの振り子
   category: ゲーム
@@ -269,7 +291,7 @@
 - title:    リフレクト コア
   category: ゲーム
   date:     "2026-10"
-  lead:     迫り来るノーツを弾いてスコアを稼いでいくリズムゲームです。弾いた時の音やエフェクトで、気持ちよくなれるようにこだわりました。
+  lead:     迫り来るノーツを弾いてスコアを稼いでいくリズムゲームです。
   url:      https://shopon1128.github.io/ShoponGames_2/ReflectCore/
   link:     play
   image:    { src: /Images/works/reflectcore.jpg, width: 1280, height: 788 }
@@ -277,7 +299,7 @@
   tags:     [Unity, "C#"]
   period:   3時間
   team:     1人
-  role:
+  role:     なし(全てを Claude Code に一任して一晩放置して自走させる実験)
 
 - title:    3パズル
   category: ゲーム

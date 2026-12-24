@@ -2,6 +2,10 @@
 # TOP に載せる件数は index.html の news_count で決める
 #   category: サイト / 作品 / イベント
 
+- date:     2026-12-24
+  category: 作品
+  title:    ゲーム「放置ダンジョン」を追加しました
+
 - date:     2026-12-19
   category: サイト
   title:    ポートフォリオのリニューアルを開始しました
