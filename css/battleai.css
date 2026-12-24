@@ -1,6 +1,6 @@
 /* ============================================================
    battleai.css — BattleAI の作品ページ(works/battleai/)だけで使うスタイル
-   ページの枠・遊ぶボタン・要約・章・表・引き出しは work-detail.css、映像の窓は game-window.css
+   ページの枠・遊ぶボタン・要約・章・表・引き出しは work-detail.css、映像の窓は game-window.css、音の試聴は sound-list.css
    ============================================================ */
 
 :root {
@@ -13,8 +13,6 @@
 
   --problem-title-size: 1.375rem;  /* 22px。ほかの章の小見出し(20px)より一段強くする */
   --problem-text:       #c4cacc;   /* 白い見出しと差を付けた本文。背景に対して 11:1 以上あり、読みやすさは落ちない */
-
-  --sound-button-size: var(--tap-size);
 }
 
 /* ---------- 戦術 ---------- */
@@ -199,89 +197,6 @@
 
 .versus + p {
   margin-top: var(--space-5);
-}
-
-/* ---------- 試聴 ----------
-   再生は js/sound-player.js。進み具合の --progress(0〜1)も JS が書き込む */
-.sound-list {
-  list-style: none;
-}
-
-.sound-item {
-  position:              relative;
-  display:               grid;
-  grid-template-columns: var(--sound-button-size) minmax(0, 1fr) auto;
-  align-items:           center;
-  gap:                   var(--space-4);
-  padding-block:         var(--space-3);
-  border-bottom:         1px solid var(--color-line);
-}
-
-.sound-item::after {
-  content:    "";
-  position:   absolute;
-  bottom:     -1px;
-  left:       0;
-  width:      calc(var(--progress, 0) * 100%);
-  height:     1px;
-  background: var(--color-accent);
-}
-
-.sound-play {
-  display:       grid;
-  place-items:   center;
-  width:         var(--sound-button-size);
-  height:        var(--sound-button-size);
-  border:        1px solid var(--color-line-ui);
-  border-radius: var(--radius-s);
-}
-
-.sound-play:hover,
-.is-playing .sound-play {
-  border-color: var(--color-accent);
-}
-
-/* 再生の三角。文字(▶)は iOS で絵文字に化けることがあるので、枠線で描く */
-.sound-play::before {
-  content:      "";
-  margin-left:  3px;   /* 三角は重心が左に寄って見えるので、少し右へずらす */
-  border-style: solid;
-  border-width: 6px 0 6px 10px;
-  border-color: transparent transparent transparent var(--color-text);
-}
-
-/* 再生中は停止の四角 */
-.is-playing .sound-play::before {
-  width:       10px;
-  height:      10px;
-  margin-left: 0;
-  border:      0;
-  background:  var(--color-accent);
-}
-
-.sound__name {
-  font-size:   var(--fs-s);
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.sound__meta {
-  margin-left: var(--space-2);
-  color:       var(--color-text-muted);
-  font-size:   var(--fs-xs);
-  font-weight: 400;
-}
-
-.chapter .sound__desc {
-  margin-top:  0;
-  color:       var(--color-text-muted);
-  font-size:   var(--fs-xs);
-}
-
-.sound-time {
-  color:                var(--color-text-muted);
-  font-size:            var(--fs-xs);
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 767px) {

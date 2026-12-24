@@ -1,0 +1,32 @@
+/* ============================================================
+   craft-tools.css — AssetCraftTools の作品ページ(works/craft-tools/)だけで使うスタイル
+   ページの枠・ボタン・要約・章・並べた画像は work-detail.css、音の試聴は sound-list.css
+   ============================================================ */
+
+/* 動きを減らす設定の人には静止画を出すため、GIF を picture で包んでいる */
+.motion {
+  display: block;
+}
+
+/* ページの先頭では、包んだ picture の上端を横の目次とそろえる(work-detail.css の :first-child は中の画像に効かない) */
+.motion:first-child > .cover {
+  margin-top: 0;
+}
+
+/* 大きく見せる画像の説明。並べた画像の説明(.figure-grid figcaption)と間をそろえる */
+.cover + .note {
+  margin-top: var(--space-2);
+}
+
+/* 試聴リストの上に置く、どのゲームの音かの説明 */
+.sound-game {
+  margin-top:  var(--space-6);
+  font-size:   var(--fs-m);
+  font-weight: 700;
+}
+
+.chapter .sound-game__text {
+  margin-top: var(--space-1);
+  color:      var(--color-text-muted);
+  font-size:  var(--fs-s);
+}

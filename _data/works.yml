@@ -83,6 +83,18 @@
   team:     10人(チーム制作)
   role:     プログラマーとしてプレイヤーの操作やイベント、リザルトなどの実装
 
+- title:    AssetCraftTools
+  category: その他
+  date:     "2026-12"
+  lead:     ClaudeCode に3Dモデルやドット絵などのアセットを生成させるのに使えるツールです。
+  url:      /works/craft-tools/
+  link:     detail
+  image:    { src: /Images/works/crafttools.jpg, width: 1280, height: 800 }
+  tags:     [Python, Blender, Claude]
+  period:   3ヶ月
+  team:     1人
+  role:     企画・設計・判断・検証(実装は Claude Code と共同)
+
 - title:    魔法迷宮
   category: ゲーム
   date:     "2026-12"

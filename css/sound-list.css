@@ -1,0 +1,90 @@
+/* ============================================================
+   sound-list.css — 音の試聴リスト。作品ページで使う
+   置くページの front matter の styles に /css/sound-list.css、scripts に /js/sound-player.js を足す。
+   再生は js/sound-player.js。進み具合の --progress(0〜1)も JS が書き込む
+   ============================================================ */
+
+:root {
+  --sound-button-size: var(--tap-size);
+}
+
+.sound-list {
+  list-style: none;
+}
+
+.sound-item {
+  position:              relative;
+  display:               grid;
+  grid-template-columns: var(--sound-button-size) minmax(0, 1fr) auto;
+  align-items:           center;
+  gap:                   var(--space-4);
+  padding-block:         var(--space-3);
+  border-bottom:         1px solid var(--color-line);
+}
+
+.sound-item::after {
+  content:    "";
+  position:   absolute;
+  bottom:     -1px;
+  left:       0;
+  width:      calc(var(--progress, 0) * 100%);
+  height:     1px;
+  background: var(--color-accent);
+}
+
+.sound-play {
+  display:       grid;
+  place-items:   center;
+  width:         var(--sound-button-size);
+  height:        var(--sound-button-size);
+  border:        1px solid var(--color-line-ui);
+  border-radius: var(--radius-s);
+}
+
+.sound-play:hover,
+.is-playing .sound-play {
+  border-color: var(--color-accent);
+}
+
+/* 再生の三角。文字(▶)は iOS で絵文字に化けることがあるので、枠線で描く */
+.sound-play::before {
+  content:      "";
+  margin-left:  3px;   /* 三角は重心が左に寄って見えるので、少し右へずらす */
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent var(--color-text);
+}
+
+/* 再生中は停止の四角 */
+.is-playing .sound-play::before {
+  width:       10px;
+  height:      10px;
+  margin-left: 0;
+  border:      0;
+  background:  var(--color-accent);
+}
+
+.sound__name {
+  font-size:   var(--fs-s);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.sound__meta {
+  margin-left: var(--space-2);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+  font-weight: 400;
+}
+
+.chapter .sound__desc {
+  margin-top:  0;
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+.sound-time {
+  color:                var(--color-text-muted);
+  font-size:            var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}

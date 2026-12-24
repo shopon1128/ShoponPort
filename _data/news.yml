@@ -6,6 +6,11 @@
 #             (違うと、題名の後ろに「ありません」と画面に出る)。
 #             行き先は works.yml の url から引くので、url の無い制作中の作品はリンクにならない
 
+- date:     2026-12-25
+  category: 作品
+  title:    ツール「AssetCraftTools」を追加しました
+  works:    [AssetCraftTools]
+
 - date:     2026-12-24
   category: 作品
   title:    ゲーム「放置ダンジョン」を追加しました

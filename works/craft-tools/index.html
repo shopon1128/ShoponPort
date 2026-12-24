@@ -1,0 +1,243 @@
+---
+layout: work
+title: AssetCraftTools
+description: 3Dキャラクター・ドット絵・UI・効果音・BGM を、Claude Code に言葉で頼んで作るためのツール一式。実際にゲームで使った素材と、赤ペンで直しを頼める確認画面を紹介しています。
+styles:
+  - /css/sound-list.css
+  - /css/craft-tools.css
+scripts:
+  - /js/sound-player.js
+tech: [Claude Code, Python, Blender, NumPy / SciPy, Pillow, JavaScript, Unity, "C#"]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: about,  title: どんなツールか }
+  - { id: assets, title: ゲームで使った素材 }
+  - { id: review, title: 赤ペンで直しを頼む }
+  - { id: design, title: 工夫したところ }
+  - { id: start,  title: 使い方 }
+  - { id: status, title: 現在の状態 }
+repo: https://github.com/shopon1128/AssetCraftTools
+# 試聴できる音。どれもゲームで鳴っているもの(sounds/ に圧縮した写しを置く)。
+# game は _data/works.yml の title と同じ書き方にする(行き先をそこから引く)
+sound_groups:
+  - game: 星紡ぎの振り子
+    text: ピアノとヴァイオリンを主役にした、室内楽の曲です。
+    items:
+      - { file: starpendulum_meteor.m4a,   name: 流星の舞曲,       meta: Eマイナー / 112BPM, time: "0:54", desc: "3曲でいちばん速い舞曲" }
+      - { file: starpendulum_nocturne.m4a, name: 月影のノクターン, meta: Aマイナー / 80BPM,  time: "1:16", desc: "3曲でいちばん遅い夜想曲" }
+  - game: 誤発射注意報！
+    text: ゆるい日常のポップです。
+    items:
+      - { file: gohassha_title.m4a, name: タイトル, meta: Cメジャー / 112BPM, time: "0:51", desc: "ウクレレのかき鳴らしと口笛" }
+  - game: 魔法迷宮
+    text: 木琴やファゴットなどのおもちゃ箱のような楽器を、短調と速い刻みで不穏に寄せました。
+    items:
+      - { file: magicdungeon_explore.m4a,       name: 探索,           meta: 132BPM,             time: "0:43", desc: "石の地下室の響きを付けた、迷宮を歩くときの曲" }
+      - { file: magicdungeon_last_boss.m4a,     name: ラスボス,       meta: Dマイナー / 166BPM, time: "0:34", desc: "鐘・弦・太鼓・鎖を全部重ねた曲" }
+      - { file: magicdungeon_fireball.m4a,      name: 火球,           desc: "魔法の効果音。20種類の魔法は、素材や響きを変えて聞き分けられるようにした" }
+      - { file: magicdungeon_meteor_impact.m4a, name: メテオの着弾,   desc: "落下する音とは分けて、着弾の瞬間に鳴らす" }
+      - { file: magicdungeon_chest_open.m4a,    name: 宝箱を開ける,   desc: "蝶番がきしみ、中の金貨が鳴る" }
+---
+{%- assign images = page.url | append: "images/" | relative_url -%}
+{%- assign sounds = page.url | append: "sounds/" | relative_url -%}
+{%- comment -%} ゲームの行き先と画面の画像は _data/works.yml から引く。題名を変えたら、ここと sound_groups の game も直す {%- endcomment -%}
+{%- assign magicdungeon = site.data.works | where: "title", "魔法迷宮" | first -%}
+{%- assign houtidungeon = site.data.works | where: "title", "放置ダンジョン" | first -%}
+{%- assign gohassha = site.data.works | where: "title", "誤発射注意報！" | first -%}
+<picture class="motion">
+  <source srcset="{{ images }}eight_directions_still.png" media="(prefers-reduced-motion: reduce)">
+  <img class="cover" src="{{ images }}eight_directions.gif" alt="ツールで作った3体のドット絵が、それぞれ8つの向きで動いている。上から、青い帽子の魔法使い、狐の耳と尾を持つ術師、角のある魔王" width="1152" height="436">
+</picture>
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ page.repo }}">GitHub で見る</a>
+    <a class="button" href="{{ page.repo }}/blob/main/Claude_CraftTools/README.md#導入">導入の手順を読む</a>
+    <p class="play__note">MIT ライセンスで公開しています。</p>
+  </div>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>3Dキャラクター・ドット絵・UI・音を、Claude Code に言葉で頼んで作れるツール一式を作った</li>
+    <li>できた素材はブラウザで動かして確かめ、直してほしい所に赤ペンで描いて伝えられる</li>
+    <li>ゲーム制作で得た技術と失敗の記録を、共通の部品・自動の検査・手引きの形にまとめた</li>
+  </ul>
+  <dl class="summary__stats">
+    <div><dt>元になったゲーム</dt><dd>11本</dd></div>
+    <div><dt>素材を使った公開中のゲーム</dt><dd>5本</dd></div>
+    <div><dt>スキル</dt><dd>6つ</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     どんなツールか
+     ============================================================ -->
+<section class="chapter" id="about" aria-labelledby="about-title">
+  {% include chapter-title.html id="about" %}
+  <p>ゲームの素材を、Claude Code に言葉で頼んで作るためのツール一式です。プロジェクトにコピーして「8方向に歩く敵が欲しい」「ジャンプの SE が欲しい」のように頼むと、内容に合ったスキルが動き、Python と Blender で素材を生成して、ゲームに入れられる形で書き出します。</p>
+  <p>ゲームごとに作っていた素材生成のコードと、そこで起きた失敗の記録を、次の作品でも使えるように1つにまとめました。<a href="{{ '/works/model-pl/' | relative_url }}">Claude Codeを用いた3Dモデルの生成</a>での試行錯誤も、その1つです。</p>
+
+  <dl class="definition-list">
+    <div><dt>人型キャラクター(<code>craft-character</code>)</dt><dd>体・顔・髪・服を組み合わせた3Dモデルと、その動き。Unity の Humanoid 用のボーンとウェイトを付けて、FBX で書き出します。</dd></div>
+    <div><dt>ドット絵(<code>craft-sprite</code>)</dt><dd>見下ろし8方向と横向きのキャラクター、エフェクト、背景。PNG と、コマの並びを書いた JSON で書き出します。</dd></div>
+    <div><dt>UI 画像(<code>craft-ui</code>)</dt><dd>枠・カード・ロゴなど、ドット絵ではない滑らかな絵。</dd></div>
+    <div><dt>音(<code>craft-sound</code>)</dt><dd>効果音・BGM・ジングル。録音した素材は使わず、すべて計算で合成します。</dd></div>
+    <div><dt>小道具(<code>craft-model</code>)</dt><dd>武器・道具・家具・建物など、変形しない3Dモデル。</dd></div>
+    <div><dt>確認と直し(<code>craft-review</code>)</dt><dd>できた素材をブラウザで確かめ、<a href="#review">赤ペンとコメントで直しを頼む画面</a>。</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     ゲームで使った素材
+     ============================================================ -->
+<section class="chapter" id="assets" aria-labelledby="assets-title">
+  {% include chapter-title.html id="assets" %}
+  <p>このツールで作り、実際にゲームへ入れた素材です。ゲームはどれもブラウザで遊べます。</p>
+
+  <h3 class="chapter__heading">見下ろし8方向のドット絵</h3>
+  <p>キャラクターを球や筒などの立体の部品で組み、8つの向きから見た絵を1つの定義から描きます。髪・武器・しっぽの位置と前後関係を向きごとに計算するので、<strong>どの向きでも同じキャラクターに見えます</strong>。ページの冒頭で動いているのも、次の2作のキャラクターです。</p>
+  <div class="figure-grid">
+    <figure>
+      <picture class="motion">
+        <source srcset="{{ images }}magicdungeon_sprites_still.png" media="(prefers-reduced-motion: reduce)">
+        <img src="{{ images }}magicdungeon_sprites.gif" alt="魔法迷宮の素材。武器を振る3体のボスと、火や氷などの魔法を表す7つの玉が動いている" width="800" height="500" loading="lazy">
+      </picture>
+      <figcaption>素材: ボスと、拾うと魔法が手に入る玉。プレイヤーとほかの敵、魔法のエフェクト、壁、タイトルの背景も作りました。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ magicdungeon.image.src | relative_url }}" alt="魔法迷宮のゲーム画面。石の迷宮で、プレイヤーが闇の魔術師と戦っている" width="{{ magicdungeon.image.width }}" height="{{ magicdungeon.image.height }}" loading="lazy">
+      <figcaption>ゲーム画面: <a href="{{ magicdungeon.url | relative_url }}">魔法迷宮をブラウザで遊ぶ</a></figcaption>
+    </figure>
+    <figure>
+      <picture class="motion">
+        <source srcset="{{ images }}houtidungeon_party_still.png" media="(prefers-reduced-motion: reduce)">
+        <img src="{{ images }}houtidungeon_party.gif" alt="放置ダンジョンの素材。剣を持つ白髪の少女、盾を持つ黒い鎧、狐の術師、巫女の4人が待機している" width="800" height="500" loading="lazy">
+      </picture>
+      <figcaption>素材: 体形の違うパーティの4人。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ houtidungeon.image.src | relative_url }}" alt="放置ダンジョンのゲーム画面。レンガの通路で、狐の術師たちが戦っている" width="{{ houtidungeon.image.width }}" height="{{ houtidungeon.image.height }}" loading="lazy">
+      <figcaption>ゲーム画面: <a href="{{ houtidungeon.url | relative_url }}">放置ダンジョンをブラウザで遊ぶ</a></figcaption>
+    </figure>
+  </div>
+
+  <h3 class="chapter__heading">人型の3Dモデル</h3>
+  <p>服から体が突き抜けていないか、ボーンに付いていない頂点やメッシュの穴が無いかを自動で検査し、<strong>見つかれば書き出しを止めます</strong>。崩れたモデルが、そのままゲームに入ることを防ぐためです。</p>
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ images }}gohassha_models.jpg" alt="誤発射注意報！の素材。赤と白のロケットの前に、宇宙飛行士・作業員・会社員・子ども・観光客の3Dモデルが並んでいる" width="1280" height="800" loading="lazy">
+      <figcaption>素材: 人物とロケットを、紹介用に並べたもの。人物の動き、管制室、発射台、街も作りました。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ gohassha.image.src | relative_url }}" alt="誤発射注意報！のゲーム画面。管制室の正面のモニターに、ロケットと、その前に並ぶ4人の宇宙飛行士が映っている" width="{{ gohassha.image.width }}" height="{{ gohassha.image.height }}" loading="lazy">
+      <figcaption>ゲーム画面: <a href="{{ gohassha.url | relative_url }}">誤発射注意報！をブラウザで遊ぶ</a></figcaption>
+    </figure>
+  </div>
+
+  <h3 class="chapter__heading" id="sound">BGM と効果音</h3>
+  <p>ゲームで鳴っている音の一部です。左のボタンを押すと、このページで再生します。</p>
+  {%- for group in page.sound_groups %}
+  {%- assign game = site.data.works | where: "title", group.game | first %}
+  <h4 class="sound-game">{% if game %}<a href="{{ game.url | relative_url }}">{{ group.game }}</a>{% else %}_data/works.yml に title が {{ group.game }} の作品がありません{% endif %}</h4>
+  <p class="sound-game__text">{{ group.text }}</p>
+  <ul class="sound-list">
+    {%- for sound in group.items %}
+    <li class="sound-item">
+      <a class="sound-play" href="{{ sounds }}{{ sound.file }}" aria-label="{{ group.game }}の{{ sound.name }}を再生"></a>
+      <div>
+        <p class="sound__name">{{ sound.name }}{% if sound.meta %}<span class="sound__meta">{{ sound.meta }}</span>{% endif %}</p>
+        <p class="sound__desc">{{ sound.desc }}</p>
+      </div>
+      {%- if sound.time %}
+      <span class="sound-time">{{ sound.time }}</span>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endfor %}
+</section>
+
+<!-- ============================================================
+     赤ペンで直しを頼む
+     ============================================================ -->
+<section class="chapter" id="review" aria-labelledby="review-title">
+  {% include chapter-title.html id="review" %}
+  <p>「足をもう少し高く」と言葉で頼んでも、どのコマのどの足かまでは伝わりません。そこで、<strong>素材の上に直接描いて伝えられる確認画面</strong>を作りました。</p>
+  <img class="cover" src="{{ images }}review_motion.png" alt="確認画面。魔法迷宮のプレイヤーの歩きを3コマ目で止め、足元を赤い丸で囲んである。右の欄には「足をもう少し高く上げて、元気に歩かせたい」と書いてある" width="1920" height="1200" loading="lazy">
+  <p class="note">魔法迷宮のプレイヤーの歩きを、3コマ目で止めて赤ペンを入れたところ。</p>
+
+  <h3 class="chapter__heading">直しの流れ</h3>
+  <ol class="chapter__list">
+    <li>素材ができると、Claude が確認画面の URL を渡す</li>
+    <li>ブラウザで開き、直してほしい所に描くか、コメントを書く(自動で保存される)</li>
+    <li>チャットで「確認して」と送る</li>
+    <li>Claude が、赤ペンの入った絵とコメントを読んで直す</li>
+  </ol>
+
+  <h3 class="chapter__heading">素材の種類ごとの確かめ方</h3>
+  <dl class="definition-list">
+    <div><dt>動き</dt><dd>8方向を切り替えながら再生します。1コマずつ送る、速さを 1/2・1/4 に落とすこともできます。描き始めると止まり、赤はそのコマに付きます。</dd></div>
+    <div><dt>絵</dt><dd>3Dキャラクターは、正面・横・斜め・上・顔の寄り・ポーズを付けた姿から選んで見られます。</dd></div>
+    <div><dt>音</dt><dd>聞きながら、気になった所の再生位置をコメントに書き込めます。</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     工夫したところ
+     ============================================================ -->
+<section class="chapter" id="design" aria-labelledby="design-title">
+  {% include chapter-title.html id="design" %}
+
+  <h3 class="chapter__heading">完成品ではなく、作り変える出発点にした</h3>
+  <p>最初は、ツール本体には手を入れず、新しい版で上書きして使う作りでした。ところが、最初に使った誤発射注意報！で髪のない人物を作ろうとしたとき、Claude は手持ちの肌色の部品を頭にかぶせて済ませ、継ぎ目が出てしまいました。</p>
+  <p>過去の作品から抜き出した部品は、次の作品では必ず足りなくなります。そこで、<strong>コピーした後のツールはそのプロジェクトのもの</strong>とし、足りなければ Claude が本体を読んで直す、という決まりに変えました。頭の形を変えられるように本体を直すと、きれいに作れました。</p>
+
+  <h3 class="chapter__heading">ツールにある音だけで作らせない</h3>
+  <p>星紡ぎの振り子で「綺麗な感じ」の曲を頼むと、ツールにある電子音だけで作られました。使える音色の一覧が、そのまま<strong>選択肢の上限になっていた</strong>のです。</p>
+  <p>先に「この曲を人が演奏するなら、何で弾くか」を決め、ツールに無い楽器なら足してから作る、という順番に変えました。このときに加わったのが、<a href="#sound">上で試聴できる</a>ピアノとヴァイオリンの音です。</p>
+
+  <h3 class="chapter__heading">失敗を、検査と手引きに変える</h3>
+  <p>過去の作品で起きた失敗のうち、機械で見つけられるものは自動の検査に、残りは Claude が作る前に読む「落とし穴集」にしました。</p>
+  <p>検査そのものも直しています。服の突き抜けの検査に通ったのに、太い体格で肩が服から出ていたことがありました。調べると、服の頂点だけを体と比べていて、<strong>頂点と頂点の間が体の内側を通っている</strong>のを見逃していました。今は、間の点も比べています。</p>
+
+  <h3 class="chapter__heading">過去のゲームの素材で、壊れていないかを確かめる</h3>
+  <p>ツールには、過去の作品の素材の定義を手本として入れてあります。本体を直したら手本を書き出し直し、直す前の絵や音と同じかを画素やバイトの単位で比べます。機能を足したせいで前の作品の素材が変わってしまうことに、すぐ気づけます。</p>
+</section>
+
+<!-- ============================================================
+     使い方
+     ============================================================ -->
+<section class="chapter" id="start" aria-labelledby="start-title">
+  {% include chapter-title.html id="start" %}
+  <ol class="chapter__list">
+    <li><a href="{{ page.repo }}">GitHub</a> からダウンロードし、<code>Claude_CraftTools</code> の中の <code>.claude</code> と <code>Tools</code> を、Unity プロジェクトのルートへコピーする</li>
+    <li><code>sh Tools/CraftTools/setup.sh</code> を実行して、Python の環境を作る(初回だけ)</li>
+    <li>Claude Code に「プレイヤーキャラを3人作って」のように頼む</li>
+  </ol>
+  <p>コピーのコマンドと動作の確かめ方は、<a href="{{ page.repo }}/blob/main/Claude_CraftTools/README.md#導入">導入の手順</a>にまとめてあります。</p>
+
+  <h3 class="chapter__heading">必要なもの</h3>
+  <ul class="chapter__list">
+    <li>macOS</li>
+    <li>Python 3</li>
+    <li>Blender 3.4(3Dモデルを作る場合)</li>
+    <li>Claude Code などの AI エージェント</li>
+  </ul>
+
+  <h3 class="chapter__heading">頼み方のコツ</h3>
+  <p>最初に「ツールは好きに魔改造して」と伝えると、手持ちの部品で済ませず、作品に合わせてツール本体から直すようになります。形は合っているのに面白みがないときは、「生成したものがツールに従順すぎる」と指摘するのが効きます。</p>
+</section>
+
+<!-- ============================================================
+     現在の状態。ツールの README の「現在の状態」と合わせる
+     ============================================================ -->
+<section class="chapter" id="status" aria-labelledby="status-title">
+  {% include chapter-title.html id="status" %}
+  <ul class="chapter__list">
+    <li>素材の生成と書き出しは、6つのスキルのどれも動きます。</li>
+    <li>3Dの動きは、決まった向きから描いた絵で確かめます。モデルを自由に回しながらの確認は、まだできません。</li>
+    <li>ドット絵を Unity へ自動で取り込む C# は、コンパイルまで確認済みで、Unity 上での動作は未確認です。</li>
+  </ul>
+</section>
