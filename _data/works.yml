@@ -5,7 +5,8 @@
 #             公開前の制作中の作品は書かない(新しい順では先頭に並ぶ)
 #   status:   制作中など、完成していない作品だけに書く
 #   url:      行き先。無い作品は書かない(タイトルがリンクにならない)。
-#             新サイトの作品ページができるまでは旧サイト(Kana-Port)の詳細ページを指す
+#             作品ページ(works/<名前>/index.html)がある作品は、そのページの URL を /works/<名前>/ の形で書く。
+#             作品ページは、この url が自分の URL と同じ作品を探して題名や紹介文を引く(_layouts/work.html)
 #   link:     行き先の種類。detail(詳細ページ)/ play(ブラウザで遊べるページ)。書かなければ detail。
 #             カードに触れたときに画像へ重ねる文言は _data/work_links.yml で決める
 #   image:    サムネイル。無い作品は書かない(「画像準備中」の枠になる)。幅 1280px 以下に縮めて置く
@@ -73,7 +74,7 @@
   category: ゲーム
   date:     "2026-09"
   lead:     2人のプレイヤーが落ちてくるウイルスを砲台から出るアワで倒し、相手の陣地へ送る対戦シューティングです。
-  url:      https://shopon1128.github.io/Kana-Port/Games/BACKFIRE/
+  url:      /works/backfire/
   link:     detail
   image:    { src: /Images/works/backfire.jpg, width: 1280, height: 720 }
   genres:   [シューティング, 2D, 対戦]
@@ -99,7 +100,7 @@
   category: アプリ
   date:     "2026-07"
   lead:    フォルダ構成を変えずに、蔵書PDFを表紙付きの本棚として検索・タグ管理できるMac用アプリ。
-  url:      https://shopon1128.github.io/Kana-Port/Apps/BookLib/
+  url:      /works/booklib/
   image:    { src: /Images/works/booklib.jpg, width: 1280, height: 731 }
   tags:     [Python, SQLite]
   period:   1週間
@@ -149,7 +150,7 @@
   category: ゲーム
   date:     "2025-07"
   lead:     10×10のマス目の上で、6種類の駒を動かして相手を全滅させたら勝ちのターン制ボードゲームです。視覚的なわかりやすさを意識して作りました。
-  url:      https://shopon1128.github.io/Kana-Port/Games/FightInt/
+  url:      /works/fightint/
   link:     detail
   image:    { src: /Images/works/fightint.jpg, width: 1280, height: 804 }
   genres:   [戦略, 2D, 対戦]
@@ -357,7 +358,7 @@
   category: その他
   date:     "2025-07"
   lead:     私が実際に使用している汎用CLAUDE.mdです。新しいプロジェクト始める際にこれをコピペし、そのプロジェクトに合わせて足したり削ったりして運用しています。また、LESSONS.mdを併用することで、セッションを跨いだ学びの蓄積ができるようにしています。設計・デバッグなど場面ごとの手順は、スキルに分けて運用しています。
-  url:      https://shopon1128.github.io/Kana-Port/Others/ClaudeMd/
+  url:      /works/claude-md/
   link:     detail
   image:    { src: /Images/works/claude_md.jpg, width: 1280, height: 778 }
   tags:     [Claude]
@@ -369,7 +370,7 @@
   category: その他
   date:     "2026-09"
   lead:     ClaudeにPython経由でBlenderを操作させて、3Dモデルの生成を行いました。改善点はまだ多いですが、細かな微調整が難しい上にトークンの消費量もかなりのものだったため、難航しています。
-  url:      https://shopon1128.github.io/Kana-Port/Others/Model_pl/
+  url:      /works/model-pl/
   link:     detail
   image:    { src: /Images/works/model_pl.jpg, width: 686, height: 744 }
   tags:     [Python, Blender, Claude]

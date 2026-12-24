@@ -39,6 +39,7 @@
 - 追記(2026-12-20): CSS を直して組み直した直後の撮影で、幅によって直す前の CSS の結果が出た(段の位置の計算値が、新しい CSS では名前なのに番号のまま)。WKWebView の既定の保存領域が、前回の実行で読んだ CSS をキャッシュから使っていた。`config.websiteDataStore = WKWebsiteDataStore.nonPersistent()` で毎回まっさらな保存領域で開くと直った。CSS を直した後の検証は、キャッシュを使わない撮影で行い、計算値が新しい CSS のものかを1つ確かめてから結果を読む
 - 追記2(2026-12-20): ホバー以外でも同じことが起きる。プルダウンを JS で選び直したあとの `getComputedStyle(select).color` が、`:has()` の規則に一致しているのに変化前の白のままだった。`.button` の色の transition が進まないだけだったのを、WebKit の `:has()` の描き直しの不具合と取り違え、CSS の構造まで変えた(`display: none` で描き直させると直って見えたのは、transition が取り消されたため)。**状態で色が変わるものを計測するときは、最初に `*, *::before, *::after { transition: none !important }` を入れる**。「描き直されない」と見えたら、まず transition を疑う
 - 追記3(2026-12-23): 画面外のウィンドウでは `document.visibilityState` が hidden になり、`requestAnimationFrame` が1回も呼ばれない。目次の現在地(js/toc.js)が付かず、不具合に見えた。検証のときだけ、`WKUserScript`(atDocumentStart)で rAF を `setTimeout` に置き換える。本番のコードは変えない
+- 追記4(2026-12-25): 操作ボタン付きの動画(`<video controls>`)の中央の印が、再生の三角ではなく白い四角で写ることがある。1回の起動で最初に開いたページだけに出て、開く順番を入れ替えると別のページに移ったので、ページ側の不具合ではない。動画は印の見た目ではなく、`play()` のあとに `currentTime` が進むかで確かめる
 
 ## Homebrew の ruby では本番と同じ github-pages が入らない (2026-12-19)
 - 症状: `brew install ruby` の Ruby 4.0 で `bundle install` すると、エラーにならず github-pages 223 / Jekyll 3.9.0 という古い版で解決された

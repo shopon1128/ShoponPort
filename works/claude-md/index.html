@@ -1,0 +1,119 @@
+---
+layout: work
+title: 汎用CLAUDE.mdの作成と運用
+description: 私が実際に使っている汎用CLAUDE.mdと、その運用方法。Web用の規約 web-dev.md、学びを蓄積する LESSONS.md、場面ごとの手順をまとめたスキルもあわせて公開しています。
+scripts:
+  - /js/code-view.js
+tech: [Claude Code, Markdown]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: about,    title: どう使っているか }
+  - { id: files,    title: 3つのファイル }
+  - { id: skills,   title: スキル }
+  - { id: start,    title: 始め方 }
+  - { id: contents, title: ファイルの中身 }
+# 汎用版の正本は ShoponOthers_1 リポジトリにある。このリポジトリの CLAUDE.md と web-dev.md は
+# ポートフォリオ用に書き換えたものなので、ここには出さない。
+# LESSONS.md だけは、実際に使っている様子を見せたいので、このリポジトリのものを出す
+code_groups:
+  - title: 土台と追加の規約
+    files:
+      - { name: CLAUDE.md,  repo: ShoponOthers_1, path: CLAUDE.md,              desc: "全プロジェクト共通の土台" }
+      - { name: web-dev.md, repo: ShoponOthers_1, path: Claude_tool/web-dev.md, desc: "Web(HTML / CSS / JS / PHP)を扱うときの追加規約" }
+  - title: 学びの蓄積
+    files:
+      - { name: LESSONS.md, repo: ShoponPort, path: LESSONS.md, desc: "このポートフォリオの制作で、実際に使っているもの" }
+  - title: スキル
+    files:
+      - { name: reality-check,      repo: ShoponOthers_1, path: Claude_tool/reality-check-SKILL.md,      desc: "現物で確かめ、検証してから完了と言う" }
+      - { name: design-discipline,  repo: ShoponOthers_1, path: Claude_tool/design-discipline-SKILL.md,  desc: "設計の規律" }
+      - { name: code-design-review, repo: ShoponOthers_1, path: Claude_tool/code-design-review-SKILL.md, desc: "実装後の設計レビュー" }
+      - { name: visual-design,      repo: ShoponOthers_1, path: Claude_tool/visual-design-SKILL.md,      desc: "見た目の設計" }
+      - { name: debug-discipline,   repo: ShoponOthers_1, path: Claude_tool/debug-discipline-SKILL.md,   desc: "デバッグの規律" }
+---
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>どのプロジェクトでも使える CLAUDE.md を1つ作り、コピーして、足したり削ったりしながら使っている</li>
+    <li>はまった問題を LESSONS.md に残し、セッションを跨いでも同じ失敗を繰り返さないようにしている</li>
+    <li>毎回守る原則は CLAUDE.md に、設計やデバッグなど特定の場面の手順はスキルに分けている</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     どう使っているか
+     ============================================================ -->
+<section class="chapter" id="about" aria-labelledby="about-title">
+  {% include chapter-title.html id="about" %}
+  <p>私が Claude Code を使って開発を進める際に読ませる <code>CLAUDE.md</code> の汎用版です。新しいプロジェクトを始めるたびにこれをコピーし、そのプロジェクトに合わせて足したり削ったりして運用しています。</p>
+  <p>あわせて、Web 固有の規約をまとめた <code>web-dev.md</code> と、プロジェクトで得た学びを蓄積する <code>LESSONS.md</code> を併用し、セッションを跨いでも同じ失敗を繰り返さないようにしています。設計・デバッグなど場面ごとの手順は、Claude Code のスキルに分けて運用しています。</p>
+  <p class="note">CLAUDE.md の最終更新: <time datetime="2026-11-14">2026.11.14</time></p>
+</section>
+
+<!-- ============================================================
+     3つのファイル
+     ============================================================ -->
+<section class="chapter" id="files" aria-labelledby="files-title">
+  {% include chapter-title.html id="files" %}
+  <p>役割ごとに3つのファイルに分けています。</p>
+  <dl class="definition-list">
+    <div><dt>CLAUDE.md</dt><dd>どのプロジェクトでも共通の土台。基本原則・作業の進め方・事前に許可を取る操作・報告の書き方に加え、Unity / C++ / Python / SQL / Blender の言語・ツール別セクションを持ちます。</dd></div>
+    <div><dt>web-dev.md</dt><dd>HTML / CSS / JavaScript / PHP を扱うプロジェクトだけに置く追加規約。セキュリティ・アクセシビリティ・命名は、こちらが CLAUDE.md より優先されます。</dd></div>
+    <div><dt>LESSONS.md</dt><dd>そのプロジェクト固有の「はまった問題・意外な挙動」を1件5行前後で蓄積するファイル。Claude には作業前に読ませ、新しい学びが出たら追記させます。</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     スキル
+     ============================================================ -->
+<section class="chapter" id="skills" aria-labelledby="skills-title">
+  {% include chapter-title.html id="skills" %}
+  <p>CLAUDE.md には毎回守る原則だけを書き、特定の場面でだけ必要な手順は Claude Code の「スキル」に分けています。</p>
+  <p>ほぼすべての作業で使う <code>reality-check</code>(記憶ではなく現物で確かめる・検証してから「完了」と言う)に加えて、次の4つを使い分けています。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">design-discipline</h3>
+      <p class="feature__text">設計の規律。作業の規模を小・中・大で判定し、中規模以上ではファイルごとの責務・主な処理の流れ・採らなかった案を示して合意を取ってから実装します。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">code-design-review</h3>
+      <p class="feature__text">実装後の設計レビュー。今後ありそうな変更を2つ具体的に想定し、触るファイルが散らばらないかで設計の良し悪しを判定します。大きな変更は、経緯を知らないサブエージェントにレビューさせます。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">visual-design</h3>
+      <p class="feature__text">見た目の設計。コードを書く前に色・書体・レイアウトの方針を決め、「AI が作りがちな既定の見た目」に寄っていないかを照らしてから作ります。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">debug-discipline</h3>
+      <p class="feature__text">デバッグの規律。修正より先に再現手順を確立し、仮説を1つずつ検証して、症状ではなく原因を直します。</p>
+    </div>
+  </div>
+
+  <h3 class="chapter__heading">公開されているスキル集との読み比べ</h3>
+  <p>2026年9月の見直しでは、公開されているスキル集(<a href="https://github.com/obra/superpowers">obra/superpowers</a>、<a href="https://github.com/anthropics/skills">anthropics/skills</a>)を読み比べ、そのまま導入するのではなく、自分の運用に合う考え方だけを取り込みました。</p>
+</section>
+
+<!-- ============================================================
+     始め方
+     ============================================================ -->
+<section class="chapter" id="start" aria-labelledby="start-title">
+  {% include chapter-title.html id="start" %}
+  <p>新しいプロジェクトを始めるときの手順です。</p>
+  <ol class="chapter__list">
+    <li><strong>コピーする</strong><br>汎用の <code>CLAUDE.md</code> をプロジェクトルートにコピーします。</li>
+    <li><strong>プロジェクト情報を埋める</strong><br>概要・技術スタック・ビルド / テスト / 実行コマンド・手を触れない場所を書きます。分からない項目は空欄で残さず<strong>行ごと消します</strong>。空欄があると、Claude が推測で補ってしまうためです。</li>
+    <li><strong>不要なセクションを削る</strong><br>「基本原則」〜「命名規則(共通)」と「Git」はそのまま残し、言語・ツール別のセクションは使うものだけを残します。</li>
+    <li><strong>Web を扱うなら web-dev.md も置く</strong><br>扱わない場合は、CLAUDE.md 内の <code>web-dev.md</code> に触れている2行を消します。</li>
+    <li><strong>LESSONS.md を育てる</strong><br>原因調査に手間取った問題や、予想と違う挙動に出会ったら、「症状・原因・解決・教訓」の形式で追記します。誤りと分かったエントリは消します。</li>
+  </ol>
+</section>
+
+<!-- ============================================================
+     ファイルの中身
+     ============================================================ -->
+<section class="chapter" id="contents" aria-labelledby="contents-title">
+  {% include chapter-title.html id="contents" %}
+  <p>今使っているものです。押すと中身が開きます。</p>
+  {% include code-list.html heading=3 %}
+</section>

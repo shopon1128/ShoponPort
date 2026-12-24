@@ -1,0 +1,92 @@
+---
+layout: work
+title: BookLib
+description: フォルダ構成を変えずに、ブラウザから蔵書PDFを検索・タグ管理できるMac用のローカルアプリ。pip も Node.js も使わず、Python 3 だけで動きます。
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: app,          title: どんなアプリか }
+  - { id: usage,        title: 使い方 }
+  - { id: requirements, title: 動作環境 }
+---
+{%- assign images = page.url | append: "images/" | relative_url -%}
+<img class="cover" src="{{ images }}overview.jpg" alt="BookLib の本棚の画面。PDFの表紙が格子状に並び、それぞれにタイトル・著者・タグが付いている" width="1920" height="1097">
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="https://shopon1128.github.io/ShoponApps_1/BookLib/BookLib.zip" download>BookLib.zip をダウンロード</a>
+    <p class="play__note">macOS用、無料、約29KBです。</p>
+  </div>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>増えてきた蔵書のPDFを、フォルダを一切変えずに、表紙付きの本棚として検索・タグ管理できるアプリを作った</li>
+    <li>本をファイル名ではなく内容で見分けるので、名前や置き場所を変えてもタグが外れない</li>
+    <li>pip も Node.js も使わず、zipを展開したらすぐ使える</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     どんなアプリか
+     ============================================================ -->
+<section class="chapter" id="app" aria-labelledby="app-title">
+  {% include chapter-title.html id="app" %}
+  <p>買った本のPDFが増えてくると、Finderだけでは著者やジャンル毎での管理が難しくなってきます。BookLibは、<strong>PDFの入ったフォルダを一切いじらずに</strong>、ブラウザから表紙付きの本棚として検索・タグ管理できるようにする、一人用のローカルアプリです。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">インストール不要</h3>
+      <p class="feature__text">macOS標準のPython3だけで動作。pipもNode.jsも使いません。zipを展開したらすぐ使えます。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">ファイルには指一本触れない</h3>
+      <p class="feature__text">本の同一性を内容で管理しているので、ファイルをリネームしてもフォルダを整理してもタグが追従します。PDF本体の移動・書き換えは一切しません。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">タグと検索</h3>
+      <p class="feature__text">タイトル・著者の部分一致検索と、複数タグのAND絞り込み。表紙サムネイルは自動生成されます。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">開くのも閉じるのもワンクリック</h3>
+      <p class="feature__text">付属ツールでアプリ化すれば、ダブルクリックで起動してブラウザが開き、タブを閉じればサーバも自動終了します。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     使い方
+     ============================================================ -->
+<section class="chapter" id="usage" aria-labelledby="usage-title">
+  {% include chapter-title.html id="usage" %}
+  <ol class="chapter__list">
+    <li>このページの上にあるボタンからzipをダウンロードして展開する</li>
+    <li>ターミナルで <code>python3 BookLib/app.py ~/Documents/あなたのPDFフォルダ</code> を実行する(引数なしなら BookLib 内に書庫フォルダが自動作成されます)</li>
+    <li>ブラウザで <code>http://localhost:8323/</code> を開き、右上の「フォルダをスキャン」を押す</li>
+    <li>表紙をクリックすると、タイトル・著者・タグを編集できます。本を買ったらフォルダに入れて再スキャンするだけ</li>
+  </ol>
+  <p class="note">ダブルクリック起動のアプリ化や詳しい使い方は、同梱の「はじめにお読みください.txt」にまとめてあります。</p>
+
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ images }}detail.jpg" alt="本の詳細画面。タイトルと著者の入力欄の下に、押して付け外しできるタグが並んでいる" width="1018" height="1582" loading="lazy">
+      <figcaption>本の詳細画面。タグは押すだけで付け外しできます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}tag_search.jpg" alt="タグでの絞り込み。Python とネットワークの2つのタグが選ばれている" width="800" height="500" loading="lazy">
+      <figcaption>タグでの絞り込み。複数選ぶと、全部のタグが付いた本だけが残ります。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     動作環境
+     ============================================================ -->
+<section class="chapter" id="requirements" aria-labelledby="requirements-title">
+  {% include chapter-title.html id="requirements" %}
+  <ul class="chapter__list">
+    <li>macOS(表紙サムネイルの生成に標準コマンドを使用)</li>
+    <li>Python 3.9以上(macOS同梱のもので可・追加インストール不要)</li>
+    <li>アプリのデータは書庫フォルダ内の1か所だけに保存。そこを消せば完全にアンインストールできます</li>
+  </ul>
+</section>

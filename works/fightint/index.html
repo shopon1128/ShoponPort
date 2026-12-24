@@ -1,0 +1,155 @@
+---
+layout: work
+title: Fight of Intelligence
+description: 1台のキーボードで2人が遊ぶ、10×10のターン制ボードゲーム。C++17 と SFML 3 で自作し、Windows 版と macOS 版を配布しています。
+styles:
+  - /css/fightint.css
+scripts:
+  - /js/code-view.js
+tech: [C++17, SFML 3, CMake, Make, GitHub Actions, AddressSanitizer]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: game,   title: どんなゲームか }
+  - { id: jobs,   title: 6種類の駒 }
+  - { id: screen, title: 画面の見方 }
+  - { id: craft,  title: 設計の工夫 }
+  - { id: code,   title: コード }
+# 映像と配布している zip は ShoponGames_1 リポジトリで公開しているもの
+media: https://shopon1128.github.io/ShoponGames_1/FightInt/
+# code/ はゲーム本体のリポジトリ(非公開)からの写し。本体を直したら、ここも差し替える
+code_groups:
+  - title: ゲームのルールと表示(C++)
+    files:
+      - { name: MoveRules.hpp, desc: "判定の窓口。画面のハイライトも実際の操作も必ずここを通す" }
+      - { name: MoveRules.cpp, desc: "「方向キーを押したら何が起きるか」の判定と、無料移動込みの到達範囲(0-1 BFS)、Knightの肩代わり範囲" }
+      - { name: Jobs.hpp, desc: "6ジョブの違い。基底クラスの仮想関数を、各ジョブが自分の分だけ上書きする" }
+      - { name: Renderer.hpp, desc: "描画の窓口。受け渡し用の HudState と、ウィンドウにも画像にも描ける仕組み" }
+      - { name: Config.hpp, desc: "ルール・見た目・リソースの定数。色の使い分けの理由をコメントで残してある" }
+---
+{%- assign media = page.media -%}
+<!-- 約16MB あるので、再生するまで本体は読み込まない -->
+<video class="movie" controls preload="none" playsinline width="2380" height="1548" poster="{{ media }}Play_poster.jpg" aria-label="Fight of Intelligence のプレイ映像(音声なし)。10×10の盤面で、赤と水色の駒が交互に動いている">
+  <source src="{{ media }}Play.mp4" type="video/mp4">
+</video>
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ media }}FightInt-windows.zip" download>Windows版をダウンロード</a>
+    <a class="button button--primary" href="{{ media }}FightInt_mac.zip" download>macOS版をダウンロード</a>
+  </div>
+  <p class="play__note">2人対戦専用です。1台のキーボードを交代で使うため、対面で遊ぶことを想定しています。ブラウザ版はありません。</p>
+  <dl class="play__keys">
+    <div><dt>WASD・矢印キー</dt><dd>カーソルの移動、つかんだ駒の移動</dd></div>
+    <div><dt>Space</dt><dd>駒をつかむ・離す</dd></div>
+    <div><dt>Esc</dt><dd>ルール表を開く</dd></div>
+  </dl>
+
+  <details class="drawer">
+    <summary class="drawer__summary">起動のしかたと、警告が出たときの開き方</summary>
+    <dl class="drawer__body definition-list">
+      <div><dt>Windows版(64bit版 Windows 10・11、約5.1MB)</dt><dd>zipを展開して <code>FightInt.exe</code> を起動します。署名を付けていないため、初回は「WindowsによってPCが保護されました」と表示されます。[詳細情報]→[実行]で開けます。</dd></div>
+      <div><dt>macOS版(Apple Silicon、約5.9MB)</dt><dd>zipを展開して <code>FightInt.app</code> を起動します。署名を付けていないため、初回は警告が出ます。右クリック→[開く]で開けます。それでも開けない場合は、[システム設定]→[プライバシーとセキュリティ]の下の方に出ている「"FightInt"は開発元を確認できないため…」の横の[このまま開く]を押してください。</dd></div>
+      <div><dt>必要なもの</dt><dd>ライブラリはすべて同梱しているので、別途インストールするものはありません。</dd></div>
+    </dl>
+  </details>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>1ターンに4しかないMPを、6種類の駒のどれに割り振るかを考える、2人対戦のボードゲームを C++ で自作した</li>
+    <li>駒の能力を覚えなくても遊べるように、「今この駒に何ができるか」をすべて盤面の色で示した</li>
+    <li>画面の表示と実際の操作で同じ判定を使い、「光っているのに攻撃できない」ずれが起きない設計にした</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     どんなゲームか
+     ============================================================ -->
+<section class="chapter" id="game" aria-labelledby="game-title">
+  {% include chapter-title.html id="game" %}
+  <p>駒は<strong>1ターンに配られる4のMP</strong>を共有していて、移動も攻撃も1マスにつき1消費します。1体を4マス走らせるのか、4体を1マスずつ動かすのか、<strong>限られたMPをどの駒に割り振るか</strong>が毎ターンの判断になります。</p>
+  <p>駒は「つかんで動かす」操作です。カーソルを合わせてSpaceでつかむと、その駒が行けるマスと手を出せる相手が即座に盤面に出ます。攻撃した駒はそのターン中もう動かせなくなるので、<strong>どの駒から動かすか</strong>という順番も重要です。</p>
+</section>
+
+<!-- ============================================================
+     6種類の駒
+     ============================================================ -->
+<section class="chapter" id="jobs" aria-labelledby="jobs-title">
+  {% include chapter-title.html id="jobs" %}
+  <p>各プレイヤーは6種類の駒を1体ずつ持ちます。HPの差と移動の癖が噛み合うように、役割を散らしています。</p>
+
+  <table class="data-table job-table">
+    <caption>6ジョブの性能(HPは初期値)</caption>
+    <thead>
+      <tr><th scope="col">ジョブ</th><th scope="col">HP</th><th scope="col">特徴</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Sword</th><td>3</td><td>MPが2以上残っていれば、2消費して2ダメージの強攻撃になる</td></tr>
+      <tr><th scope="row">Knight</th><td>4</td><td>最もHPが高く、上下左右に隣り合った味方が受けるダメージを肩代わりする</td></tr>
+      <tr><th scope="row">Archer</th><td>2</td><td>進もうとしたマスの隣に敵がいると、移動せずその場から攻撃する</td></tr>
+      <tr><th scope="row">Magician</th><td>2</td><td>縦方向の移動を1ターンに2回までMPなしで行える</td></tr>
+      <tr><th scope="row">Doctor</th><td>3</td><td>味方のHPを回復できる</td></tr>
+      <tr><th scope="row">Van</th><td>3</td><td>横方向の移動を1ターンに2回までMPなしで行える</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================
+     画面の見方
+     ============================================================ -->
+<section class="chapter" id="screen" aria-labelledby="screen-title">
+  {% include chapter-title.html id="screen" %}
+  <p>このゲームは、駒ごとに移動の癖も攻撃の届く範囲も違います。それを覚えないと遊べない状態にしたくなかったので、<strong>「今この駒に何ができるか」をすべて盤面の色で示す</strong>ようにしました。駒をつかんだ瞬間に、以下が同時に出ます。</p>
+
+  <dl class="cell-legend">
+    <div class="cell-legend__item cell-legend__item--reach"><dt>行けるマス</dt><dd>残りMPで到達できる場所。他の駒がいるマスは通れないので、囲まれていれば狭くなります。</dd></div>
+    <div class="cell-legend__item cell-legend__item--free"><dt>MPを使わずに行けるマス</dt><dd>一部のジョブの能力で無料移動が届く範囲。同じ緑のまま明るさだけを変えて、お得感を出すようにしています。</dd></div>
+    <div class="cell-legend__item cell-legend__item--attack"><dt>攻撃できる相手</dt><dd>今いるマスから手が届く敵。Archerの変則的な射程もここに出るので、覚えていなくても分かるようにしました。</dd></div>
+    <div class="cell-legend__item cell-legend__item--heal"><dt>回復できる味方</dt><dd>Doctorの回復が届く味方です。</dd></div>
+    <div class="cell-legend__item cell-legend__item--guard"><dt>肩代わりの効果範囲</dt><dd>Knightの肩代わりが届く範囲がわかりやすくなるように、常に表示しています。</dd></div>
+    <div class="cell-legend__item cell-legend__item--acted"><dt>行動済みの駒</dt><dd>攻撃を終えて、そのターンもう動かせない駒は暗くなります。</dd></div>
+  </dl>
+
+  <p>残りMPは画面上部の丸4つで示しています。<strong>残量がぱっと見で分かりやすい形</strong>にして、視線の動く先である盤面のすぐ真上に置きました。丸の色がそのまま手番の色で、待機側の表示は暗く落としてあります。</p>
+</section>
+
+<!-- ============================================================
+     設計の工夫
+     ============================================================ -->
+<section class="chapter" id="craft" aria-labelledby="craft-title">
+  {% include chapter-title.html id="craft" %}
+  <p>設計するにあたって決めたことです。括弧の中は、下の「コード」にあるファイルです。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">表示と実際の操作で、同じ判定を通す</h3>
+      <p class="feature__text">盤面の「攻撃できる相手」の枠と、方向キーを押したときの実際の処理は、どちらも <code>ResolveMove</code> という同じ関数に「このキーを押したら何が起きるか」を確認しています。表示用と操作用で判定を別々に書くと、片方だけ直したときに「光っているのに攻撃できない」ずれが起きるためです。行けるマスの計算も、Archerが敵の隣に踏み込めない判定や移動コストは同じ部品を使っています。(<code>MoveRules.hpp</code>、<code>MoveRules.cpp</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">無料移動を含めた到達範囲を、正しく出す</h3>
+      <p class="feature__text">MagicianとVanは1ターンに2回まで無料で動けるので、歩数だけでは行ける範囲が決まりません。同じマスでも、無料移動を使い切って着いたか残して着いたかで、その先に行ける距離が変わるからです。そこで「マス」と「無料移動を何回使ったか」の組を1つの状態として、最小の消費MPを探索しています。1歩のコストは0か1しかないので、両端キューを使う0-1 BFSで求めています。明るい緑(MPを使わずに行けるマス)もこの結果から出しています。(<code>MoveRules.cpp</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">ジョブの違いは「上書き」だけで表す</h3>
+      <p class="feature__text">元のコードは <code>name == "doctor"</code> のように、ジョブ名の文字列で分岐していました。作り直しでは、攻撃コスト・移動コスト・回復できるか・肩代わりするか、といった能力を基底クラスの仮想関数にし、各ジョブは自分の違いだけを上書きしています。移動や攻撃の判定はジョブ名を一切見ないので(名前はログの表示にだけ使います)、ジョブを足しても判定のコードは触りません。移動コストが「無料移動を何回使ったか」を引数で受け取るのは、到達範囲の探索で「もし2回使っていたら」を試算するためです。(<code>Jobs.hpp</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">描画は、ゲームの状態を読むだけにする</h3>
+      <p class="feature__text">描画クラスはゲーム本体を知らず、<code>HudState</code> という受け渡し用の値と盤面を、読み取り専用で受け取って絵にするだけです。また描画先をウィンドウに固定せず <code>sf::RenderTarget</code> に対して描いているので、同じ絵を画像ファイルにも出せます。ゲームを起動しなくても画面を画像で確認できるので、配色やレイアウトはこれを見ながら詰めました。(<code>Renderer.hpp</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">色は「今できること」にだけ使う</h3>
+      <p class="feature__text">数値と色はすべて1つのファイルに集め、ルール・見た目・リソースに分けています。色は「行ける」「攻撃できる」「残りMP」のように今とれる行動にだけ使い、Knightの肩代わり範囲のように「今そうなっているだけ」の情報は灰色に抑えました。攻撃の枠を赤ではなくオレンジにしたのは1Pの駒の赤と紛れないため、といった理由も、コメントとしてその場に残しています。(<code>Config.hpp</code>)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     コード
+     ============================================================ -->
+<section class="chapter" id="code" aria-labelledby="code-title">
+  {% include chapter-title.html id="code" %}
+  <p>この作品で設計の中心になっている5ファイルです。押すと中身が開きます。</p>
+  {% include code-list.html heading=3 %}
+</section>

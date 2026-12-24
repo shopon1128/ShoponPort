@@ -1,0 +1,82 @@
+/* ============================================================
+   fightint.css — Fight of Intelligence の作品ページ(works/fightint/)だけで使うスタイル
+   ページの枠・映像・ダウンロード・章・引き出しは work-detail.css
+   ============================================================ */
+
+:root {
+  /* ゲーム画面の色の写し。値は works/fightint/code/Config.hpp と同じにする
+     (サイトの配色ではなく、画面を説明するための資料なので、アクセントの色にはそろえない) */
+  --cell-board:  #22252e;   /* BOARD_CELL_COLOR */
+  --cell-reach:  #203e38;   /* REACHABLE_CELL_COLOR */
+  --cell-free:   #3e8e70;   /* FREE_MOVE_CELL_COLOR */
+  --cell-attack: #ff8e30;   /* ATTACK_MARKER_COLOR */
+  --cell-heal:   #7cde98;   /* HEAL_MARKER_COLOR */
+  --cell-guard:  #2c303a;   /* 盤面の地に GUARD_WASH_COLOR を重ねた色 */
+  --cell-acted:  #5c606c;   /* ACTED_SPRITE_TINT */
+
+  --cell-size:         28px;
+  --cell-marker-width: 3px;
+}
+
+/* ---------- 駒の表 ----------
+   .data-table は数字の表なので、右揃え・折り返しなし。ここは文章の列があるので、左揃えにして最後の列だけ折り返す */
+.job-table {
+  margin-top: var(--space-5);
+}
+
+.job-table th,
+.job-table td {
+  text-align:     left;
+  vertical-align: top;
+}
+
+.job-table td:last-child {
+  width:       100%;
+  white-space: normal;
+}
+
+/* ---------- 盤面の色の見本 ---------- */
+.cell-legend {
+  display:       grid;
+  gap:           var(--space-4);
+  margin-block:  var(--space-5);
+}
+
+.cell-legend__item {
+  display:      grid;
+  column-gap:   var(--space-4);
+  grid-template-columns: var(--cell-size) minmax(0, 1fr);
+}
+
+/* 見本のマス。色は説明と組で意味を持つので、要素を足さずに疑似要素で描く */
+.cell-legend__item::before {
+  content:       "";
+  grid-row:      1 / span 2;
+  width:         var(--cell-size);
+  height:        var(--cell-size);
+  border:        1px solid var(--color-line-ui);
+  background:    var(--cell-color, var(--cell-board));
+  box-shadow:    inset 0 0 0 var(--cell-marker-width) var(--cell-marker, transparent);
+}
+
+.cell-legend__item--reach  { --cell-color:  var(--cell-reach); }
+.cell-legend__item--free   { --cell-color:  var(--cell-free); }
+.cell-legend__item--attack { --cell-marker: var(--cell-attack); }
+.cell-legend__item--heal   { --cell-marker: var(--cell-heal); }
+.cell-legend__item--guard  { --cell-color:  var(--cell-guard); }
+.cell-legend__item--acted  { --cell-color:  var(--cell-acted); }
+
+.cell-legend dt,
+.cell-legend dd {
+  grid-column: 2;
+}
+
+.cell-legend dt {
+  font-weight: 700;
+}
+
+.cell-legend dd {
+  max-width: var(--container-read);
+  color:     var(--color-text-muted);
+  font-size: var(--fs-s);
+}

@@ -2,18 +2,30 @@
   コードの一覧(引き出し式)。作品ページの front matter の code_groups から作る
     code_groups: [{ title: 見出し, files: [{ name: ファイル名, desc: 説明 }] }]
   ファイルの実物は、そのページと同じ場所の code/ に置く。
+  別の場所にある実物をそのまま見せたいときは(CLAUDE.md のように、写しを置くと古くなるもの)、
+  files に repo と path も書く。GitHub の shopon1128/<repo> の main にある <path> を読む
+    { name: 出す名前, repo: ShoponOthers_1, path: Claude_tool/web-dev.md, desc: 説明 }
+  引数 heading に、グループの見出しの段(数字)を渡す。置く場所の見出しの1段下にする。省略すると 4。見た目は段では変わらない
   中身は開いたときに js/code-view.js が読み込む(ページの scripts に入れる)。JS が無い環境では「GitHub で見る」から読める
 {%- endcomment -%}
+{%- assign heading = include.heading | default: 4 -%}
 {%- assign code_dir = page.url | append: "code/" -%}
 {%- for group in page.code_groups %}
-<h4 class="drawer-group">{{ group.title }}</h4>
+<h{{ heading }} class="drawer-group">{{ group.title }}</h{{ heading }}>
 <ul class="drawer-list">
   {%- for file in group.files %}
+  {%- if file.repo %}
+  {%- capture code_src %}https://raw.githubusercontent.com/shopon1128/{{ file.repo }}/main/{{ file.path }}{% endcapture %}
+  {%- capture code_page %}https://github.com/shopon1128/{{ file.repo }}/blob/main/{{ file.path }}{% endcapture %}
+  {%- else %}
+  {%- assign code_src = code_dir | append: file.name | relative_url %}
+  {%- capture code_page %}https://github.com/shopon1128/ShoponPort/blob/main{{ code_dir }}{{ file.name }}{% endcapture %}
+  {%- endif %}
   <li>
     <details class="drawer code-drawer">
       <summary class="drawer__summary"><span class="code-drawer__name">{{ file.name }}</span> <span class="drawer__desc">{{ file.desc }}</span></summary>
-      <pre class="code-drawer__block" tabindex="0" aria-label="{{ file.name }} のコード"><code data-src="{{ code_dir | append: file.name | relative_url }}">開くと読み込みます…</code></pre>
-      <p class="code-drawer__foot"><a href="https://github.com/shopon1128/ShoponPort/blob/main{{ code_dir }}{{ file.name }}">GitHub で見る(ハイライト付き)</a></p>
+      <pre class="code-drawer__block" tabindex="0" aria-label="{{ file.name }} の中身"><code data-src="{{ code_src }}">開くと読み込みます…</code></pre>
+      <p class="code-drawer__foot"><a href="{{ code_page }}">GitHub で見る{% unless file.repo %}(ハイライト付き){% endunless %}</a></p>
     </details>
   </li>
   {%- endfor %}

@@ -1,0 +1,149 @@
+---
+layout: work
+title: BACKFIRE
+description: 撃ち落としたウイルスが強くなって相手に返る、2人対戦シューティング。Unity 6 による10人のチーム制作で、試合中のイベント・プレイヤー操作・決着からリザルトまでの演出などを担当しました。ブラウザで遊べます。
+scripts:
+  - /js/code-view.js
+tech: [Unity 6, "C#", WebGL]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: game,   title: どんなゲームか }
+  - { id: role,   title: 担当した部分 }
+  - { id: events, title: 試合を動かすイベント }
+  - { id: craft,  title: 実装の工夫 }
+  - { id: code,   title: コード }
+# 遊べる版と映像は ShoponGames_1 リポジトリで公開しているもの
+media: https://shopon1128.github.io/ShoponGames_1/BACKFIRE/
+# code/ は、他のメンバーが書いた行を省いた公開用の写し。Unity プロジェクトのファイルで上書きしない
+code_groups:
+  - title: 試合中
+    files:
+      - { name: EventManager.cs, desc: "試合の停滞を3つの条件で検知し、4種類のイベントを比率で抽選して起こす" }
+      - { name: PlayerManager.cs, desc: "抜粋。砲台の回転、押した瞬間・離した瞬間の判定、チャージ、撃った後の反動、HPに応じた状態の切り替え" }
+      - { name: PlayerHpManager.cs, desc: "HPゲージと顔アイコンの反映、被弾時のゲージ点滅と陣地の揺れ" }
+      - { name: MainGameManager.cs, desc: "抜粋。時間切れのサドンデス、KO演出、リザルトからスコア画面へ進むまでの入力待ちとスキップ" }
+  - title: リザルト演出
+    files:
+      - { name: VirusTransitionController.cs, desc: "ウイルスが降り注いで画面を埋め、弾けて次の画面を見せる遷移。画面が隠れている間にシーンを切り替える" }
+      - { name: ResultManager.cs, desc: "スコア画面の演出" }
+      - { name: ResultData.cs, desc: "勝敗・撃破数・最大コンボを次のシーンへ渡す ScriptableObject" }
+  - title: タイトル演出
+    files:
+      - { name: TitleAnimationManager.cs, desc: "白からのフェードイン、ロゴの揺れ、比率に応じて背景に降らせるウイルス" }
+---
+{%- assign media = page.media -%}
+<!-- 約46MB あるので、再生するまで本体は読み込まない -->
+<video class="movie" controls preload="none" playsinline width="1920" height="1200" poster="{{ media }}Play_poster.jpg" aria-label="BACKFIRE のプレイ映像(音声あり)。2人のプレイヤーが、落ちてくるウイルスを砲台で撃っている">
+  <source src="{{ media }}Play.mp4" type="video/mp4">
+</video>
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ media }}">ブラウザで遊ぶ</a>
+    <p class="play__note">2人対戦専用です。ゲームパッドが2台必要です。</p>
+  </div>
+  <p class="play__note">キャラクター選択画面で、それぞれのゲームパッドから参加してください。</p>
+  <dl class="play__keys">
+    <div><dt>スティック・十字キーの左右</dt><dd>砲台の向きを変える</dd></div>
+    <div><dt>各ボタン</dt><dd>ショット(長押しでチャージショット)</dd></div>
+    <div><dt>Start</dt><dd>ポーズ</dd></div>
+  </dl>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>10人のチーム制作にプログラマーとして参加し、プレイヤーの操作、試合中のイベント、HPと被弾の演出、決着からリザルトまで、タイトル画面を担当した</li>
+    <li>試合の停滞を3つの条件で検知し、盤面をかき乱すイベントを起こす仕組みを作った</li>
+    <li>ボタンを押し替えるとチャージが途切れる問題を、入力を「状態」で扱う作りに変えて解決した</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     どんなゲームか
+     ============================================================ -->
+<section class="chapter" id="game" aria-labelledby="game-title">
+  {% include chapter-title.html id="game" %}
+  <p>倒したウイルスは消えずに、<strong>1段階強くなって相手の陣地に送られます</strong>。自分の陣地を守るために撃つほど相手への攻撃になり、相手が撃ち返せば、さらに強くなって戻ってきます。ウイルスが陣地の下端に触れると、レベルに応じたダメージを受けます。</p>
+  <p>連続で撃ち落とすとコンボが伸びて、弾が3方向・5方向に広がります。ボタンを長押しすると、ウイルスを貫通しながら大きくなるチャージショットを撃てます。</p>
+  <p>HPは顔のアイコンと連動していて、残量に応じて表情が変わります。制限時間は3分で、決着がつかなければ<strong>サドンデス</strong>に入り、両者のHPが1になります。</p>
+</section>
+
+<!-- ============================================================
+     担当した部分
+     ============================================================ -->
+<section class="chapter" id="role" aria-labelledby="role-title">
+  {% include chapter-title.html id="role" %}
+  <p>2026年4月から9月まで、10人のチームでプログラマーを担当しました。この下で紹介している仕組みとコードは、どれも私が担当した部分です。</p>
+
+  <dl class="definition-list">
+    <div><dt>試合中のイベント</dt><dd>試合の停滞を検知して、ウイルスの加速などのイベントを起こす仕組み</dd></div>
+    <div><dt>プレイヤー操作</dt><dd>砲台の回転、ショットとチャージショットの入力、撃った後の反動</dd></div>
+    <div><dt>HPと被弾演出</dt><dd>HPゲージと顔アイコンの切り替え、被弾時のゲージ点滅と陣地の揺れ</dd></div>
+    <div><dt>決着からリザルトまで</dt><dd>KO演出、時間切れのサドンデス、ウイルスで画面を覆ってスコア画面へ切り替える遷移、スコア画面の演出</dd></div>
+    <div><dt>タイトル画面</dt><dd>フェードイン、ロゴの揺れ、背景に降るウイルス</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     試合を動かすイベント
+     数字の出典は code/EventManager.cs(Unity のシーンに設定された値も同じ)
+     ============================================================ -->
+<section class="chapter" id="events" aria-labelledby="events-title">
+  {% include chapter-title.html id="events" %}
+  <p>試合が停滞したことを検知すると、盤面をかき乱すイベントを起こす仕組みを作りました。イベントは10秒間続き、終わってから20秒間は次のイベントが起きません。</p>
+
+  <h3 class="chapter__heading">発生する条件</h3>
+  <ul class="chapter__list">
+    <li>開始から60秒たっても、両者のHPが50%を超えている</li>
+    <li>どちらかのHPが25%を切った(プレイヤーごとに1回ずつ。このときBGMも危険時の曲に切り替わる)</li>
+    <li>20秒ごとの判定で、どちらかのHPの減りが5%未満だった(条件を満たさなかったときは、次の判定を10秒後に早める)</li>
+  </ul>
+
+  <h3 class="chapter__heading">起きるイベント</h3>
+  <p>次の4種類から抽選します。</p>
+  <dl class="definition-list">
+    <div><dt>ウイルスがふえた！</dt><dd>0〜1秒おきに、両方の陣地へ3体ずつウイルスを追加する</dd></div>
+    <div><dt>ウイルスがつよくなった！</dt><dd>自然に出てくるウイルスが、最弱のLv1ではなく最強のLv5になる</dd></div>
+    <div><dt>ウイルスがはやくなった！</dt><dd>すべてのウイルスの速度が2倍になる</dd></div>
+    <div><dt>ウイルスがぶんれつした！</dt><dd>撃ち落として相手に送るウイルスが、1体ではなく2体になる</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     実装の工夫
+     400体は、Unity のシーン(Main.unity)に設定された値。コードの初期値(100)とは違う
+     ============================================================ -->
+<section class="chapter" id="craft" aria-labelledby="craft-title">
+  {% include chapter-title.html id="craft" %}
+  <p>担当部分を作るにあたって工夫したことです。括弧の中は、下の「コード」にあるファイルです。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">押しっぱなしを「回数」ではなく「状態」で扱う</h3>
+      <p class="feature__text">このゲームはショットにゲームパッドのほぼすべてのボタンを割り当てているため、あるボタンを押したまま別のボタンを押し、先のボタンだけ離すと、チャージがリセットされてしまう問題が発生しました。そこで入力を受け取る関数は「今押されているか」を記録するだけにし、押した瞬間・離した瞬間は、毎フレームの状態の変化から求めるようにしました。(<code>PlayerManager.cs</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">イベントの調整を、インスペクターからできるように</h3>
+      <p class="feature__text">イベントの種類・発生比率・イベントメッセージを構造体にまとめ、インスペクターで編集できるようにしています。比率を変えたり文言を直したりするときに、コードを触らずに済みます。発生確率を%ではなく比で管理することで、インスペクターで値を変更しても矛盾が発生しないようにしました。(<code>EventManager.cs</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">画面が隠れている間に、シーンを切り替える</h3>
+      <p class="feature__text">リザルトからスコア画面へは、400体のウイルスが降り注いで画面を埋め、弾けて次の画面が現れる演出でつないでいます。ウイルスが画面を覆い切った瞬間に裏でシーンを読み込み、スコア画面の準備も隠れているうちに済ませます。落下先は格子状に配ってから少しずつずらし、隙間ができないようにしました。落下は着地の瞬間に速度が0になるよう減速させています。(<code>VirusTransitionController.cs</code>)</p>
+    </div>
+    <div>
+      <h3 class="feature__title">演出は止めずに、縮めてスキップする</h3>
+      <p class="feature__text">ウイルスの遷移とスコア画面の登場演出は、ボタンを押すと短縮できます。途中でコルーチンを強制停止すると、キャラやラベルが中途半端な位置に残るため、スキップされたらフラグを立て、演出側が自分で最後の状態まで進めて終わるようにしました。決着時は時間を止めているので、これらの演出は時間停止の影響を受けない経過時間で動かしています。(<code>ResultManager.cs</code>、<code>MainGameManager.cs</code>)</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     コード
+     ============================================================ -->
+<section class="chapter" id="code" aria-labelledby="code-title">
+  {% include chapter-title.html id="code" %}
+  <p>このゲームで私が書いたコードです。押すと中身が開きます。</p>
+  <p class="note">他のメンバーが書いた行は「……(チームメンバー担当のため省略)……」に置き換えています。他のメンバーの担当と入り組んでいるファイルは、私が主に書いたメソッドだけを抜き出し、説明に「抜粋」と付けました。</p>
+  {% include code-list.html heading=3 %}
+</section>

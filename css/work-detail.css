@@ -96,11 +96,16 @@
   min-width: 0;
 }
 
+/* ページによって最初に来るもの(映像・画像・要約)が違うので、どれが来ても横の目次と上端をそろえる */
+.work-page__body > :first-child {
+  margin-top: 0;
+}
+
 .work-page__end {
   margin-top: var(--section-gap);
 }
 
-/* ---------- 遊ぶ ---------- */
+/* ---------- 遊ぶ・ダウンロード ---------- */
 .play {
   margin-top: var(--space-5);
 }
@@ -117,6 +122,12 @@
   font-size: var(--fs-s);
 }
 
+/* ボタンの横に収まらない長さの説明は、ボタンの行の下に置く */
+.play > .play__note {
+  max-width:  var(--container-read);
+  margin-top: var(--space-3);
+}
+
 .play__keys {
   display:    flex;
   flex-wrap:  wrap;
@@ -130,7 +141,9 @@
   gap:     var(--space-2);
 }
 
+/* 説明が長くても、キーの名前の途中では折り返さない */
 .play__keys dt {
+  flex-shrink: 0;
   font-weight: 700;
 }
 
@@ -230,7 +243,7 @@
   font-size: var(--fs-s);
 }
 
-.chapter code {
+.work-page__body code {
   font-family: var(--font-mono);
   font-size:   0.9em;
 }
@@ -302,8 +315,9 @@
   line-height: 1.7;
 }
 
-/* 操作ボタン付きの長い映像 */
-.movie {
+/* 操作ボタン付きの長い映像と、本文の冒頭に大きく見せる画像 */
+.movie,
+.cover {
   width:         100%;
   height:        auto;
   margin-top:    var(--space-5);

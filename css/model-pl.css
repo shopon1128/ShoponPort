@@ -1,0 +1,113 @@
+/* ============================================================
+   model-pl.css — 3Dモデル生成の作品ページ(works/model-pl/)だけで使うスタイル
+   ページの枠・ダウンロード・要約・章・引き出しは work-detail.css
+   ============================================================ */
+
+:root {
+  --trial-media-width: 220px;   /* 失敗例の画像。縦長の全身でも、横の説明と高さが大きくずれない幅 */
+}
+
+/* ---------- 完成したモデルの画像 ----------
+   画像の背景がどれも同じ灰色なので、枠を付けず、間隔だけで区切る */
+.model-views,
+.model-gallery {
+  display: grid;
+  gap:     var(--space-3);
+}
+
+.model-views {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.model-gallery {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top:            var(--space-5);
+}
+
+.model-views img,
+.model-gallery img,
+.trial img {
+  width:         100%;
+  border-radius: var(--radius-s);
+}
+
+.model-gallery figcaption,
+.trial figcaption {
+  margin-top:  var(--space-1);
+  color:       var(--color-text-muted);
+  font-size:   var(--fs-xs);
+}
+
+/* 数字が4つあるので、共通の3列(work-detail.css)を4列にする */
+.summary__stats--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---------- 試行錯誤 ----------
+   何が見えていたか(画像と症状)から読み始められるよう、画像を左に置く */
+.trial {
+  display:               grid;
+  grid-template-columns: var(--trial-media-width) minmax(0, 1fr);
+  align-items:           start;
+  gap:                   var(--space-5);
+  margin-top:            var(--space-6);
+  padding-top:           var(--space-6);
+  border-top:            1px solid var(--color-line);
+}
+
+.trial--text {
+  display: block;
+}
+
+.trial__pair {
+  display: grid;
+  gap:     var(--space-3);
+}
+
+.trial__title {
+  font-size:   var(--fs-l);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.chapter .trial__symptom {
+  margin-top: var(--space-1);
+  color:      var(--color-text-muted);
+  font-size:  var(--fs-s);
+}
+
+/* ---------- コードの抜粋 ---------- */
+.code-sample {
+  margin-top:  var(--space-3);
+  padding:     var(--space-4);
+  overflow:    auto;
+  font-size:   var(--fs-s);
+  line-height: 1.7;
+}
+
+.code-sample:focus-visible {
+  outline:        2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .model-gallery,
+  .summary__stats--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* 画像を説明の上に積む。全身の画像を幅いっぱいにすると1枚で画面が埋まるので、幅は広げない */
+  .trial {
+    grid-template-columns: minmax(0, 1fr);
+    gap:                   var(--space-4);
+  }
+
+  .trial__media {
+    max-width: var(--trial-media-width);
+  }
+
+  /* 積んだときは、修正前と修正後を横に並べたほうが見比べやすい */
+  .trial__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

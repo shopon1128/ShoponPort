@@ -1,0 +1,267 @@
+---
+layout: work
+title: Claude Codeを用いた3Dモデルの生成
+description: Claude Code に Blender の Python API を操作させ、SDキャラクターの3Dモデルをコードで生成した記録。寸法をデータとして持つ設計と、レンダリングを見ながら修正を回した試行錯誤を公開しています。
+styles:
+  - /css/model-pl.css
+scripts:
+  - /js/code-view.js
+tech: [Claude Code, Blender, Python, bpy / bmesh, NumPy, FBX, Unity]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: about,      title: 何を作ったか }
+  - { id: why,        title: なぜコードで作るのか }
+  - { id: pipeline,   title: 仕組み }
+  - { id: trials,     title: 試行錯誤 }
+  - { id: code,       title: コード }
+  - { id: result,     title: 完成したモデル }
+  - { id: reflection, title: 振り返り }
+# 配布しているモデル。ShoponOthers_1 リポジトリで公開しているもの
+zip: https://shopon1128.github.io/ShoponOthers_1/Model_pl/Sk_pl.zip
+code_groups:
+  - title: 生成スクリプト(Blender 3.4.1 で動作確認)
+    files:
+      - { name: pl_spec.py, desc: "寸法・配色データのみ。形を変えるときはここだけ編集する" }
+      - { name: pl_mesh.py, desc: "メッシュ生成。ロフト・頭部形状・髪・衣装" }
+      - { name: pl_face.py, desc: "顔テクスチャをnumpyで描画" }
+      - { name: pl_rig.py, desc: "Humanoidボーンと頂点グループ、ウェイト検証" }
+      - { name: build_pl.py, desc: "エントリポイント。組み立て・検証・FBX書き出し・レンダリング" }
+  - title: 切り分け用のスクリプト
+    files:
+      - { name: test_face.py, desc: "顔テクスチャだけを出力して確認する" }
+      - { name: test_neck.py, desc: "首元に何のパーツが写っているかを列挙し、部分レンダーを撮る" }
+      - { name: test_coat_radius.py, desc: "コートの外表面の実寸を測る" }
+      - { name: probe.py, desc: "Blender実行環境の確認" }
+---
+{%- assign images = page.url | append: "images/" | relative_url -%}
+<div class="model-views">
+  <img src="{{ images }}final_front.jpg" alt="完成したSDキャラクターの正面。金髪に黒いコート、斜めがけの茶色いかばん" width="560" height="840">
+  <img src="{{ images }}final_three_quarter.jpg" alt="斜め前から見たところ" width="560" height="840">
+  <img src="{{ images }}final_face.jpg" alt="顔の寄り。前髪と表情" width="560" height="840">
+</div>
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ page.zip }}" download>Sk_pl.zip をダウンロード</a>
+    <p class="play__note">Unity で使えるモデルのデータ、約473KBです。</p>
+  </div>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>Blender を一度も手で触らず、Claude Code が書いた Python のコードだけで、SDキャラクターの3Dモデルを作った</li>
+    <li>寸法と配色をデータに分け、数値を1行変えて再実行すれば形が変わる作りにした</li>
+    <li>見た目の不自然さから原因を推測しにくいので、部品や面の数を機械的に調べて切り分けた</li>
+  </ul>
+  <dl class="summary__stats summary__stats--four">
+    <div><dt>頂点</dt><dd>7,632</dd></div>
+    <div><dt>三角形</dt><dd>15,132</dd></div>
+    <div><dt>ボーン</dt><dd>19</dd></div>
+    <div><dt>マテリアル</dt><dd>14</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     何を作ったか
+     ============================================================ -->
+<section class="chapter" id="about" aria-labelledby="about-title">
+  {% include chapter-title.html id="about" %}
+  <p>SDキャラクターの3Dモデルを、<strong>Blenderを一度も手で触らずに</strong>作った記録です。モデルは <code>.blend</code> ファイルではなく<strong>生成するPythonコード</strong>として存在し、コマンド1本で実行するとメッシュ・顔テクスチャ・ボーンが組み上がり、Unity向けのFBXまで書き出されます。</p>
+  <p>キャラクターの参考画像を用意し、Claude CodeでPythonコードを生成しました。出てきたモデルをUnity上で確認し、「顎が尖りすぎ」「前髪が牙に見える」といった問題点を伝え、壁打ちしていきました。</p>
+</section>
+
+<!-- ============================================================
+     なぜコードで作るのか
+     ============================================================ -->
+<section class="chapter" id="why" aria-labelledby="why-title">
+  {% include chapter-title.html id="why" %}
+  <p>手でモデリングすると、「頭をもう少し丸く」の一言が頂点の引き直しになります。コードで持てば、それは<strong>数値を1行変えて再実行するだけ</strong>になります。実際このモデルは、顔の位置・髪の分け目・服の形まで、すべて <code>pl_spec.py</code> というデータファイルの数値で決まっています。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">データとロジックを分ける</h3>
+      <p class="feature__text">寸法・配色はすべて <code>pl_spec.py</code> に集約し、形を変えるときは原則このファイルだけを編集します。メッシュを組む処理(<code>pl_mesh.py</code>)は「与えられた断面を積み上げる」ことだけを知っていて、キャラクターの見た目については何も知りません。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">二重に持たない</h3>
+      <p class="feature__text">あご・頭頂・目・口の高さは、頭の半径から<strong>導出</strong>します。手打ちすると、頭の寸法を変えたときに顔だけが取り残されて静かにズレるためです。実際に一度これで<a href="#ear">耳が足元に生成される事故</a>が起きました。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     仕組み
+     ============================================================ -->
+<section class="chapter" id="pipeline" aria-labelledby="pipeline-title">
+  {% include chapter-title.html id="pipeline" %}
+  <p>4つのモジュールが、それぞれ独立した役割を持っています。</p>
+  <dl class="definition-list">
+    <div><dt>寸法データ(<code>pl_spec.py</code>)</dt><dd>参考画像をトレースし、全高1.20mに正規化した実寸で保持。約2.6頭身のSD体型。</dd></div>
+    <div><dt>メッシュ生成(<code>pl_mesh.py</code>)</dt><dd>「同じ頂点数の閉ループ(リング)を積み上げて橋渡しする」ロフト方式で、頭・髪・服・手足をすべて組み立てます。球や立方体を変形させるより、断面をデータで持てるぶん結果が予測できます。</dd></div>
+    <div><dt>顔テクスチャ(<code>pl_face.py</code>)</dt><dd>目・眉・口・頬をnumpyで描画。アニメ調の顔は立体で作るより<strong>平面の絵として貼る</strong>ほうが破綻しません。描画はすべてメートル座標で行い、解像度やUVの縦横比が変わっても顔が歪まないようにしています。</dd></div>
+    <div><dt>リグ(<code>pl_rig.py</code>)</dt><dd>Unity Humanoid互換の19ボーン。Blenderの自動ウェイトは使わず、各パーツの生成側が「どのボーンに何割」を返す関数を持ち、明示的に割り当てます。</dd></div>
+  </dl>
+
+  <h3 class="chapter__heading">書き出す前に、機械で確かめる</h3>
+  <p>Blenderの自動ウェイトは、ボーンから離れた独立した塊を拾わずウェイト無し頂点を残すことがあります。Unityの警告で気づくのでは遅いので、<strong>書き出し前にスクリプト内で全頂点のウェイトを検証</strong>しています。同じ考え方で、境界辺(面が1つしか接していない辺)の数も毎回数え、穴がゼロであることを機械的に確認しています。</p>
+</section>
+
+<!-- ============================================================
+     試行錯誤
+     ============================================================ -->
+<section class="chapter" id="trials" aria-labelledby="trials-title">
+  {% include chapter-title.html id="trials" %}
+  <p>以下はすべて実際に出てきた中間状態です。手でモデリングしていれば起きない種類の失敗が多く、<strong>「見えている不自然さ」と「コード上の原因」が直感的に結びつかない</strong>ところが、この作り方の難しさでした。</p>
+
+  <article class="trial">
+    <img class="trial__media" src="{{ images }}step_cone.jpg" alt="髪が頭頂で円錐状に尖ってしまった初期の状態" width="560" height="840" loading="lazy">
+    <div>
+      <h3 class="trial__title">髪が円錐に尖る</h3>
+      <p class="trial__symptom">最初の生成。頭頂で髪が三角に尖った。</p>
+      <p>髪の半径を「その高さの頭の半径+一定の浮き量」で求めていたのが原因です。頭頂では頭の半径が0になるため、髪の半径が浮き量だけになって尖ります。正しくは<strong>頭を一回り大きくした楕円体</strong>の、その高さでの半径を使います。</p>
+    </div>
+  </article>
+
+  <article class="trial">
+    <img class="trial__media" src="{{ images }}step_covered.jpg" alt="髪が顔を完全に覆ってしまった状態" width="560" height="840" loading="lazy">
+    <div>
+      <h3 class="trial__title">顔が髪で完全に塞がる</h3>
+      <p class="trial__symptom">顔を出すための開口部が、幅0のまま生成された。</p>
+      <p>補間関数のゼロ除算対策が原因でした。<code>max(edge1 - edge0, 1e-9)</code> と書いていたため、「高い位置から下がるほど1に近づく」という降順の指定をしたときに分母の符号ごと潰れ、常に0を返していました。<strong>例外もエラーも出ず、ただ0が返るだけ</strong>なので発見が遅れます。同じバグが独立に2ファイルへ書かれていました。</p>
+    </div>
+  </article>
+
+  <article class="trial">
+    <img class="trial__media" src="{{ images }}step_fang.jpg" alt="前髪が牙のような鋭い三角形の列になった状態" width="560" height="840" loading="lazy">
+    <div>
+      <h3 class="trial__title">前髪が牙になる</h3>
+      <p class="trial__symptom">毛束感を出そうとして、額に牙が並んだ。</p>
+      <p>毛束の区切りを<strong>シルエットの切り込み</strong>で表現したのが誤りでした。加えて三角波を使っていたため、折れ点がそのまま輪郭の角になっていました。切り込みを48mm→13mmに浅くし、波を余弦に変え、毛束感は<strong>手前への張り出し(面の起伏)</strong>で出す方式に変更。陰影の差として読まれるので、1枚のパーツのまま毛の流れを表現できます。</p>
+    </div>
+  </article>
+
+  <article class="trial">
+    <div class="trial__pair">
+      <figure>
+        <img src="{{ images }}step_neck_before.jpg" alt="コートの首穴のふちが、首を囲む板のように見えている状態" width="700" height="700" loading="lazy">
+        <figcaption>修正前</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ images }}step_neck_after.jpg" alt="首から肩へ肌が連続し、板が消えた状態" width="700" height="700" loading="lazy">
+        <figcaption>修正後</figcaption>
+      </figure>
+    </div>
+    <div>
+      <h3 class="trial__title">首元に板が現れる</h3>
+      <p class="trial__symptom">首のまわりに、バケツの縁のような板が見える。</p>
+      <p>コートの首穴の扱いで3回失敗しました。<strong>開けっ放し</strong>にすると真上からコートの内側が丸見えになり、<strong>蓋をする</strong>と首を囲む板ができ、<strong>首に密着させる</strong>とコートが首に貼り付いて見えます。正解は「穴は首から離したまま、素体(肩)を穴の高さより上まで伸ばす」でした。穴から覗くのが肌になるので、塞がなくても内側が見えません。</p>
+      <p>服に穴が開いていて中が見えるなら、蓋ではなく<strong>中身</strong>を作る、というのがここでの学びです。</p>
+    </div>
+  </article>
+
+  <article class="trial trial--text">
+    <h3 class="trial__title">正面からは見えない穴</h3>
+    <p class="trial__symptom">正面・側面・背面では気づかない位置に、隙間が残る。</p>
+    <p>素体の胴の底面が平らな板で、それが服からはみ出していました。正面ビューにはまったく写らないため、<strong>真下から撮る</strong>確認を別途行って初めて見つかりました。</p>
+    <p>穴は「見えない角度」にできます。プレビューの角度を増やすだけでなく、境界辺を数えて機械的に検出するほうが確実です。</p>
+  </article>
+
+  <article class="trial trial--text" id="ear">
+    <h3 class="trial__title">耳だけが足元に生成される</h3>
+    <p class="trial__symptom">床の近くに白い破片が2つ浮いている。原因の見当もつかない。</p>
+    <p>顔パーツの高さを「あごから頭頂までの比」で持つよう改善した直後に起きました。耳の定義が <code>{"z": LEVEL["ear"]}</code> と書かれていたのですが、<code>LEVEL["ear"]</code> はファイル下部で導出される値で、耳の定義時点ではプレースホルダの <code>0.0</code> でした。Pythonは辞書リテラルをその場で確定させるため、あとで更新しても反映されません。<strong>耳だけが原点=足元</strong>に作られていました。</p>
+    <p>パーツごとのバウンディングボックスを出す使い捨てスクリプトで、1分で特定できました。原因不明の描画物は、まず「どのパーツか」を機械的に切り分けるのが速いです。以降、導出値が <code>0.0</code> のまま残っていたら例外を投げるガードを入れています。</p>
+  </article>
+</section>
+
+<!-- ============================================================
+     コード
+     抜粋は code/ のファイルから写したもの。スクリプトを差し替えたら、ここも直す
+     ============================================================ -->
+<section class="chapter" id="code" aria-labelledby="code-title">
+  {% include chapter-title.html id="code" %}
+  <p>生成に使用したコードです。寸法データ(<code>pl_spec.py</code>)だけを読めば、このキャラクターがどんな数値でできているかが分かるようにしてあります。</p>
+
+  <h3 class="chapter__heading">寸法はすべてデータとして持つ</h3>
+  <p class="note"><code>pl_spec.py</code> の抜粋</p>
+  <pre class="code-sample panel" tabindex="0" aria-label="pl_spec.py の抜粋"><code># 顔パーツの高さは、あご(0.0)から頭頂(1.0)までの比で持つ。
+# 絶対値で持つと、頭の寸法を変えたときに顔だけ取り残されて位置がずれる。
+# 比を小さくするほどパーツが下に寄り、額が広くなって幼い印象になる。
+FACE_LEVEL_RATIO = {
+    "mouth": 0.138,
+    "eye": 0.300,
+    "brow": 0.468,
+    "ear": 0.196,  # アニメ調では目より少し下
+    "nose": 0.216,
+    "blush": 0.196,
+}</code></pre>
+
+  <h3 class="chapter__heading">失敗がそのままコメントとして残っている</h3>
+  <p class="note"><code>pl_mesh.py</code> の抜粋</p>
+  <pre class="code-sample panel" tabindex="0" aria-label="pl_mesh.py の抜粋。髪の半径の求め方"><code>def _HairShellRadius(a_z):
+    """その高さでの髪の外側半径(x, y)。
+
+    「その高さの頭蓋の半径 ＋ 一定の浮き量」で求めてはいけない。
+    頭頂では頭蓋の半径が0になるため、髪の半径が浮き量だけになって円錐状に尖る。
+    正しくは **頭蓋を一回り大きくした楕円体** の、その高さでの半径を使う。
+
+    頭蓋の最大幅より下では、ボブは頭に沿わず真下へ落ちるので半径を一定に保つ。
+    """</code></pre>
+
+  <h3 class="chapter__heading">毛束感はシルエットではなく面の起伏で出す</h3>
+  <p class="note"><code>pl_mesh.py</code> の抜粋</p>
+  <pre class="code-sample panel" tabindex="0" aria-label="pl_mesh.py の抜粋。毛束の波"><code>def _BangWave(a_theta):
+    """毛束の位置を表す 0..1 の波。1が毛束の中心、0が毛束の境目。
+
+    三角波（|frac*2-1|）を使うと折れ点がそのままシルエットの角になり、
+    深い切り込みと組み合わさって「牙の列」に見える。
+    余弦なら継ぎ目で傾きが0になるので、輪郭が滑らかにつながる。
+    """</code></pre>
+
+  <h3 class="chapter__heading">スクリプト一式</h3>
+  <p>押すと中身が開きます。</p>
+  {% include code-list.html heading=4 %}
+</section>
+
+<!-- ============================================================
+     完成したモデル
+     ============================================================ -->
+<section class="chapter" id="result" aria-labelledby="result-title">
+  {% include chapter-title.html id="result" %}
+  <p>生成スクリプトが自動で書き出したプレビューです。</p>
+  <div class="model-gallery">
+    <figure>
+      <img src="{{ images }}final_front.jpg" alt="完成したモデルの正面" width="560" height="840" loading="lazy">
+      <figcaption>正面</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}final_side.jpg" alt="完成したモデルの側面" width="560" height="840" loading="lazy">
+      <figcaption>側面</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}final_back.jpg" alt="完成したモデルの背面" width="560" height="840" loading="lazy">
+      <figcaption>背面</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}final_three_quarter.jpg" alt="完成したモデルの斜め前方" width="560" height="840" loading="lazy">
+      <figcaption>斜め前方</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="chapter__heading">配布しているファイル</h3>
+  <p>書き出したモデルを、<a href="{{ page.zip }}" download>Sk_pl.zip</a> で配布しています。Unity の Humanoid リグに対応しているので、インポートしてアバターを設定すれば、そのままアニメーションを当てられます。</p>
+  <ul class="chapter__list">
+    <li><code>Sk_pl.fbx</code>: モデル本体(19ボーン、511KB)</li>
+    <li><code>pl_face.png</code>: 顔テクスチャ(99KB)。インポート後にマテリアルへ割り当ててください</li>
+  </ul>
+</section>
+
+<!-- ============================================================
+     振り返り
+     ============================================================ -->
+<section class="chapter" id="reflection" aria-labelledby="reflection-title">
+  {% include chapter-title.html id="reflection" %}
+  <p>指示を渡し、出てきたものを見て、問題点を指摘して作り直させる。この単純な繰り返しだけでモデルが形になっていくのは、良い体験でした。</p>
+  <p>一方で、細かな微調整は難しく、トークンの消費量も相当なものでした。少なくとも、Blenderの知識無しにキャラクターの3Dモデルを作る手段としては、この方法は向いていないと感じました。いつかBlenderの勉強をしてリベンジしてみたいと思います。</p>
+</section>
