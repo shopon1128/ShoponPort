@@ -1,7 +1,7 @@
 ---
 layout: work
 title: AssetCraftTools
-description: 3Dキャラクター・ドット絵・UI・効果音・BGM を、Claude Code に言葉で頼んで作るためのツール一式。実際にゲームで使った素材と、赤ペンで直しを頼める確認画面を紹介しています。
+description: 3Dキャラクター・ドット絵・UI・効果音・BGM を、Claude Code に言葉で頼んで作るためのツール一式。実際にゲームで使った素材と、試作中のアニメ調キャラクター、赤ペンで直しを頼める確認画面を紹介しています。
 styles:
   - /css/sound-list.css
   - /css/craft-tools.css
@@ -12,6 +12,7 @@ tech: [Claude Code, Python, Blender, NumPy / SciPy, Pillow, JavaScript, Unity, "
 chapters:
   - { id: about,  title: どんなツールか }
   - { id: assets, title: ゲームで使った素材 }
+  - { id: rei,    title: 試作中のキャラクター「レイ」 }
   - { id: review, title: 赤ペンで直しを頼む }
   - { id: design, title: 工夫したところ }
   - { id: start,  title: 使い方 }
@@ -53,7 +54,7 @@ sound_groups:
   <div class="play__actions">
     <a class="button button--primary" href="{{ page.repo }}">GitHub で見る</a>
     <a class="button" href="{{ page.repo }}/blob/main/Claude_CraftTools/README.md#導入">導入の手順を読む</a>
-    <p class="play__note">MIT ライセンスで公開しています。</p>
+    <p class="play__note">MIT ライセンスで公開しています(キャラクター「レイ」と同梱のフォントを除く)。</p>
   </div>
 </div>
 
@@ -63,11 +64,12 @@ sound_groups:
     <li>3Dキャラクター・ドット絵・UI・音を、Claude Code に言葉で頼んで作れるツール一式を作った</li>
     <li>できた素材はブラウザで動かして確かめ、直してほしい所に赤ペンで描いて伝えられる</li>
     <li>ゲーム制作で得た技術と失敗の記録を、共通の部品・自動の検査・手引きの形にまとめた</li>
+    <li>設定画をもとにしたアニメ調の3Dキャラクターも試作し、改良を続けている</li>
   </ul>
   <dl class="summary__stats">
-    <div><dt>元になったゲーム</dt><dd>11本</dd></div>
+    <div><dt>元になったゲーム</dt><dd>13本</dd></div>
     <div><dt>素材を使った公開中のゲーム</dt><dd>5本</dd></div>
-    <div><dt>スキル</dt><dd>6つ</dd></div>
+    <div><dt>スキル</dt><dd>7つ</dd></div>
   </dl>
 </section>
 
@@ -81,6 +83,7 @@ sound_groups:
 
   <dl class="definition-list">
     <div><dt>人型キャラクター(<code>craft-character</code>)</dt><dd>体・顔・髪・服を組み合わせた3Dモデルと、その動き。Unity の Humanoid 用のボーンとウェイトを付けて、FBX で書き出します。</dd></div>
+    <div><dt>アニメ調のキャラクター(<code>craft-anime-character</code>)</dt><dd>三面図などの設定画をもとに、絵の見た目に近づけて作る3Dモデル。表情と、髪や服の揺れも付けて、Unity(URP)に取り込みます。作例は<a href="#rei">試作中の「レイ」</a>です。</dd></div>
     <div><dt>ドット絵(<code>craft-sprite</code>)</dt><dd>見下ろし8方向と横向きのキャラクター、エフェクト、背景。PNG と、コマの並びを書いた JSON で書き出します。</dd></div>
     <div><dt>UI 画像(<code>craft-ui</code>)</dt><dd>枠・カード・ロゴなど、ドット絵ではない滑らかな絵。</dd></div>
     <div><dt>音(<code>craft-sound</code>)</dt><dd>効果音・BGM・ジングル。録音した素材は使わず、すべて計算で合成します。</dd></div>
@@ -160,6 +163,38 @@ sound_groups:
 </section>
 
 <!-- ============================================================
+     試作中のキャラクター「レイ」。数値は、ツールの README の「設定画どおりの、アニメ調の3Dキャラクター」と合わせる
+     ============================================================ -->
+<section class="chapter" id="rei" aria-labelledby="rei-title">
+  {% include chapter-title.html id="rei" %}
+  <p>「レイ」は、設定画を絵の見た目のまま3Dモデルにすることを目指して作っている、アニメ調のキャラクターです。<strong>まだ試作段階で、これからも改良を続けていきます。</strong></p>
+  <img class="cover" src="{{ images }}rei_turns.jpg" alt="レイの設定画と3Dモデル。黒髪のボブに白いケープとコートを着た少女の全身が、設定画の正面、3Dモデルの正面・斜め・後ろ斜めの順に並んでいる" width="1600" height="834" loading="lazy">
+  <p class="note">左端が設定画。右の3体が、ツールで作った3Dモデルです。</p>
+
+  <h3 class="chapter__heading">設定画に重ねて、似ているかを測る</h3>
+  <p>設定画の上で髪や服の線をなぞり、その線を立体にします。似ているかどうかは、見た目の印象だけで決めません。同じ縮尺で設定画に重ね、<strong>輪郭がどれだけ重なるかを測りながら</strong>直します。今のレイは、頭の4つの向きで95〜97%、全身の正面で94%です。</p>
+  <img class="cover" src="{{ images }}rei_overlap.jpg" alt="斜めを向いたレイの頭の比較。左に設定画、中央に3Dモデル、右に2枚を重ねた絵があり、輪郭のずれた所に赤と青が付いている" width="1600" height="533" loading="lazy">
+  <p class="note">左から、設定画、3Dモデル、重ねた絵。赤は設定画だけ、青は3Dモデルだけにある所です。頭だけを比べているので、服は赤く残ります。</p>
+
+  <h3 class="chapter__heading">表情を付け、髪と服を揺らす</h3>
+  <p>表情は、目・眉・口の形を組み合わせて作ります。髪・スカート・コートは、体の動きと風に合わせて揺れます。影の付き方と輪郭線を保ったまま Unity に取り込め、確認用のシーンで表情や風を試せます。</p>
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ images }}rei_faces.jpg" alt="レイの8種類の表情。上の段に通常・微笑・笑顔・驚き、下の段に照れ・怒り・悲しみ・焦りの顔が並んでいる" width="1280" height="800" loading="lazy">
+      <figcaption>表情の一部。上の段は左から通常・微笑・笑顔・驚き、下の段は照れ・怒り・悲しみ・焦り。</figcaption>
+    </figure>
+    <figure>
+      <picture class="motion">
+        <source srcset="{{ images }}rei_wind_still.jpg" media="(prefers-reduced-motion: reduce)">
+        <img src="{{ images }}rei_wind.webp" alt="Unity で動いているレイの上半身。横からの風で髪とケープが揺れ、無表情から笑顔に変わる" width="800" height="500" loading="lazy">
+      </picture>
+      <figcaption>Unity で、風を当てながら表情を変えているところ。</figcaption>
+    </figure>
+  </div>
+  <p class="note">レイの設定画・キャラクターデザイン・3Dモデル・画像は、MIT ライセンスの対象外です。許可なく作品に使うこと・改変すること・再配布することはできません(<a href="{{ page.repo }}/blob/main/Claude_CraftTools/Tools/CraftTools/samples/rei/LICENSE.txt">レイの利用条件</a>)。</p>
+</section>
+
+<!-- ============================================================
      赤ペンで直しを頼む
      ============================================================ -->
 <section class="chapter" id="review" aria-labelledby="review-title">
@@ -236,7 +271,8 @@ sound_groups:
 <section class="chapter" id="status" aria-labelledby="status-title">
   {% include chapter-title.html id="status" %}
   <ul class="chapter__list">
-    <li>素材の生成と書き出しは、6つのスキルのどれも動きます。</li>
+    <li>素材の生成と書き出しは、7つのスキルのどれも動きます。</li>
+    <li>アニメ調のキャラクターは試作段階で、改良を続けています。作って確かめたのはレイ1人(ボブの髪型)で、ほかの髪型は未検証です。付いている動きは止まったポーズだけで、歩く・走るなどはまだありません。Unity では Mac の Editor でだけ確かめました。</li>
     <li>3Dの動きは、決まった向きから描いた絵で確かめます。モデルを自由に回しながらの確認は、まだできません。</li>
     <li>ドット絵を Unity へ自動で取り込む C# は、コンパイルまで確認済みで、Unity 上での動作は未確認です。</li>
   </ul>
