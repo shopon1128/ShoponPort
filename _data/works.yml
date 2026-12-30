@@ -70,6 +70,19 @@
   team:     1人
   role:     
 
+- title:    AirFun!!!
+  category: ゲーム
+  date:     "2026-12"
+  lead:     パーツを組み替えた機体で、空に浮かぶ島々を飛び回る3Dフライトシューティングです。見た目はおもちゃ、音だけは本格的に。画面を包む雲やエンジンの炎など、飛んでいて気持ちいい表現にこだわりました。スマホで開くと、自動でタッチ操作に切り替わります。
+  url:      /works/airfun/
+  link:     detail
+  image:    { src: /Images/works/airfun.jpg, width: 1280, height: 720 }
+  genres:   [シューティング, アクション, 3D]
+  tags:     [Unity, "C#"]
+  period:   2日
+  team:     1人
+  role:
+
 - title:    BACKFIRE
   category: ゲーム
   date:     "2026-09"

@@ -1,0 +1,273 @@
+---
+layout: work
+title: AirFun!!!
+description: 空に浮かぶ島々を飛び回る3Dフライトシューティング。島を避けながら追ってくる敵機のAI、雲・炎・煙を「丸いかたまり」でそろえた表現、スマホで開くと自動でタッチ操作に切り替わる仕組みを、コードと一緒に紹介しています。
+styles:
+  - /css/game-window.css
+  - /css/airfun.css
+scripts:
+  - /js/hero-video.js
+  - /js/code-view.js
+tech: [Unity 6, "C#", URP, Shader Graph, HLSL, WebGL, JavaScript]
+# 目次と章の見出しの題。id は下の章の id と同じにする
+chapters:
+  - { id: game,   title: どんなゲームか }
+  - { id: ai,     title: 敵機のAI }
+  - { id: events, title: 空で起きる12のイベント }
+  - { id: look,   title: 表現のこだわり }
+  - { id: device, title: スマホでもすぐ遊べる仕組み }
+  - { id: code,   title: コード }
+play: https://shopon1128.github.io/ShoponGames_2/AirFun/
+# コードは Unity プロジェクトからの写し。ビルドを差し替えたら、code/ も同じ時点のものに置き換える
+code_groups:
+  - title: 敵機のAI(C#)
+    files:
+      - { name: EnemyPilot.cs, desc: "どの敵にも共通する飛び方。ほかの機体と間を空け、曲がる途中まで先読みして島を避ける" }
+      - { name: FlightBody.cs, desc: "プレイヤーと敵が共有する飛行の計算。曲がり終わる場所の予測もここで行う" }
+      - { name: EnemyRaider.cs, desc: "敵の種類ごとに違う部分の例。高速機が、進む先へ突っ込み、すれ違ったら遠くまで抜けて戻る" }
+  - title: 表現(C#・HLSL)
+    files:
+      - { name: SceneChanger.cs, desc: "画面を雲で包んでから、次の画面へ移る。晴れきる前からボタンを押せるようにする" }
+      - { name: PartSwap.cs, desc: "パーツの付け替え。付ける音の中の「ガッ」と「チャッ」に、動き・揺れ・火花を合わせる" }
+      - { name: Cloud.shader, desc: "近くを飛ぶ丸い雲。不透明な芯に、縁ほど透ける殻をかぶせる" }
+  - title: 端末の見分けとタッチ操作(JavaScript・C#)
+    files:
+      - { name: TouchPage.jspre, desc: "スマホとタブレットを見分け、描く細かさとページの大きさを整える" }
+      - { name: TouchStick.cs, desc: "触った所に出るスティック。前後と左右で、別々に遊びを持つ" }
+---
+{%- assign images = page.url | append: "images/" | relative_url -%}
+<!-- 音なし・約3.4MB のループ映像 -->
+{% include game-window.html title=page.title media=images label="プレイ映像。赤い飛行機が、浮島の間で敵機を撃ち落とし、続けて空中戦艦に近づき、大きなクジラのそばを飛び、風船だらけの空で風船を割っている" %}
+
+<div class="play">
+  <div class="play__actions">
+    <a class="button button--primary" href="{{ page.play }}">ブラウザで遊ぶ</a>
+    <p class="play__note">PCのマウスとキーボードを推奨。スマホやタブレットでも遊べます。</p>
+  </div>
+  <dl class="play__keys">
+    <div><dt>マウス</dt><dd>機首を向ける</dd></div>
+    <div><dt>WASD</dt><dd>加速・減速・左右へ曲がる</dd></div>
+    <div><dt>左クリック</dt><dd>主武器</dd></div>
+    <div><dt>右クリック</dt><dd>副武器</dd></div>
+    <div><dt>Esc</dt><dd>一時停止と設定</dd></div>
+  </dl>
+</div>
+
+<section class="summary panel" aria-labelledby="summary-title">
+  <h2 class="summary__title" id="summary-title">このページの要約</h2>
+  <ul class="summary__points">
+    <li>4か所のパーツを組み替えた機体で、激しくなる敵の群れに挑む3Dフライトシューティング</li>
+    <li>飛び方の違う敵機が、曲がる途中まで先読みして島を避けながら追ってくる</li>
+    <li>雲・炎・煙を「丸いかたまり」でそろえ、画面の切り替えまで同じ雲で見せた</li>
+    <li>スマホやタブレットで開くと自動で見分け、初めからタッチ操作で遊べる</li>
+  </ul>
+  <dl class="summary__stats">
+    <div><dt>機体の組み合わせ</dt><dd>81通り</dd></div>
+    <div><dt>飛行中に起きるイベント</dt><dd>12種類</dd></div>
+    <div><dt>3Dモデル</dt><dd>60個</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     どんなゲームか
+     ============================================================ -->
+<section class="chapter" id="game" aria-labelledby="game-title">
+  {% include chapter-title.html id="game" %}
+  <p>空に浮かぶ島々の間を飛び、撃墜されるまでに何点取れるかに挑みます。向けた方へ飛び、機体は自動で傾き、失速もしません。難しい操縦を覚えなくても、すぐに飛び回れます。</p>
+
+  <h3 class="chapter__heading">重い武器を積むか、身軽さを取るか</h3>
+  <p>エンジン・装甲・主武器・副武器を、3種類ずつから選びます。強いパーツほど重く、速さと旋回が落ちます。</p>
+  <img class="cover" src="{{ images }}custom.jpg" alt="出撃準備の画面。左に台に載った機体、右にパーツの一覧がある。機関砲を指していて、速さと旋回が5ずつ下がり、重さが2増えることが赤い数字で出ている" width="1280" height="800" loading="lazy">
+  <p class="note">パーツを指すだけで、付け替えると何がどれだけ変わるかが分かります。</p>
+
+  <div class="feature-grid">
+    <div>
+      <h3 class="feature__title">苦手な相手が、機体によって変わる</h3>
+      <p class="feature__text">敵は、後ろに回り込む戦闘機、突っ込んですれ違う高速機、遅くて硬い爆撃機の3種類です。どの敵にも楽に勝てる組み合わせはありません。</p>
+    </div>
+    <div>
+      <h3 class="feature__title">攻めるほど、長く飛べる</h3>
+      <p class="feature__text">続けて墜とすとコンボが伸び、点の倍率が最大8倍まで上がります。墜とすたびに耐久も少し戻るので、逃げ回っても得をしません。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     敵機のAI
+     ============================================================ -->
+<section class="chapter" id="ai" aria-labelledby="ai-title">
+  {% include chapter-title.html id="ai" %}
+  <p>敵は、どの向きへ、どれだけ急いで飛ぶかを、1秒に50回決め直しています。飛ぶための計算はプレイヤーの機体と同じものなので、<strong>敵だけが急に向きを変えたり、島をすり抜けたりすることはありません</strong>。</p>
+
+  <h3 class="chapter__heading">飛び方で、どの敵か分かる</h3>
+  <p>敵が実際に飛んだ道筋を記録して、プレイヤーを中心に、真上から見た図にしました。オレンジがプレイヤーで、上へ進んでいます。紫が敵で、点は1秒ごとの位置です。点の間が広いほど、プレイヤーに対して速く動いています。黄緑は撃っている所です。</p>
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ images }}path_fighter.svg" alt="左前から来た戦闘機が、プレイヤーの左横を抜け、左後ろで輪を描いて向き直り、最後は真後ろに付いている道筋" width="1280" height="800" loading="lazy">
+      <figcaption>戦闘機。近づきすぎたら4秒ほど離れ、向き直って後ろへ回り込みます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}path_raider.svg" alt="右前から来た高速機が、プレイヤーのすぐそばを抜けて200mより遠くまで離れ、大きく回って何度も突っ込んでくる、花びらのような道筋。点の間が広い" width="1280" height="800" loading="lazy">
+      <figcaption>高速機。プレイヤーがこれから進む先へ突っ込み、すれ違ったら遠くまで抜けて戻ります。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}path_bomber.svg" alt="右前から来た爆撃機が、プレイヤーの右を通って後ろへ回り、左後ろをゆっくり回っている道筋。点の間が狭い" width="1280" height="800" loading="lazy">
+      <figcaption>爆撃機。行き先を変えながらまわりをゆっくり飛び、上下2つの回る砲台で撃ちます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}path_ace.svg" alt="正面の細い扇形の中にいたエースが、左へ抜け出してプレイヤーの左側を2回まわり、最後は正面を横切って右前へ出ている道筋" width="1280" height="800" loading="lazy">
+      <figcaption>エース。プレイヤーが追いかけた場合です。正面の扇形の中で狙われ続けると、横へ身をかわします。</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="chapter__heading">曲がる途中まで先読みして、島を避ける</h3>
+  <video class="movie" controls muted loop preload="none" playsinline width="960" height="600" poster="{{ images }}avoid.jpg" aria-label="敵の高速機を後ろから見た映像。正面の大きな浮島へ伸びた赤い線は島に当たって止まり、機体は左へ曲がる緑の線に沿って、島のわきを抜けていく">
+    <source src="{{ images }}avoid.mp4" type="video/mp4">
+  </video>
+  <p class="note">高速機が考えていることを線で見せた、説明用の映像です。半分の速さで流しています。赤は島にぶつかる向き、緑は選んだ道筋です。</p>
+  <p>最初は、行きたい向きが空いているかだけを調べていました。ところが機体はすぐには曲がれないので、<strong>空いている向きを選んでも、そこへ曲がる途中で岩にぶつかりました</strong>。そこで、今の速さで曲がり終わる場所を計算し、「曲がる途中」と「曲がり終わった先」の両方を調べるようにしました。</p>
+  <p>ふさがっていたら、まわりの32方向から、行きたい向きに近い順に空いている道を探します。今飛んでいる向きの先に地形があれば、速さも落とします。遅いほど小さく曲がれるためです。</p>
+  <p>引き返すときに、右回りと左回りを交互に選んで、機首がどちらへも回らなくなることもありました。そのため、一度選んだ向きは、空いている間は変えません。</p>
+  <p>曲がる途中を調べることと、選んだ向きを変えないことの2つで、<strong>飛べる範囲の端の壁にぶつかる回数は、16機を同時に飛ばす試験で、最大15回から0回になりました</strong>。</p>
+
+  <h3 class="chapter__heading">強すぎないようにする</h3>
+  <p>敵は、弾が届くころにプレイヤーがいる場所を計算して撃ちます。狙いが正確なぶん、わざと隙を作りました。</p>
+  <dl class="definition-list">
+    <div><dt>撃ったら休む</dt><dd>1秒足らず撃つと、1〜2秒ほど休みます。その間に、避けたり回り込んだりできます。同じころに出た敵がそろって撃ち始めないよう、撃ち始める時間もずらします。</dd></div>
+    <div><dt>出撃してすぐは撃たない</dt><dd>画面の雲が晴れてから2秒ほどは撃ってきません。何が起きたか分からないうちに傷つくのを防ぐためです。</dd></div>
+    <div><dt>エースも、すぐには避けない</dt><dd>狙われ続けて1.1秒たつまでは、身をかわしません。この間が、弾を当てる機会になります。</dd></div>
+    <div><dt>硬くしない</dt><dd>時間がたつと敵は2機から10機まで増え、種類も混ざりますが、耐久は上げません。同じ敵が硬くなるだけだと、撃つのが作業になるためです。</dd></div>
+  </dl>
+</section>
+
+<!-- ============================================================
+     空で起きる12のイベント
+     ============================================================ -->
+<section class="chapter" id="events" aria-labelledby="events-title">
+  {% include chapter-title.html id="events" %}
+  <p>飛んでいる途中に、天気や相手が変わるイベントが次々に起きます。同じ戦いの繰り返しで飽きないようにするためです。順番は毎回変わり、出せるものが一巡するまで同じイベントは起きません。</p>
+
+  <div class="figure-grid">
+    <figure>
+      <img src="{{ images }}battleship.jpg" alt="夕焼けの空に浮かぶ紫色の空中戦艦へ、自機が銃を撃ちながら近づいている" width="1280" height="800" loading="lazy">
+      <figcaption>空中戦艦。6つの砲台を全部壊すと沈みます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}whale.jpg" alt="背中に草と木の生えた大きな青いクジラが雲の上を泳ぎ、そばを飛ぶ自機のまわりに水色の回復の印が出ている" width="1280" height="800" loading="lazy">
+      <figcaption>空クジラ。そばを飛ぶと、歌が機体を直してくれます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}storm.jpg" alt="雨の降る暗い空で、太い雷が敵に落ち、1200点が入っている" width="1280" height="800" loading="lazy">
+      <figcaption>大嵐。光った場所に雷が落ち、敵も巻き込みます。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}meteor.jpg" alt="星の見える夜空に燃える岩が降り、自機の前で大きな爆発が広がっている" width="1280" height="800" loading="lazy">
+      <figcaption>流星群。燃える岩を撃つと爆発します。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}balloon.jpg" alt="色とりどりの風船が浮かぶ空で、自機が風船を割り、紙吹雪と200点の表示が出ている" width="1280" height="800" loading="lazy">
+      <figcaption>風船まつり。続けて割るほど、割れる音が高くなります。</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ images }}formation.jpg" alt="V字に並んだ紫色の敵の群れが、自機の前を横切っている" width="1280" height="800" loading="lazy">
+      <figcaption>大編隊。V字の群れが3回横切ります。</figcaption>
+    </figure>
+  </div>
+
+  <dl class="definition-list">
+    <div><dt>天気が変わる</dt><dd>大嵐、流星群、雲海の上昇、風の道</dd></div>
+    <div><dt>手ごわい敵が来る</dt><dd>金の輸送機、大編隊、エース来襲、空中戦艦</dd></div>
+    <div><dt>お楽しみ</dt><dd>リングレース、補給の気球、風船まつり、空クジラ</dd></div>
+  </dl>
+
+  <h3 class="chapter__heading">ただの邪魔にしない</h3>
+  <p>雷も流星も、敵に当たります。危ない場所へ敵を誘い込めば、普通に戦うより多くの点が入ります。どのイベントも「予告、本番、ごほうび」の順に進み、予告では、名前とやることを書いた横断幕を小さな飛行機が引いてきます。</p>
+</section>
+
+<!-- ============================================================
+     表現のこだわり
+     ============================================================ -->
+<section class="chapter" id="look" aria-labelledby="look-title">
+  {% include chapter-title.html id="look" %}
+  <p>機体は、丸くて太めのおもちゃのような形です。その世界から浮かないように、空の雲からエンジンの煙まで、見た目の作り方をそろえました。</p>
+
+  <h3 class="chapter__heading">画面の切り替えも、雲で包む</h3>
+  <p>黒く暗転する代わりに、<strong>丸い雲がわき上がって画面を包み、次の画面で左右に割れて晴れます</strong>。雲はシェーダーグラフで描いています。</p>
+  <!-- 約0.7MB・約1MB あるので、再生するまで本体は読み込まない(このページの映像はどれも音なし) -->
+  <video class="movie" controls muted loop preload="none" playsinline width="960" height="600" poster="{{ images }}wipe.jpg" aria-label="タイトルで「はじめる」を押すと、下から雲がわき上がって画面を包み、左右に割れて出撃準備の画面が現れる映像">
+    <source src="{{ images }}wipe.mp4" type="video/mp4">
+  </video>
+  <p>見た目のために待たせないよう、雲が半分晴れた所からボタンを押せます。晴れきる前に次へ進んだときは、割れている雲をそのまま閉じます。わき上がる形に戻すと、雲が一瞬で飛び移って見えるためです。</p>
+
+  <h3 class="chapter__heading">パーツが「ガッ、チャッ」とはまる</h3>
+  <p>出撃準備でパーツを替えると、古いパーツが横へ跳ねて外れ、新しいパーツが滑り込みます。</p>
+  <video class="movie" controls muted loop preload="none" playsinline width="960" height="600" poster="{{ images }}swap.jpg" aria-label="台に載った機体の、エンジン・装甲・主武器・副武器が順に外れ、大きなパーツに替わっていく映像">
+    <source src="{{ images }}swap.mp4" type="video/mp4">
+  </video>
+  <p>先に音を作り、動きのほうを音に合わせました。<strong>「ガッ」で少し隙間を残して当たり、「チャッ」で隙間がなくなって火花が散ります</strong>。重いパーツほど音が低く、機体も大きく揺れます。</p>
+
+  <h3 class="chapter__heading">煙も炎も「丸いかたまり」で作る</h3>
+  <img class="cover" src="{{ images }}smoke.jpg" alt="撃墜された敵が、丸い玉の集まった紫がかった煙になっている。自機の後ろにはオレンジ色の太い炎と丸い煙が伸びている" width="1280" height="800" loading="lazy">
+  <p>写真のような煙では、おもちゃの機体から浮いてしまいます。爆発の煙もエンジンの煙も、雲と同じように丸いかたまりを集めて作りました。自機の炎はオレンジ、敵の炎は紫にして、遠くからでも見分けられます。</p>
+
+  <h3 class="chapter__heading">飛んでいる手応えを、動きで見せる</h3>
+  <dl class="definition-list">
+    <div><dt>炎</dt><dd>速いほど長く伸び、加速した瞬間に「ボッ」と膨らみます。膨らむのは一瞬、しぼむのはゆっくりです。</dd></div>
+    <div><dt>翼の先の筋</dt><dd>まっすぐ飛ぶ間は見えず、急に曲がったときと全速のときに濃くなります。いつも出していると、動きの激しさが伝わらないためです。</dd></div>
+    <div><dt>カメラ</dt><dd>加速すると、機体に少し引き離されます。速いほど視野も広がります。</dd></div>
+    <div><dt>画面の揺れ</dt><dd>爆発や被弾で揺れますが、カメラの向きは変えません。位置と傾きだけを揺らすので、狙いはずれません。</dd></div>
+  </dl>
+
+  <h3 class="chapter__heading">近づいたときだけ見える壁</h3>
+  <img class="cover" src="{{ images }}wall.jpg" alt="空の端で、薄い紫色の斜線が自機に近い所ほど濃く浮かび上がっている" width="1280" height="800" loading="lazy">
+  <p>飛べる範囲の端には透明な壁があり、近づくと薄い紫の斜線が浮かび上がります。いつも見えていると空が狭く感じ、まったく見えないと、なぜ進めないのか分からないためです。ぶつかっても耐久は減らず、壁に沿って滑ります。</p>
+
+  <h3 class="chapter__heading">遠くの空を、近くの雲で描く</h3>
+  <p>遠くの雲は、1枚の空の画像です。<strong>近くを飛ぶ雲と同じモデル・同じシェーダー・同じ光で雲海を並べ、それを写して画像にしました</strong>。別々に描くと色や影の向きがずれて、近くの雲だけが浮いて見えます。</p>
+</section>
+
+<!-- ============================================================
+     スマホでもすぐ遊べる仕組み
+     ============================================================ -->
+<section class="chapter" id="device" aria-labelledby="device-title">
+  {% include chapter-title.html id="device" %}
+  <p>スマホやタブレットで開くと、設定を触らなくても、初めからスティックとボタンが出ます。</p>
+  <img class="cover" src="{{ images }}phone.jpg" alt="スマホの横画面。左に丸いスティック、右下に銃とミサイルのボタン、左上に一時停止のボタンと耐久ゲージがある" width="1280" height="591" loading="lazy">
+  <p class="note">耐久ゲージは、指に隠れないように、左下から左上へ移ります。</p>
+
+  <h3 class="chapter__heading">Mac だと名乗る iPad も見分ける</h3>
+  <p>Unity には、スマホやタブレットかどうかを調べる機能があります。ところが、<strong>iPad の Safari は自分を Mac だと名乗る</strong>ので、そのままでは PC として扱われます。</p>
+  <p>そこで、名乗りだけでなく、2本以上の指で触れるかと、主な操作が指かどうかも調べます。どちらも当てはまればタブレットだと判断し、ゲームが始まる前に Unity へ伝えます。PC だと名乗ることがある Android のタブレットも、同じ方法で見分けます。</p>
+  <p>主な操作まで調べるのは、<strong>触れる画面の Mac やノート PC を、タブレットと間違えないため</strong>です。</p>
+  <p>見分けた後は、タッチ操作をオンにするほかに、次のことも整えます。</p>
+  <ul class="chapter__list">
+    <li>ゲームを画面いっぱいに広げ、ページの拡大やスクロールを止める</li>
+    <li>描く細かさに上限を付け、画面の細かいタブレットでも重くならないようにする</li>
+    <li>画面の大きい端末では、指が届くようにボタンを小さくして端に寄せる</li>
+    <li>縦に持っている間は「画面を横にすると遊べます」と案内し、戦いを止める</li>
+  </ul>
+
+  <h3 class="chapter__heading">画面を見ずに操作できるスティック</h3>
+  <p>スティックは、画面の左側の触った所に出ます。場所が決まっていると、指を置き直すたびに手元を確かめることになります。</p>
+  <p>倒しても効かない「遊び」は、前後と左右で別々に持たせました。前へ倒すつもりが少し横へずれても、曲がりません。</p>
+
+  <h3 class="chapter__heading">撃ちながら狙える</h3>
+  <p>画面の右側で指を滑らせると、視点が動きます。撃つボタンも同じ範囲の一部にしてあるので、<strong>押したまま滑らせれば、右手の親指だけで、撃ちながら狙えます</strong>。</p>
+
+  <h3 class="chapter__heading">遊んでみて、作り直した</h3>
+  <p>最初のタッチ操作は、スティックで上下左右に向きを変え、速さは3段階のレバーで選ぶものでした。実際に遊ぶと直感的ではなかったので、レバーをなくし、<strong>左手はキーボードの WASD、右手はマウスと同じ役割</strong>にそろえました。</p>
+  <p>マウスとタッチのどちらで操作しているかは、機体を動かす側には見えない作りです。そのため、操作を丸ごと作り直しても、飛び方や撃ち方のコードはほとんど変えずに済みました。</p>
+
+  <h3 class="chapter__heading">操作できないまま、戦いを進めない</h3>
+  <p>ブラウザでは、Esc を押したり別のウィンドウへ移ったりすると、ゲームに断りなくマウスが放されます。スマホなら、別のアプリへ移ることもあります。どの場合も、気づいた時点で自動で一時停止します。</p>
+  <p>マウスを使う場面でも、ブラウザごとのくせに合わせました。Safari では、全画面で飛び始めるとお知らせの帯が出て、閉じた後に画面が下へずれ、耐久ゲージが見えなくなります。このずれはページから直せないので、帯の高さの分だけ画面を縮めたままにし、下の端まで見えるようにしています。</p>
+</section>
+
+<!-- ============================================================
+     コード
+     ============================================================ -->
+<section class="chapter" id="code" aria-labelledby="code-title">
+  {% include chapter-title.html id="code" %}
+  <p>このページで紹介した工夫の中心になる8本を選びました。</p>
+  {% include code-list.html heading=3 %}
+</section>

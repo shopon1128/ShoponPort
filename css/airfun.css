@@ -1,0 +1,20 @@
+/* ============================================================
+   airfun.css — AirFun!!! の作品ページ(works/airfun/)だけで使うスタイル
+   ページの枠・ボタン・要約・章・並べた画像は work-detail.css
+   ============================================================ */
+
+/* 大きく見せる画像と映像のすぐ下に、本文が続く所 */
+.cover + p,
+.movie + p {
+  margin-top: var(--space-4);
+}
+
+/* 大きく見せる画像の説明。並べた画像の説明(.figure-grid figcaption)と間をそろえる */
+.cover + .note {
+  margin-top: var(--space-2);
+}
+
+/* 並べた画像のすぐ下に、一覧が続く所。詰まっていると、一覧の罫線が画像の説明の下線に見える */
+.figure-grid + .definition-list {
+  margin-top: var(--space-6);
+}
